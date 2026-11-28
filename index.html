@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" id="htmlRoot">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,12 +7,15 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
+    body { font-family: 'Cairo', sans-serif; transition: background-color 0.2s, color 0.2s; }
     .code-badge { font-weight: 800; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; display: inline-block; }
     .code-P { background: #dcfce7; color: #166534; }
     .code-AL { background: #dbeafe; color: #1e40af; }
@@ -26,32 +29,40 @@
     .wa-btn:hover { background: #15803d; }
     @media print {
       .no-print { display: none !important; }
-      body { background: #fff !important; }
-      .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; background: #fff !important; color: #000 !important; }
     }
   </style>
 </head>
-<body class="text-slate-800">
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100">
 
   <!-- Top Navbar -->
-  <header class="bg-slate-900 text-white shadow-lg no-print">
+  <header class="bg-slate-900 text-white shadow-lg no-print border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-sky-500 flex items-center justify-center font-extrabold text-lg">FT</div>
         <div>
           <h1 class="text-lg font-extrabold tracking-wide">FieldTime TRS Enterprise</h1>
-          <p class="text-xs text-slate-300">نظام إدارة التايم شيت والروتيشن (أيام فقط) • NESR | SAPESCO | GID</p>
+          <p id="appSubtitle" class="text-xs text-slate-300">نظام إدارة التايم شيت والروتيشن (أيام فقط) • NESR | SAPESCO | GID</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openModal('importModal')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
-          📥 استيراد موظفين / تايم شيت (Excel / PDF)
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" id="themeBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold px-3 py-2 rounded-lg transition">
+          🌙 وضع ليلي
         </button>
-        <button onclick="openModal('syncModal')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
-          🔗 ربط Excel / SharePoint
+        <!-- Language Toggle -->
+        <button onclick="toggleLanguage()" id="langBtn" class="bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+          🌐 English
         </button>
-        <button onclick="downloadTemplate()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
-          📄 تحميل نموذج Excel
+        <button onclick="openModal('importModal')" id="btnImportTop" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+          📥 استيراد (Excel / PDF)
+        </button>
+        <button onclick="openModal('syncModal')" id="btnSyncTop" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+          🔗 ربط SharePoint
+        </button>
+        <button onclick="downloadTemplate()" id="btnTemplateTop" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+          📄 نموذج Excel
         </button>
       </div>
     </div>
@@ -61,121 +72,138 @@
 
     <!-- KPI Cards -->
     <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 no-print">
-      <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
-        <div class="text-xs text-slate-500">إجمالي الموظفين</div>
-        <div id="kpiTotalEmp" class="text-xl font-extrabold text-slate-800 mt-1">0</div>
+      <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <div data-i18n="kpiTotal" class="text-xs text-slate-500 dark:text-slate-400">إجمالي الموظفين</div>
+        <div id="kpiTotalEmp" class="text-xl font-extrabold text-slate-800 dark:text-white mt-1">0</div>
       </div>
-      <div class="bg-white p-3 rounded-xl shadow-sm border border-emerald-200">
-        <div class="text-xs text-emerald-700 font-bold">حضور (P)</div>
-        <div id="kpiP" class="text-xl font-extrabold text-emerald-600 mt-1">0</div>
+      <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-emerald-200 dark:border-emerald-900">
+        <div data-i18n="kpiP" class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">حضور (P)</div>
+        <div id="kpiP" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
       </div>
-      <div class="bg-white p-3 rounded-xl shadow-sm border border-cyan-200">
-        <div class="text-xs text-cyan-700 font-bold">بونص + أكل (JPFS)</div>
-        <div id="kpiJPFS" class="text-xl font-extrabold text-cyan-600 mt-1">0</div>
+      <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-cyan-200 dark:border-cyan-900">
+        <div data-i18n="kpiJPFS" class="text-xs text-cyan-700 dark:text-cyan-400 font-bold">بونص + أكل (JPFS)</div>
+        <div id="kpiJPFS" class="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-1">0</div>
       </div>
-      <div class="bg-white p-3 rounded-xl shadow-sm border border-purple-200">
-        <div class="text-xs text-purple-700 font-bold">بونص فيلد (30)</div>
-        <div id="kpi30" class="text-xl font-extrabold text-purple-600 mt-1">0</div>
+      <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-purple-200 dark:border-purple-900">
+        <div data-i18n="kpi30" class="text-xs text-purple-700 dark:text-purple-400 font-bold">بونص فيلد (30)</div>
+        <div id="kpi30" class="text-xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">0</div>
       </div>
-      <div class="bg-white p-3 rounded-xl shadow-sm border border-blue-200">
-        <div class="text-xs text-blue-700 font-bold">إجازة سنوية (AL)</div>
-        <div id="kpiAL" class="text-xl font-extrabold text-blue-600 mt-1">0</div>
+      <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-blue-200 dark:border-blue-900">
+        <div data-i18n="kpiAL" class="text-xs text-blue-700 dark:text-blue-400 font-bold">إجازة سنوية (AL)</div>
+        <div id="kpiAL" class="text-xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">0</div>
       </div>
-      <div class="bg-white p-3 rounded-xl shadow-sm border border-amber-200">
-        <div class="text-xs text-amber-700 font-bold">مرضية (SL)</div>
-        <div id="kpiSL" class="text-xl font-extrabold text-amber-600 mt-1">0</div>
+      <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-amber-200 dark:border-amber-900">
+        <div data-i18n="kpiSL" class="text-xs text-amber-700 dark:text-amber-400 font-bold">مرضية (SL)</div>
+        <div id="kpiSL" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0</div>
       </div>
-      <div class="bg-white p-3 rounded-xl shadow-sm border border-red-200">
-        <div class="text-xs text-red-700 font-bold">غياب (AB)</div>
-        <div id="kpiAB" class="text-xl font-extrabold text-red-600 mt-1">0</div>
+      <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-red-200 dark:border-red-900">
+        <div data-i18n="kpiAB" class="text-xs text-red-700 dark:text-red-400 font-bold">غياب (AB)</div>
+        <div id="kpiAB" class="text-xl font-extrabold text-red-600 dark:text-red-400 mt-1">0</div>
       </div>
-      <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
-        <div class="text-xs text-slate-600 font-bold">راحة (OFF)</div>
-        <div id="kpiOFF" class="text-xl font-extrabold text-slate-600 mt-1">0</div>
+      <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <div data-i18n="kpiOFF" class="text-xs text-slate-600 dark:text-slate-400 font-bold">راحة (OFF)</div>
+        <div id="kpiOFF" class="text-xl font-extrabold text-slate-600 dark:text-slate-300 mt-1">0</div>
       </div>
     </section>
 
     <!-- Entry & Employee Management Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 no-print">
 
-      <!-- Daily Entry Form (Days Only) -->
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-        <h2 class="text-base font-extrabold text-slate-800 border-b pb-2">📝 تسجيل يوم عمل / حالة موظف</h2>
+      <!-- Daily Entry Form with Searchable Employee Dropdown -->
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <h2 data-i18n="secEntryTitle" class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">📝 تسجيل يوم عمل / حالة موظف</h2>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">الموظف (ID - الاسم - الشركة)</label>
-          <select id="entryEmpId" onchange="onEmployeeSelect()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50"></select>
+        <!-- Searchable Employee Selector -->
+        <div class="relative space-y-1.5" id="empSearchContainer">
+          <label data-i18n="lblSelectEmp" class="block text-xs font-bold text-slate-600 dark:text-slate-300">بحث واختيار الموظف (ID أو الاسم)</label>
+          <div class="relative">
+            <input
+              type="text"
+              id="empDropdownSearch"
+              oninput="filterEmployeeDropdown()"
+              onfocus="openEmpDropdown()"
+              placeholder="🔍 اكتب الرقم الوظيفي (ID) أو اسم الموظف..."
+              autocomplete="off"
+              class="w-full border border-sky-400 dark:border-sky-700 rounded-lg px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+            <button type="button" onclick="clearEmpDropdownSearch()" id="clearEmpSearchBtn" class="hidden absolute top-2 left-2.5 rtl:left-2.5 ltr:right-2.5 text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
+          </div>
+
+          <!-- Interactive Searchable List + Hidden/Synced Select -->
+          <div id="empDropdownList" class="hidden absolute z-30 w-full max-h-56 overflow-y-auto bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl shadow-xl divide-y dark:divide-slate-700"></div>
+
+          <select id="entryEmpId" onchange="onEmployeeSelect()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs bg-slate-100 dark:bg-slate-800/80 dark:text-slate-200 font-bold"></select>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
-            <input type="date" id="entryDate" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblDate" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">التاريخ</label>
+            <input type="date" id="entryDate" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">اسم الرج (Rig Name)</label>
-            <input type="text" id="entryRig" placeholder="مثال: HP-702 / Rig-45" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblRig" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">اسم الرج (Rig Name)</label>
+            <input type="text" id="entryRig" placeholder="HP-702 / Rig-45" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">رقم WBS</label>
-            <input type="text" id="entryWbs" placeholder="مثال: SA-TRS-2026-01" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblWbs" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم WBS</label>
+            <input type="text" id="entryWbs" placeholder="SA-TRS-2026-01" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">الحالة الأساسية (أيام)</label>
-            <select id="entryBaseStatus" onchange="updateComputedCode()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold">
-              <option value="P">P - حضور (Present)</option>
-              <option value="AL">AL - إجازة سنوية (Annual Leave)</option>
-              <option value="SL">SL - إجازة مرضية (Sick Leave)</option>
-              <option value="AB">AB - غياب (Absent)</option>
-              <option value="OFF">OFF - راحة روتيشن (Off Day)</option>
+            <label data-i18n="lblBaseStatus" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الحالة الأساسية (أيام)</label>
+            <select id="entryBaseStatus" onchange="updateComputedCode()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white">
+              <option value="P">P - Present / حضور</option>
+              <option value="AL">AL - Annual Leave / إجازة</option>
+              <option value="SL">SL - Sick Leave / مرضية</option>
+              <option value="AB">AB - Absent / غياب</option>
+              <option value="OFF">OFF - Off Day / راحة</option>
             </select>
           </div>
         </div>
 
-        <!-- Dual Box: Food Allowance + Field Bonus (30) -> JPFS -->
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-          <div class="text-xs font-extrabold text-slate-700">الخانة المزدوجة (البدلات وبونص الفيلد):</div>
+        <!-- Dual Box -->
+        <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+          <div data-i18n="lblDualTitle" class="text-xs font-extrabold text-slate-700 dark:text-slate-200">الخانة المزدوجة (البدلات وبونص الفيلد):</div>
           <div class="flex flex-wrap items-center gap-4">
             <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
               <input type="checkbox" id="chkFood" onchange="updateComputedCode()" class="w-4 h-4 rounded text-sky-600" />
-              <span>بدل أكل (Food Allowance)</span>
+              <span data-i18n="lblFood">بدل أكل (FA)</span>
             </label>
             <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
               <input type="checkbox" id="chkBonus30" onchange="updateComputedCode()" class="w-4 h-4 rounded text-purple-600" />
-              <span>يوم بونص فيلد (30)</span>
+              <span data-i18n="lblBonus30">يوم بونص فيلد (30)</span>
             </label>
           </div>
-          <div class="flex items-center justify-between pt-1 border-t border-slate-200">
-            <span class="text-xs text-slate-500">الرمز النهائي المُسجّل في الشيت:</span>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-slate-700">
+            <span data-i18n="lblFinalCode" class="text-xs text-slate-500 dark:text-slate-400">الرمز النهائي المُسجّل في الشيت:</span>
             <span id="computedCodePreview" class="code-badge code-P">P</span>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات (اختياري)</label>
-          <input type="text" id="entryNotes" placeholder="تفاصيل إضافية..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <label data-i18n="lblNotes" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ملاحظات (اختياري)</label>
+          <input type="text" id="entryNotes" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
         </div>
 
-        <button onclick="saveTimesheetEntry()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl shadow transition">
+        <button onclick="saveTimesheetEntry()" data-i18n="btnSaveEntry" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl shadow transition">
           ✅ حفظ اليوم في التايم شيت
         </button>
       </div>
 
       <!-- Add / Edit Employee Master -->
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-        <h2 class="text-base font-extrabold text-slate-800 border-b pb-2">👷 إضافة موظف جديد / بيانات الروتيشن</h2>
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <h2 data-i18n="secEmpTitle" class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">👷 إضافة موظف جديد / بيانات الروتيشن</h2>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">رقم الموظف (ID) *</label>
-            <input type="text" id="empId" placeholder="مثال: 10452" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblEmpId" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم الموظف (ID) *</label>
+            <input type="text" id="empId" placeholder="10452" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">الشركة</label>
-            <select id="empCompany" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold">
+            <label data-i18n="lblCompany" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الشركة</label>
+            <select id="empCompany" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white">
               <option value="NESR">NESR</option>
               <option value="SAPESCO">SAPESCO</option>
               <option value="GID">GID</option>
@@ -185,111 +213,111 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">اسم الموظف الكامل *</label>
-            <input type="text" id="empName" placeholder="الاسم كما يظهر في كشوف الشركة" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblEmpName" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">اسم الموظف الكامل *</label>
+            <input type="text" id="empName" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف (واتساب)</label>
-            <input type="tel" id="empPhone" placeholder="9665xxxxxxxx" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" dir="ltr" />
+            <label data-i18n="lblPhone" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم الهاتف (واتساب)</label>
+            <input type="tel" id="empPhone" placeholder="9665xxxxxxxx" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" dir="ltr" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">نوع التعاقد</label>
-            <select id="empContract" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <label data-i18n="lblContract" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">نوع التعاقد</label>
+            <select id="empContract" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white">
               <option value="Direct">Direct</option>
               <option value="Consultant">Consultant</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">مقر العمل</label>
-            <select id="empLocation" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-              <option value="Field">فيلد (Field)</option>
-              <option value="Workshop">ورشة (Workshop)</option>
-              <option value="Office">مكتب (Office)</option>
+            <label data-i18n="lblLocation" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">مقر العمل</label>
+            <select id="empLocation" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white">
+              <option value="Field">Field / فيلد</option>
+              <option value="Workshop">Workshop / ورشة</option>
+              <option value="Office">Office / مكتب</option>
             </select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">الرج الافتراضي (Rig)</label>
-            <input type="text" id="empRig" placeholder="مثال: HP-700" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblDefRig" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الرج الافتراضي (Rig)</label>
+            <input type="text" id="empRig" placeholder="HP-700" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">رقم WBS الافتراضي</label>
-            <input type="text" id="empWbs" placeholder="WBS-2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblDefWbs" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم WBS الافتراضي</label>
+            <input type="text" id="empWbs" placeholder="WBS-2026" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">نظام الروتيشن (مثال: 28/28 أو 42/21)</label>
-          <input type="text" id="empRotation" placeholder="28/28" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          <label data-i18n="lblRotation" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">نظام الروتيشن (مثال: 28/28 أو 42/21)</label>
+          <input type="text" id="empRotation" placeholder="28/28" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
         </div>
 
-        <button onclick="addEmployee()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 rounded-xl shadow transition">
+        <button onclick="addEmployee()" data-i18n="btnSaveEmp" class="w-full bg-slate-800 hover:bg-slate-700 dark:bg-sky-700 dark:hover:bg-sky-600 text-white font-bold py-2.5 rounded-xl shadow transition">
           ➕ حفظ بيانات الموظف
         </button>
       </div>
 
       <!-- Print, Filter & Export Controls -->
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-        <h2 class="text-base font-extrabold text-slate-800 border-b pb-2">🖨️ الفلترة والطباعة والتصدير</h2>
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <h2 data-i18n="secFilterTitle" class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">🖨️ الفلترة والطباعة والتصدير</h2>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">نوع الفترة</label>
-            <select id="periodPreset" onchange="applyPeriodPreset()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-              <option value="custom">تاريخ مخصص (من - إلى)</option>
-              <option value="daily">يومي (اليوم)</option>
-              <option value="weekly">أسبوعي (آخر 7 أيام)</option>
-              <option value="half1">نصف شهري (1 - 15)</option>
-              <option value="half2">نصف شهري (16 - نهاية الشهر)</option>
-              <option value="monthly">شهري كامل</option>
+            <label data-i18n="lblPeriod" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">نوع الفترة</label>
+            <select id="periodPreset" onchange="applyPeriodPreset()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white">
+              <option value="custom">Custom / مخصص</option>
+              <option value="daily">Daily / يومي</option>
+              <option value="weekly">Weekly / أسبوعي</option>
+              <option value="half1">1st Half (1-15) / نصف شهر</option>
+              <option value="half2">2nd Half (16-End) / نصف شهر</option>
+              <option value="monthly">Monthly / شهري كامل</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">فلترة بالشركة</label>
-            <select id="filterCompany" onchange="renderAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-              <option value="ALL">جميع الشركات (NESR/SAPESCO/GID)</option>
-              <option value="NESR">NESR فقط</option>
-              <option value="SAPESCO">SAPESCO فقط</option>
-              <option value="GID">GID فقط</option>
+            <label data-i18n="lblFilterComp" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">فلترة بالشركة</label>
+            <select id="filterCompany" onchange="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white">
+              <option value="ALL">ALL (NESR / SAPESCO / GID)</option>
+              <option value="NESR">NESR</option>
+              <option value="SAPESCO">SAPESCO</option>
+              <option value="GID">GID</option>
             </select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">من تاريخ</label>
-            <input type="date" id="dateFrom" onchange="renderAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblFrom" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">من تاريخ</label>
+            <input type="date" id="dateFrom" onchange="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">إلى تاريخ</label>
-            <input type="date" id="dateTo" onchange="renderAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblTo" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">إلى تاريخ</label>
+            <input type="date" id="dateTo" onchange="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">فلترة بالرج (Rig)</label>
-            <input type="text" id="filterRig" oninput="renderAll()" placeholder="بحث باسم الرج..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblFilterRig" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">فلترة بالرج (Rig)</label>
+            <input type="text" id="filterRig" oninput="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">بحث بالاسم أو ID أو هاتف</label>
-            <input type="text" id="filterSearch" oninput="renderAll()" placeholder="اسم، رقم، أو هاتف..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label data-i18n="lblSearch" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">بحث بالاسم أو ID أو هاتف</label>
+            <input type="text" id="filterSearch" oninput="renderAll()" placeholder="🔍 بحث شامل في الجداول..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-2 pt-2">
-          <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl">
+          <button onclick="window.print()" data-i18n="btnPrint" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl">
             🖨️ طباعة
           </button>
-          <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-xl">
+          <button onclick="exportToExcel()" data-i18n="btnExcel" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-xl">
             📊 تصدير Excel
           </button>
-          <button onclick="exportToPDF()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2.5 rounded-xl">
+          <button onclick="exportToPDF()" data-i18n="btnPdf" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2.5 rounded-xl">
             📑 تصدير PDF
           </button>
         </div>
@@ -298,65 +326,65 @@
     </div>
 
     <!-- Unmatched Names Review Banner -->
-    <section id="unmatchedSection" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-3 no-print">
+    <section id="unmatchedSection" class="hidden bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 rounded-2xl p-4 space-y-3 no-print">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-amber-900">⚠️ أسماء مستوردة تحتاج مراجعة أو مطابقة يدوية (<span id="unmatchedCount">0</span>)</h3>
-        <button onclick="document.getElementById('unmatchedSection').classList.add('hidden')" class="text-xs text-amber-800 underline">إخفاء</button>
+        <h3 class="text-sm font-extrabold text-amber-900 dark:text-amber-300">⚠️ أسماء مستوردة تحتاج مراجعة أو مطابقة يدوية (<span id="unmatchedCount">0</span>)</h3>
+        <button onclick="document.getElementById('unmatchedSection').classList.add('hidden')" class="text-xs text-amber-800 dark:text-amber-300 underline">إخفاء</button>
       </div>
       <div id="unmatchedList" class="space-y-2 text-xs"></div>
     </section>
 
     <!-- Printable Timesheet Report Table -->
-    <section id="printableReport" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 print-area space-y-4">
-      <div class="flex flex-wrap items-center justify-between border-b pb-3 gap-2">
+    <section id="printableReport" class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 print-area space-y-4">
+      <div class="flex flex-wrap items-center justify-between border-b dark:border-slate-800 pb-3 gap-2">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">كشف التايم شيت الميداني (TRS Operations Timesheet)</h2>
-          <p id="reportSubtitle" class="text-xs text-slate-500">الفترة: جميع التواريخ المسجلة • الاحتساب بالأيام فقط</p>
+          <h2 data-i18n="repTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">كشف التايم شيت الميداني (TRS Operations Timesheet)</h2>
+          <p id="reportSubtitle" class="text-xs text-slate-500 dark:text-slate-400">الفترة: جميع التواريخ المسجلة • الاحتساب بالأيام فقط</p>
         </div>
-        <div class="text-xs text-slate-600 font-bold">
-          الرموز: <span class="code-badge code-P">P حضور</span>
-          <span class="code-badge code-JPFS">JPFS أكل+بونص</span>
-          <span class="code-badge code-30">30 بونص</span>
-          <span class="code-badge code-FA">FA أكل</span>
-          <span class="code-badge code-AL">AL إجازة</span>
-          <span class="code-badge code-SL">SL مرضية</span>
-          <span class="code-badge code-AB">AB غياب</span>
-          <span class="code-badge code-OFF">OFF راحة</span>
+        <div class="text-xs text-slate-600 dark:text-slate-300 font-bold flex flex-wrap gap-1">
+          <span class="code-badge code-P">P</span>
+          <span class="code-badge code-JPFS">JPFS</span>
+          <span class="code-badge code-30">30</span>
+          <span class="code-badge code-FA">FA</span>
+          <span class="code-badge code-AL">AL</span>
+          <span class="code-badge code-SL">SL</span>
+          <span class="code-badge code-AB">AB</span>
+          <span class="code-badge code-OFF">OFF</span>
         </div>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-right border-collapse text-xs">
+        <table class="w-full border-collapse text-xs" id="mainTable">
           <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
-              <th class="p-2.5 border">ID</th>
-              <th class="p-2.5 border">اسم الموظف</th>
-              <th class="p-2.5 border">الهاتف (واتساب)</th>
-              <th class="p-2.5 border">الشركة</th>
-              <th class="p-2.5 border">التعاقد / المقر</th>
-              <th class="p-2.5 border">التاريخ</th>
-              <th class="p-2.5 border">الرج (Rig)</th>
-              <th class="p-2.5 border">WBS</th>
-              <th class="p-2.5 border text-center">الرمز (Day Code)</th>
-              <th class="p-2.5 border">ملاحظات</th>
-              <th class="p-2.5 border text-center no-print">إجراء / واتساب</th>
+            <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-slate-300 dark:border-slate-700">
+              <th class="p-2.5 border dark:border-slate-700">ID</th>
+              <th data-i18n="thName" class="p-2.5 border dark:border-slate-700">اسم الموظف</th>
+              <th data-i18n="thPhone" class="p-2.5 border dark:border-slate-700">الهاتف</th>
+              <th data-i18n="thCompany" class="p-2.5 border dark:border-slate-700">الشركة</th>
+              <th data-i18n="thContract" class="p-2.5 border dark:border-slate-700">التعاقد / المقر</th>
+              <th data-i18n="thDate" class="p-2.5 border dark:border-slate-700">التاريخ</th>
+              <th data-i18n="thRig" class="p-2.5 border dark:border-slate-700">الرج (Rig)</th>
+              <th class="p-2.5 border dark:border-slate-700">WBS</th>
+              <th data-i18n="thCode" class="p-2.5 border dark:border-slate-700 text-center">الرمز</th>
+              <th data-i18n="thNotes" class="p-2.5 border dark:border-slate-700">ملاحظات</th>
+              <th data-i18n="thAction" class="p-2.5 border dark:border-slate-700 text-center no-print">إجراء / واتساب</th>
             </tr>
           </thead>
           <tbody id="timesheetTableBody"></tbody>
         </table>
       </div>
 
-      <!-- Summary by Employee with Direct WhatsApp Send -->
-      <div class="pt-4 border-t">
-        <h3 class="text-sm font-extrabold text-slate-800 mb-2">ملخص الأيام لكل موظف وإرسال التايم شيت عبر واتساب</h3>
+      <!-- Summary by Employee -->
+      <div class="pt-4 border-t dark:border-slate-800">
+        <h3 data-i18n="sumTitle" class="text-sm font-extrabold text-slate-800 dark:text-white mb-2">ملخص الأيام لكل موظف وإرسال التايم شيت عبر واتساب</h3>
         <div class="overflow-x-auto">
-          <table class="w-full text-right border-collapse text-xs">
+          <table class="w-full border-collapse text-xs" id="sumTable">
             <thead>
               <tr class="bg-slate-800 text-white">
                 <th class="p-2 border border-slate-700">ID</th>
-                <th class="p-2 border border-slate-700">اسم الموظف</th>
-                <th class="p-2 border border-slate-700">رقم الهاتف</th>
-                <th class="p-2 border border-slate-700">الشركة</th>
+                <th data-i18n="thName" class="p-2 border border-slate-700">اسم الموظف</th>
+                <th data-i18n="thPhone" class="p-2 border border-slate-700">رقم الهاتف</th>
+                <th data-i18n="thCompany" class="p-2 border border-slate-700">الشركة</th>
                 <th class="p-2 border border-slate-700 text-center">P</th>
                 <th class="p-2 border border-slate-700 text-center">JPFS</th>
                 <th class="p-2 border border-slate-700 text-center">30</th>
@@ -365,8 +393,8 @@
                 <th class="p-2 border border-slate-700 text-center">SL</th>
                 <th class="p-2 border border-slate-700 text-center">AB</th>
                 <th class="p-2 border border-slate-700 text-center">OFF</th>
-                <th class="p-2 border border-slate-700 text-center bg-sky-900">إجمالي أيام العمل الفعلية</th>
-                <th class="p-2 border border-slate-700 text-center no-print">واتساب</th>
+                <th data-i18n="thTotalDays" class="p-2 border border-slate-700 text-center bg-sky-900">إجمالي أيام العمل</th>
+                <th class="p-2 border border-slate-700 text-center no-print">WhatsApp</th>
               </tr>
             </thead>
             <tbody id="summaryTableBody"></tbody>
@@ -378,57 +406,225 @@
   </main>
 
   <!-- Import Modal -->
-  <div id="importModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex justify-between items-center border-b pb-2">
+  <div id="importModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border dark:border-slate-700">
+      <div class="flex justify-between items-center border-b dark:border-slate-800 pb-2">
         <h3 class="text-base font-extrabold">📥 استيراد ذكي للموظفين أو ملفات التايم شيت</h3>
         <button onclick="closeModal('importModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        يدعم النظام قراءة <b>ملف بيانات الموظفين والروتيشن (بما في ذلك أرقام الهاتف)</b> وكذلك <b>ملف التايم شيت الخاص بالشركة (Matrix / Grid)</b> بصيغة <b>Excel (.xlsx / .xls)</b> أو <b>PDF</b>.
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        يدعم النظام قراءة <b>ملف بيانات الموظفين والروتيشن</b> وكذلك <b>ملف التايم شيت الخاص بالشركة (Matrix / Grid)</b> بصيغة <b>Excel (.xlsx / .xls)</b> أو <b>PDF</b>.
       </p>
-      <div class="space-y-2">
-        <label class="block text-xs font-bold text-slate-700">نوع الملف المرفوع:</label>
-        <select id="importFileType" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-          <option value="auto">اكتشاف تلقائي (موظفين + روتيشن أو تايم شيت شركة)</option>
-          <option value="employees">قائمة موظفين وروتيشن (Employees & Rotation)</option>
-          <option value="timesheet">ملف تايم شيت شركة (Company TimeSheet Matrix)</option>
-        </select>
-      </div>
       <div>
-        <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv,.pdf" class="w-full border border-dashed border-slate-400 rounded-xl p-4 text-xs bg-slate-50" />
+        <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv,.pdf" class="w-full border border-dashed border-slate-400 dark:border-slate-600 rounded-xl p-4 text-xs bg-slate-50 dark:bg-slate-800" />
       </div>
-      <div id="importStatusLog" class="text-xs text-slate-600 bg-slate-100 p-3 rounded-lg hidden max-h-36 overflow-y-auto"></div>
+      <div id="importStatusLog" class="text-xs text-slate-600 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 p-3 rounded-lg hidden max-h-36 overflow-y-auto"></div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('importModal')" class="px-4 py-2 text-xs font-bold text-slate-600">إغلاق</button>
+        <button onclick="closeModal('importModal')" class="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300">إغلاق</button>
         <button onclick="processUploadedFile()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold">بدء القراءة والمطابقة</button>
       </div>
     </div>
   </div>
 
   <!-- SharePoint / Excel Sync Modal -->
-  <div id="syncModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex justify-between items-center border-b pb-2">
+  <div id="syncModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border dark:border-slate-700">
+      <div class="flex justify-between items-center border-b dark:border-slate-800 pb-2">
         <h3 class="text-base font-extrabold">🔗 الربط والمزامنة مع Excel Online / SharePoint</h3>
         <button onclick="closeModal('syncModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-600">
-        أدخل رابط Webhook الخاص بـ <b>Power Automate / SharePoint List</b> أو رابط <b>Microsoft Graph Excel API</b> لإرسال السجلات ومزامنتها مباشرة:
-      </p>
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">رابط SharePoint / Power Automate Webhook URL</label>
-        <input type="url" id="sharepointUrl" placeholder="https://prod-xx.westeurope.logic.azure.com:443/workflows/..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">رابط SharePoint / Power Automate Webhook URL</label>
+        <input type="url" id="sharepointUrl" placeholder="https://prod-xx.westeurope.logic.azure.com:443/workflows/..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800" />
       </div>
       <div class="flex justify-between items-center pt-2">
         <button onclick="saveSharePointConfig()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-bold">حفظ الإعدادات</button>
         <button onclick="syncNowToSharePoint()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs font-bold">🚀 إرسال ومزامنة البيانات الآن</button>
       </div>
-      <div id="syncResultMsg" class="text-xs font-bold text-emerald-700 hidden"></div>
+      <div id="syncResultMsg" class="text-xs font-bold text-emerald-600 hidden"></div>
     </div>
   </div>
 
   <script>
+    // ---------- Language & Theme Management ----------
+    const i18nDict = {
+      ar: {
+        appSubtitle: 'نظام إدارة التايم شيت والروتيشن (أيام فقط) • NESR | SAPESCO | GID',
+        btnImportTop: '📥 استيراد (Excel / PDF)',
+        btnSyncTop: '🔗 ربط SharePoint',
+        btnTemplateTop: '📄 نموذج Excel',
+        kpiTotal: 'إجمالي الموظفين',
+        kpiP: 'حضور (P)',
+        kpiJPFS: 'بونص + أكل (JPFS)',
+        kpi30: 'بونص فيلد (30)',
+        kpiAL: 'إجازة سنوية (AL)',
+        kpiSL: 'مرضية (SL)',
+        kpiAB: 'غياب (AB)',
+        kpiOFF: 'راحة (OFF)',
+        secEntryTitle: '📝 تسجيل يوم عمل / حالة موظف',
+        lblSelectEmp: 'بحث واختيار الموظف (ID أو الاسم)',
+        lblDate: 'التاريخ',
+        lblRig: 'اسم الرج (Rig Name)',
+        lblWbs: 'رقم WBS',
+        lblBaseStatus: 'الحالة الأساسية (أيام)',
+        lblDualTitle: 'الخانة المزدوجة (البدلات وبونص الفيلد):',
+        lblFood: 'بدل أكل (FA)',
+        lblBonus30: 'يوم بونص فيلد (30)',
+        lblFinalCode: 'الرمز النهائي المُسجّل في الشيت:',
+        lblNotes: 'ملاحظات (اختياري)',
+        btnSaveEntry: '✅ حفظ اليوم في التايم شيت',
+        secEmpTitle: '👷 إضافة موظف جديد / بيانات الروتيشن',
+        lblEmpId: 'رقم الموظف (ID) *',
+        lblCompany: 'الشركة',
+        lblEmpName: 'اسم الموظف الكامل *',
+        lblPhone: 'رقم الهاتف (واتساب)',
+        lblContract: 'نوع التعاقد',
+        lblLocation: 'مقر العمل',
+        lblDefRig: 'الرج الافتراضي (Rig)',
+        lblDefWbs: 'رقم WBS الافتراضي',
+        lblRotation: 'نظام الروتيشن (مثال: 28/28 أو 42/21)',
+        btnSaveEmp: '➕ حفظ بيانات الموظف',
+        secFilterTitle: '🖨️ الفلترة والطباعة والتصدير',
+        lblPeriod: 'نوع الفترة',
+        lblFilterComp: 'فلترة بالشركة',
+        lblFrom: 'من تاريخ',
+        lblTo: 'إلى تاريخ',
+        lblFilterRig: 'فلترة بالرج (Rig)',
+        lblSearch: 'بحث بالاسم أو ID أو هاتف',
+        btnPrint: '🖨️ طباعة',
+        btnExcel: '📊 تصدير Excel',
+        btnPdf: '📑 تصدير PDF',
+        repTitle: 'كشف التايم شيت الميداني (TRS Operations Timesheet)',
+        thName: 'اسم الموظف',
+        thPhone: 'الهاتف',
+        thCompany: 'الشركة',
+        thContract: 'التعاقد / المقر',
+        thDate: 'التاريخ',
+        thRig: 'الرج (Rig)',
+        thCode: 'الرمز',
+        thNotes: 'ملاحظات',
+        thAction: 'إجراء / واتساب',
+        sumTitle: 'ملخص الأيام لكل موظف وإرسال التايم شيت عبر واتساب',
+        thTotalDays: 'إجمالي أيام العمل'
+      },
+      en: {
+        appSubtitle: 'Field Timesheet & Rotation System (Days Only) • NESR | SAPESCO | GID',
+        btnImportTop: '📥 Import (Excel / PDF)',
+        btnSyncTop: '🔗 SharePoint Sync',
+        btnTemplateTop: '📄 Excel Template',
+        kpiTotal: 'Total Crew',
+        kpiP: 'Present (P)',
+        kpiJPFS: 'Bonus + Food (JPFS)',
+        kpi30: 'Field Bonus (30)',
+        kpiAL: 'Annual Leave (AL)',
+        kpiSL: 'Sick Leave (SL)',
+        kpiAB: 'Absent (AB)',
+        kpiOFF: 'Off Rotation (OFF)',
+        secEntryTitle: '📝 Log Daily Timesheet Entry',
+        lblSelectEmp: 'Search & Select Employee (ID or Name)',
+        lblDate: 'Date',
+        lblRig: 'Rig Name',
+        lblWbs: 'WBS Number',
+        lblBaseStatus: 'Base Status (Days)',
+        lblDualTitle: 'Dual Allowance & Field Bonus Box:',
+        lblFood: 'Food Allowance (FA)',
+        lblBonus30: 'Field Bonus Day (30)',
+        lblFinalCode: 'Final Recorded Day Code:',
+        lblNotes: 'Remarks (Optional)',
+        btnSaveEntry: '✅ Save Timesheet Day',
+        secEmpTitle: '👷 Add Employee / Rotation Master',
+        lblEmpId: 'Employee ID *',
+        lblCompany: 'Company',
+        lblEmpName: 'Full Name *',
+        lblPhone: 'Phone (WhatsApp)',
+        lblContract: 'Contract Type',
+        lblLocation: 'Work Location',
+        lblDefRig: 'Default Rig',
+        lblDefWbs: 'Default WBS',
+        lblRotation: 'Rotation Pattern (e.g., 28/28)',
+        btnSaveEmp: '➕ Save Employee',
+        secFilterTitle: '🖨️ Filter, Print & Export',
+        lblPeriod: 'Period Preset',
+        lblFilterComp: 'Filter by Company',
+        lblFrom: 'From Date',
+        lblTo: 'To Date',
+        lblFilterRig: 'Filter by Rig',
+        lblSearch: 'Search Name, ID, or Phone',
+        btnPrint: '🖨️ Print',
+        btnExcel: '📊 Export Excel',
+        btnPdf: '📑 Export PDF',
+        repTitle: 'TRS Operations Field Timesheet Report',
+        thName: 'Employee Name',
+        thPhone: 'Phone',
+        thCompany: 'Company',
+        thContract: 'Contract / Base',
+        thDate: 'Date',
+        thRig: 'Rig',
+        thCode: 'Code',
+        thNotes: 'Notes',
+        thAction: 'Action / WhatsApp',
+        sumTitle: 'Employee Days Summary & Direct WhatsApp Dispatch',
+        thTotalDays: 'Active Work Days'
+      }
+    };
+
+    let currentLang = localStorage.getItem('ft_lang') || 'ar';
+    let currentTheme = localStorage.getItem('ft_theme') || 'light';
+
+    function applyTheme() {
+      const root = document.getElementById('htmlRoot');
+      const btn = document.getElementById('themeBtn');
+      if (currentTheme === 'dark') {
+        root.classList.add('dark');
+        btn.textContent = currentLang === 'ar' ? '☀️ وضع مضيء' : '☀️ Light Mode';
+      } else {
+        root.classList.remove('dark');
+        btn.textContent = currentLang === 'ar' ? '🌙 وضع ليلي' : '🌙 Dark Mode';
+      }
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+      localStorage.setItem('ft_theme', currentTheme);
+      applyTheme();
+    }
+
+    function applyLanguage() {
+      const root = document.getElementById('htmlRoot');
+      root.lang = currentLang;
+      root.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langBtn').textContent = currentLang === 'ar' ? '🌐 English' : '🌐 العربية';
+
+      const dict = i18nDict[currentLang];
+      document.getElementById('appSubtitle').textContent = dict.appSubtitle;
+      document.getElementById('btnImportTop').textContent = dict.btnImportTop;
+      document.getElementById('btnSyncTop').textContent = dict.btnSyncTop;
+      document.getElementById('btnTemplateTop').textContent = dict.btnTemplateTop;
+
+      document.getElementById('empDropdownSearch').placeholder = currentLang === 'ar'
+        ? '🔍 اكتب الرقم الوظيفي (ID) أو اسم الموظف...'
+        : '🔍 Type Employee ID or Name...';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const alignClass = currentLang === 'ar' ? 'text-right' : 'text-left';
+      document.getElementById('mainTable').className = `w-full border-collapse text-xs \${alignClass}`;
+      document.getElementById('sumTable').className = `w-full border-collapse text-xs \${alignClass}`;
+
+      applyTheme();
+      renderAll();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('ft_lang', currentLang);
+      applyLanguage();
+    }
+
+    // ---------- Core App Logic ----------
     let employees = JSON.parse(localStorage.getItem('ft_employees_v3')) || [
       { id: '1001', name: 'Ahmed Mahmoud Ali', phone: '966500000001', company: 'NESR', contract: 'Direct', location: 'Field', rig: 'HP-702', wbs: 'SA-TRS-702', rotation: '28/28' },
       { id: '1002', name: 'Mohamed Hassan', phone: '966500000002', company: 'SAPESCO', contract: 'Consultant', location: 'Field', rig: 'HP-700', wbs: 'SA-TRS-700', rotation: '42/21' },
@@ -443,60 +639,6 @@
       localStorage.setItem('ft_entries_v3', JSON.stringify(entries));
     }
 
-    function cleanPhoneForWhatsApp(phone) {
-      if (!phone) return '';
-      let digits = String(phone).replace(/\D/g, '');
-      if (digits.startsWith('00')) digits = digits.slice(2);
-      if (digits.startsWith('05') && digits.length === 10) digits = '966' + digits.slice(1);
-      return digits;
-    }
-
-    function buildWhatsAppLink(emp, empRows, singleRow = null) {
-      const cleanPhone = cleanPhoneForWhatsApp(emp ? emp.phone : '');
-      const from = document.getElementById('dateFrom').value || 'البداية';
-      const to = document.getElementById('dateTo').value || 'اليوم';
-      const name = emp ? emp.name : (singleRow ? singleRow.empName : '');
-      const id = emp ? emp.id : (singleRow ? singleRow.empId : '');
-      const company = emp ? emp.company : (singleRow ? singleRow.company : '');
-      const rig = singleRow ? (singleRow.rig || '-') : (emp?.rig || '-');
-      const wbs = singleRow ? (singleRow.wbs || '-') : (emp?.wbs || '-');
-
-      let body = '';
-      if (singleRow) {
-        body = `📋 *تايم شيت يومي - FieldTime TRS*\n` +
-               `👤 الموظف: ${name} (ID: ${id})\n` +
-               `🏢 الشركة: ${company}\n` +
-               `🛢️ الرج: ${rig} | WBS: ${wbs}\n` +
-               `📅 التاريخ: ${singleRow.date}\n` +
-               `🏷️ الرمز: *${singleRow.code}*` +
-               (singleRow.notes ? `\n📝 ملاحظات: ${singleRow.notes}` : '');
-      } else {
-        const counts = { P: 0, JPFS: 0, '30': 0, FA: 0, AL: 0, SL: 0, AB: 0, OFF: 0 };
-        empRows.forEach(r => { if (counts[r.code] !== undefined) counts[r.code]++; });
-        const activeDays = counts.P + counts.JPFS + counts['30'] + counts.FA;
-        body = `📋 *ملخص التايم شيت - FieldTime TRS*\n` +
-               `👤 الموظف: ${name} (ID: ${id})\n` +
-               `🏢 الشركة: ${company} | الرج: ${rig} | WBS: ${wbs}\n` +
-               `📅 الفترة: من ${from} إلى ${to}\n` +
-               `--------------------\n` +
-               `✅ حضور (P): ${counts.P}\n` +
-               `cyan بونص+أكل (JPFS): ${counts.JPFS}\n` +
-               `🟣 بونص فيلد (30): ${counts['30']}\n` +
-               `🟠 بدل أكل (FA): ${counts.FA}\n` +
-               `🔵 إجازة سنوية (AL): ${counts.AL}\n` +
-               `🟡 مرضية (SL): ${counts.SL}\n` +
-               `🔴 غياب (AB): ${counts.AB}\n` +
-               `⚪ راحة (OFF): ${counts.OFF}\n` +
-               `--------------------\n` +
-               `📌 *إجمالي أيام العمل الفعلية: ${activeDays} يوم*`;
-      }
-
-      const encodedText = encodeURIComponent(body);
-      return cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${encodedText}`
-        : `https://wa.me/?text=${encodedText}`;
-    }
-
     function normalizeName(name) {
       if (!name) return '';
       return String(name)
@@ -507,6 +649,136 @@
         .replace(/\s+/g, ' ')
         .trim()
         .toLowerCase();
+    }
+
+    // ---------- Searchable Employee Dropdown Logic ----------
+    function getFilteredEmployeesForDropdown(queryText) {
+      const q = normalizeName(queryText);
+      const rawQ = String(queryText || '').trim().toLowerCase();
+      if (!q && !rawQ) return employees;
+      return employees.filter(e => {
+        const idStr = String(e.id).toLowerCase();
+        const nameNorm = normalizeName(e.name);
+        const compStr = String(e.company || '').toLowerCase();
+        const phoneStr = String(e.phone || '').toLowerCase();
+        return idStr.includes(rawQ) || nameNorm.includes(q) || compStr.includes(rawQ) || phoneStr.includes(rawQ);
+      });
+    }
+
+    function renderDropdownListItems(list) {
+      const listEl = document.getElementById('empDropdownList');
+      if (!list.length) {
+        listEl.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">\${currentLang === 'ar' ? 'لا يوجد موظف مطابق' : 'No matching employee'}</div>`;
+        return;
+      }
+      listEl.innerHTML = list.map(e => `
+        <button type="button" onclick="selectEmployeeFromDropdown('\${e.id}')" class="w-full text-right rtl:text-right ltr:text-left px-3 py-2 text-xs hover:bg-sky-50 dark:hover:bg-slate-700 flex items-center justify-between gap-2 transition">
+          <div>
+            <span class="font-extrabold text-sky-700 dark:text-sky-400">[\${e.id}]</span>
+            <span class="font-bold text-slate-800 dark:text-slate-100">\${e.name}</span>
+          </div>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-bold">\${e.company}</span>
+        </button>
+      `).join('');
+    }
+
+    function openEmpDropdown() {
+      const q = document.getElementById('empDropdownSearch').value;
+      const matches = getFilteredEmployeesForDropdown(q);
+      renderDropdownListItems(matches);
+      document.getElementById('empDropdownList').classList.remove('hidden');
+    }
+
+    function filterEmployeeDropdown() {
+      const input = document.getElementById('empDropdownSearch');
+      const clearBtn = document.getElementById('clearEmpSearchBtn');
+      const q = input.value;
+      clearBtn.classList.toggle('hidden', !q);
+
+      const matches = getFilteredEmployeesForDropdown(q);
+      renderDropdownListItems(matches);
+      document.getElementById('empDropdownList').classList.remove('hidden');
+
+      // Also sync select options with filtered matches and auto-select top match
+      const sel = document.getElementById('entryEmpId');
+      if (matches.length > 0) {
+        sel.innerHTML = matches.map(e =>
+          `<option value="\${e.id}">${e.id} -${e.name} (${e.company} \vert{}${e.phone || 'No Phone'})</option>`
+        ).join('');
+        sel.value = matches[0].id;
+        onEmployeeSelect();
+      } else {
+        sel.innerHTML = `<option value="">\${currentLang === 'ar' ? '-- لا توجد نتائج --' : '-- No results --'}</option>`;
+      }
+    }
+
+    function selectEmployeeFromDropdown(empId) {
+      const emp = employees.find(e => e.id === empId);
+      if (!emp) return;
+      populateEmployeeDropdown();
+      const sel = document.getElementById('entryEmpId');
+      sel.value = emp.id;
+      document.getElementById('empDropdownSearch').value = `${emp.id} -${emp.name}`;
+      document.getElementById('clearEmpSearchBtn').classList.remove('hidden');
+      document.getElementById('empDropdownList').classList.add('hidden');
+      onEmployeeSelect();
+    }
+
+    function clearEmpDropdownSearch() {
+      document.getElementById('empDropdownSearch').value = '';
+      document.getElementById('clearEmpSearchBtn').classList.add('hidden');
+      populateEmployeeDropdown();
+      document.getElementById('empDropdownList').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const container = document.getElementById('empSearchContainer');
+      if (container && !container.contains(e.target)) {
+        document.getElementById('empDropdownList').classList.add('hidden');
+      }
+    });
+
+    // ---------- WhatsApp & Matching ----------
+    function cleanPhoneForWhatsApp(phone) {
+      if (!phone) return '';
+      let digits = String(phone).replace(/\D/g, '');
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (digits.startsWith('05') && digits.length === 10) digits = '966' + digits.slice(1);
+      return digits;
+    }
+
+    function buildWhatsAppLink(emp, empRows, singleRow = null) {
+      const cleanPhone = cleanPhoneForWhatsApp(emp ? emp.phone : '');
+      const from = document.getElementById('dateFrom').value || 'Start';
+      const to = document.getElementById('dateTo').value || 'Today';
+      const name = emp ? emp.name : (singleRow ? singleRow.empName : '');
+      const id = emp ? emp.id : (singleRow ? singleRow.empId : '');
+      const company = emp ? emp.company : (singleRow ? singleRow.company : '');
+      const rig = singleRow ? (singleRow.rig || '-') : (emp?.rig || '-');
+      const wbs = singleRow ? (singleRow.wbs || '-') : (emp?.wbs || '-');
+
+      let body = '';
+      if (singleRow) {
+        body = `📋 *Daily Timesheet - FieldTime TRS*\n` +
+               `👤 Employee: ${name} (ID:${id})\n` +
+               `🏢 Company: ${company}\n` + `🛢️ Rig: ${rig} | WBS: ${wbs}\n` + `📅 Date: ${singleRow.date}\n` +
+               `🏷️ Code: *${singleRow.code}*` + (singleRow.notes ? `\n📝 Notes: ${singleRow.notes}` : '');
+      } else {
+        const counts = { P: 0, JPFS: 0, '30': 0, FA: 0, AL: 0, SL: 0, AB: 0, OFF: 0 };
+        empRows.forEach(r => { if (counts[r.code] !== undefined) counts[r.code]++; });
+        const activeDays = counts.P + counts.JPFS + counts['30'] + counts.FA;
+        body = `📋 *Timesheet Summary - FieldTime TRS*\n` +
+               `👤 Employee: \${name} (ID: ${id})\n` + `🏢 Company: ${company} | Rig: ${rig} \vert{} WBS:${wbs}\n` +
+               `📅 Period: ${from} ->${to}\n` +
+               `--------------------\n` +
+               `✅ Present (P): ${counts.P}\n` + `🔹 Bonus+Food (JPFS): ${counts.JPFS}\n` +
+               `🟣 Field Bonus (30): \${counts['30']}\n` +
+               `🟠 Food Only (FA): \${counts.FA}\n` +
+               `🔵 Annual Leave (AL): \${counts.AL}\n` +
+               `🟡 Sick Leave (SL): ${counts.SL}\n` + `🔴 Absent (AB): ${counts.AB}\n` +
+               `⚪ Off Rotation (OFF): \${counts.OFF}\n` +
+               `--------------------\n` +
+               `📌 *Total Active Work Days: ${activeDays} Days*`; }  const encodedText = encodeURIComponent(body); return cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodedText}` : `https://wa.me/?text=${encodedText}`;
     }
 
     function findEmployeeSmart(rawId, rawName) {
@@ -543,14 +815,14 @@
       else if (food) finalCode = 'FA';
 
       badge.textContent = finalCode;
-      badge.className = `code-badge code-${finalCode}`;
+      badge.className = `code-badge code-\${finalCode}`;
       return finalCode;
     }
 
     function populateEmployeeDropdown() {
       const sel = document.getElementById('entryEmpId');
       sel.innerHTML = employees.map(e =>
-        `<option value="${e.id}">${e.id} - ${e.name} (${e.company} | ${e.phone || 'بدون هاتف'})</option>`
+        `<option value="\${e.id}">${e.id} -${e.name} (${e.company} \vert{}${e.phone || 'No Phone'})</option>`
       ).join('');
       onEmployeeSelect();
     }
@@ -567,7 +839,7 @@
     function addEmployee() {
       const id = document.getElementById('empId').value.trim();
       const name = document.getElementById('empName').value.trim();
-      if (!id || !name) return alert('يرجى إدخال رقم الموظف (ID) والاسم.');
+      if (!id || !name) return alert(currentLang === 'ar' ? 'يرجى إدخال رقم الموظف (ID) والاسم.' : 'Please enter Employee ID and Name.');
 
       const empObj = {
         id,
@@ -588,14 +860,14 @@
       saveData();
       populateEmployeeDropdown();
       renderAll();
-      alert('تم حفظ بيانات الموظف ورقم الهاتف بنجاح.');
+      alert(currentLang === 'ar' ? 'تم حفظ بيانات الموظف بنجاح.' : 'Employee saved successfully.');
     }
 
     function saveTimesheetEntry() {
       const empId = document.getElementById('entryEmpId').value;
       const emp = employees.find(e => e.id === empId);
       const date = document.getElementById('entryDate').value;
-      if (!emp || !date) return alert('يرجى اختيار الموظف والتاريخ.');
+      if (!emp || !date) return alert(currentLang === 'ar' ? 'يرجى اختيار الموظف والتاريخ.' : 'Please select employee and date.');
 
       const code = updateComputedCode();
       const entry = {
@@ -648,11 +920,7 @@
       } else if (preset === 'half2') {
         const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
         document.getElementById('dateFrom').value = `${yyyy}-${mm}-16`;
-        document.getElementById('dateTo').value = `${yyyy}-${mm}-${lastDay}`;
-      } else if (preset === 'monthly') {
-        const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
-        document.getElementById('dateFrom').value = `${yyyy}-${mm}-01`;
-        document.getElementById('dateTo').value = `${yyyy}-${mm}-${lastDay}`;
+        document.getElementById('dateTo').value = `${yyyy}-${mm}-${lastDay}`; } else if (preset === 'monthly') { const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate(); document.getElementById('dateFrom').value = `${yyyy}-${mm}-01`; document.getElementById('dateTo').value = `${yyyy}-${mm}-${lastDay}`;
       }
       renderAll();
     }
@@ -663,63 +931,44 @@
       const to = document.getElementById('dateTo').value;
       const rigQ = document.getElementById('filterRig').value.trim().toLowerCase();
       const searchQ = normalizeName(document.getElementById('filterSearch').value);
+      const rawSearchQ = document.getElementById('filterSearch').value.trim().toLowerCase();
 
       return entries.filter(item => {
         if (comp !== 'ALL' && item.company !== comp) return false;
         if (from && item.date < from) return false;
         if (to && item.date > to) return false;
         if (rigQ && !(item.rig || '').toLowerCase().includes(rigQ)) return false;
-        if (searchQ) {
-          const hay = `${normalizeName(item.empName)} ${String(item.empId).toLowerCase()} ${item.phone || ''}`;
-          if (!hay.includes(searchQ)) return false;
-        }
-        return true;
-      }).sort((a, b) => a.date.localeCompare(b.date));
-    }
-
-    function renderAll() {
-      const filtered = getFilteredEntries();
-
-      document.getElementById('kpiTotalEmp').textContent = employees.length;
-      document.getElementById('kpiP').textContent = filtered.filter(x => x.code === 'P').length;
-      document.getElementById('kpiJPFS').textContent = filtered.filter(x => x.code === 'JPFS').length;
-      document.getElementById('kpi30').textContent = filtered.filter(x => x.code === '30').length;
-      document.getElementById('kpiAL').textContent = filtered.filter(x => x.code === 'AL').length;
-      document.getElementById('kpiSL').textContent = filtered.filter(x => x.code === 'SL').length;
-      document.getElementById('kpiAB').textContent = filtered.filter(x => x.code === 'AB').length;
-      document.getElementById('kpiOFF').textContent = filtered.filter(x => x.code === 'OFF').length;
-
-      const from = document.getElementById('dateFrom').value || 'البداية';
-      const to = document.getElementById('dateTo').value || 'اليوم';
-      document.getElementById('reportSubtitle').textContent = `الفترة: من ${from} إلى ${to} • إجمالي السجلات: ${filtered.length} يوم`;
+        if (searchQ || rawSearchQ) {
+          const hay = `${normalizeName(item.empName)}${String(item.empId).toLowerCase()} ${item.phone \vert{}\vert{} ''}`; if (!hay.includes(searchQ) && !hay.includes(rawSearchQ)) return false; } return true; }).sort((a, b) => a.date.localeCompare(b.date)); }  function renderAll() { const filtered = getFilteredEntries();  document.getElementById('kpiTotalEmp').textContent = employees.length; document.getElementById('kpiP').textContent = filtered.filter(x => x.code === 'P').length; document.getElementById('kpiJPFS').textContent = filtered.filter(x => x.code === 'JPFS').length; document.getElementById('kpi30').textContent = filtered.filter(x => x.code === '30').length; document.getElementById('kpiAL').textContent = filtered.filter(x => x.code === 'AL').length; document.getElementById('kpiSL').textContent = filtered.filter(x => x.code === 'SL').length; document.getElementById('kpiAB').textContent = filtered.filter(x => x.code === 'AB').length; document.getElementById('kpiOFF').textContent = filtered.filter(x => x.code === 'OFF').length;  const from = document.getElementById('dateFrom').value \vert{}\vert{} (currentLang === 'ar' ? 'البداية' : 'Start'); const to = document.getElementById('dateTo').value \vert{}\vert{} (currentLang === 'ar' ? 'اليوم' : 'Today'); document.getElementById('reportSubtitle').textContent = currentLang === 'ar' ? `الفترة: من ${from} إلى ${to} • إجمالي السجلات: ${filtered.length} يوم`
+        : `Period: ${from} to${to} • Total Logged Days: \${filtered.length}`;
 
       const tbody = document.getElementById('timesheetTableBody');
       tbody.innerHTML = filtered.length ? filtered.map(row => {
         const emp = employees.find(e => e.id === row.empId);
         const waUrl = buildWhatsAppLink(emp, [], row);
         return `
-          <tr class="border-b hover:bg-slate-50">
-            <td class="p-2 border font-bold">${row.empId}</td>
-            <td class="p-2 border font-bold">${row.empName}</td>
-            <td class="p-2 border" dir="ltr">${row.phone || (emp?.phone) || '-'}</td>
-            <td class="p-2 border">${row.company}</td>
-            <td class="p-2 border">${row.contract} / ${row.location}</td>
-            <td class="p-2 border">${row.date}</td>
-            <td class="p-2 border">${row.rig || '-'}</td>
-            <td class="p-2 border">${row.wbs || '-'}</td>
-            <td class="p-2 border text-center"><span class="code-badge code-${row.code}">${row.code}</span></td>
-            <td class="p-2 border text-slate-500">${row.notes || ''}</td>
-            <td class="p-2 border text-center no-print space-x-1 space-x-reverse">
-              <a href="${waUrl}" target="_blank" class="wa-btn">💬 واتساب</a>
-              <button onclick="deleteEntry('${row.uid}')" class="text-red-600 hover:underline font-bold">حذف</button>
+          <tr class="border-b dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="p-2 border dark:border-slate-800 font-bold">\${row.empId}</td>
+            <td class="p-2 border dark:border-slate-800 font-bold">\${row.empName}</td>
+            <td class="p-2 border dark:border-slate-800" dir="ltr">\${row.phone || (emp?.phone) || '-'}</td>
+            <td class="p-2 border dark:border-slate-800">\${row.company}</td>
+            <td class="p-2 border dark:border-slate-800">${row.contract} /${row.location}</td>
+            <td class="p-2 border dark:border-slate-800">\${row.date}</td>
+            <td class="p-2 border dark:border-slate-800">\${row.rig || '-'}</td>
+            <td class="p-2 border dark:border-slate-800">\${row.wbs || '-'}</td>
+            <td class="p-2 border dark:border-slate-800 text-center"><span class="code-badge code-${row.code}">${row.code}</span></td>
+            <td class="p-2 border dark:border-slate-800 text-slate-500 dark:text-slate-400">\${row.notes || ''}</td>
+            <td class="p-2 border dark:border-slate-800 text-center no-print space-x-1 space-x-reverse">
+              <a href="\${waUrl}" target="_blank" class="wa-btn">💬 WhatsApp</a>
+              <button onclick="deleteEntry('\${row.uid}')" class="text-red-600 dark:text-red-400 hover:underline font-bold">\${currentLang === 'ar' ? 'حذف' : 'Del'}</button>
             </td>
           </tr>
         `;
-      }).join('') : `<tr><td colspan="11" class="p-4 text-center text-slate-400">لا توجد سجلات مطابقة للفترة أو الفلتر المحدد</td></tr>`;
-
-      const sumBody = document.getElementById('summaryTableBody');
-      const compFilter = document.getElementById('filterCompany').value;
-      const visibleEmps = employees.filter(e => compFilter === 'ALL' || e.company === compFilter);
+      }).join('') : `<tr><td colspan="11" class="p-4 text-center text-slate-400">${currentLang === 'ar' ? 'لا توجد سجلات مطابقة للفترة أو الفلتر المحدد' : 'No records found for the selected filter'}</td></tr>`;  const sumBody = document.getElementById('summaryTableBody'); const compFilter = document.getElementById('filterCompany').value; const searchQ = normalizeName(document.getElementById('filterSearch').value); const rawSearchQ = document.getElementById('filterSearch').value.trim().toLowerCase();  const visibleEmps = employees.filter(e => { if (compFilter !== 'ALL' && e.company !== compFilter) return false; if (searchQ \vert{}\vert{} rawSearchQ) { const hay = `${normalizeName(e.name)} ${String(e.id).toLowerCase()}${e.phone || ''}`;
+          if (!hay.includes(searchQ) && !hay.includes(rawSearchQ)) return false;
+        }
+        return true;
+      });
 
       sumBody.innerHTML = visibleEmps.map(emp => {
         const empRows = filtered.filter(r => r.empId === emp.id);
@@ -735,303 +984,4 @@
         const waSummaryUrl = buildWhatsAppLink(emp, empRows, null);
 
         return `
-          <tr class="border-b">
-            <td class="p-2 border font-bold">${emp.id}</td>
-            <td class="p-2 border font-bold">${emp.name}</td>
-            <td class="p-2 border" dir="ltr">${emp.phone || '-'}</td>
-            <td class="p-2 border">${emp.company}</td>
-            <td class="p-2 border text-center">${cP}</td>
-            <td class="p-2 border text-center font-bold text-cyan-700">${cJPFS}</td>
-            <td class="p-2 border text-center">${c30}</td>
-            <td class="p-2 border text-center">${cFA}</td>
-            <td class="p-2 border text-center">${cAL}</td>
-            <td class="p-2 border text-center">${cSL}</td>
-            <td class="p-2 border text-center font-bold text-red-600">${cAB}</td>
-            <td class="p-2 border text-center">${cOFF}</td>
-            <td class="p-2 border text-center font-extrabold bg-sky-50 text-sky-900">${activeDays}</td>
-            <td class="p-2 border text-center no-print">
-              <a href="${waSummaryUrl}" target="_blank" class="wa-btn">💬 إرسال</a>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    async function processUploadedFile() {
-      const file = document.getElementById('importFileInput').files[0];
-      if (!file) return alert('يرجى اختيار ملف أولاً.');
-      const logBox = document.getElementById('importStatusLog');
-      logBox.classList.remove('hidden');
-      logBox.innerHTML = 'جاري تحليل الملف ومطابقة الأسماء...';
-
-      const ext = file.name.split('.').pop().toLowerCase();
-      if (ext === 'pdf') {
-        await parsePdfFile(file, logBox);
-      } else {
-        await parseExcelFile(file, logBox);
-      }
-      saveData();
-      populateEmployeeDropdown();
-      renderAll();
-    }
-
-    async function parseExcelFile(file, logBox) {
-      const data = await file.arrayBuffer();
-      const workbook = XLSX.read(data, { type: 'array' });
-      let addedEmps = 0;
-      let addedLogs = 0;
-      unmatchedQueue = [];
-
-      workbook.SheetNames.forEach(sheetName => {
-        const sheet = workbook.Sheets[sheetName];
-        if (sheet['!merges']) {
-          sheet['!merges'].forEach(m => {
-            const topLeft = sheet[XLSX.utils.encode_cell(m.s)];
-            if (topLeft) {
-              for (let r = m.s.r; r <= m.e.r; r++) {
-                for (let c = m.s.c; c <= m.e.c; c++) {
-                  const addr = XLSX.utils.encode_cell({ r, c });
-                  if (!sheet[addr]) sheet[addr] = { t: topLeft.t, v: topLeft.v };
-                }
-              }
-            }
-          });
-        }
-
-        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-        if (!rows.length) return;
-
-        let headerIdx = rows.findIndex(r =>
-          r.some(cell => /name|employee|الاسم|الموظف|id|رقم/i.test(String(cell)))
-        );
-        if (headerIdx === -1) headerIdx = 0;
-
-        const headers = rows[headerIdx].map(h => String(h).trim());
-        const nameCol = headers.findIndex(h => /name|employee|الاسم|الموظف/i.test(h));
-        const idCol = headers.findIndex(h => /\bid\b|emp.*id|badge|الرقم/i.test(h));
-        const phoneCol = headers.findIndex(h => /phone|mobile|whatsapp|الهاتف|الجوال|واتساب/i.test(h));
-        const compCol = headers.findIndex(h => /company|الشركة/i.test(h));
-        const rigCol = headers.findIndex(h => /rig|الرج/i.test(h));
-        const wbsCol = headers.findIndex(h => /wbs/i.test(h));
-        const contractCol = headers.findIndex(h => /contract|type|التعاقد/i.test(h));
-        const locCol = headers.findIndex(h => /location|base|المقر/i.test(h));
-        const rotCol = headers.findIndex(h => /rotation|الروتيشن/i.test(h));
-
-        const dayCols = [];
-        headers.forEach((h, idx) => {
-          const num = parseInt(h, 10);
-          if (!isNaN(num) && num >= 1 && num <= 31 && String(num) === h) {
-            dayCols.push({ colIdx: idx, dayNum: num });
-          }
-        });
-
-        const baseYearMonth = (document.getElementById('dateFrom').value || new Date().toISOString().slice(0, 10)).slice(0, 7);
-
-        for (let i = headerIdx + 1; i < rows.length; i++) {
-          const r = rows[i];
-          const rawName = nameCol >= 0 ? String(r[nameCol]).trim() : '';
-          const rawId = idCol >= 0 ? String(r[idCol]).trim() : '';
-          if (!rawName && !rawId) continue;
-          if (/total|summary|الإجمالي|المجموع/i.test(rawName)) continue;
-
-          if (dayCols.length > 0) {
-            let emp = findEmployeeSmart(rawId, rawName);
-            if (!emp) {
-              unmatchedQueue.push({ rawId, rawName, row: r, dayCols, baseYearMonth });
-              continue;
-            }
-            dayCols.forEach(dc => {
-              const val = String(r[dc.colIdx]).trim().toUpperCase();
-              if (['P', 'JPFS', '30', 'FA', 'AL', 'SL', 'AB', 'OFF'].includes(val)) {
-                const dayStr = String(dc.dayNum).padStart(2, '0');
-                const dateStr = `${baseYearMonth}-${dayStr}`;
-                const uid = `${emp.id}_${dateStr}`;
-                const entryObj = {
-                  uid,
-                  empId: emp.id,
-                  empName: emp.name,
-                  phone: emp.phone || '',
-                  company: emp.company,
-                  contract: emp.contract,
-                  location: emp.location,
-                  date: dateStr,
-                  rig: (rigCol >= 0 && r[rigCol]) ? String(r[rigCol]).trim() : emp.rig,
-                  wbs: (wbsCol >= 0 && r[wbsCol]) ? String(r[wbsCol]).trim() : emp.wbs,
-                  code: val,
-                  notes: 'مستورد من شيت الشركة'
-                };
-                const existing = entries.findIndex(x => x.uid === uid);
-                if (existing >= 0) entries[existing] = entryObj;
-                else entries.push(entryObj);
-                addedLogs++;
-              }
-            });
-          } else {
-            const finalId = rawId || `EMP-${Math.floor(1000 + Math.random() * 9000)}`;
-            const empObj = {
-              id: finalId,
-              name: rawName || `Employee ${finalId}`,
-              phone: (phoneCol >= 0 && r[phoneCol]) ? String(r[phoneCol]).trim() : '',
-              company: (compCol >= 0 && r[compCol]) ? String(r[compCol]).trim().toUpperCase() : 'SAPESCO',
-              contract: (contractCol >= 0 && r[contractCol]) ? String(r[contractCol]).trim() : 'Direct',
-              location: (locCol >= 0 && r[locCol]) ? String(r[locCol]).trim() : 'Field',
-              rig: (rigCol >= 0 && r[rigCol]) ? String(r[rigCol]).trim() : '',
-              wbs: (wbsCol >= 0 && r[wbsCol]) ? String(r[wbsCol]).trim() : '',
-              rotation: (rotCol >= 0 && r[rotCol]) ? String(r[rotCol]).trim() : '28/28'
-            };
-            const existingIdx = employees.findIndex(e => String(e.id).toLowerCase() === finalId.toLowerCase() || normalizeName(e.name) === normalizeName(empObj.name));
-            if (existingIdx >= 0) employees[existingIdx] = { ...employees[existingIdx], ...empObj };
-            else employees.push(empObj);
-            addedEmps++;
-          }
-        }
-      });
-
-      renderUnmatchedQueue();
-      logBox.innerHTML = `✅ اكتملت القراءة: تم تحديث/إضافة <b>${addedEmps}</b> موظف، واستيراد <b>${addedLogs}</b> يوم عمل.` +
-        (unmatchedQueue.length ? `<br>⚠️ يوجد <b>${unmatchedQueue.length}</b> اسم غير متطابق بالأسفل للمراجعة.` : '');
-    }
-
-    async function parsePdfFile(file, logBox) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = '';
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        fullText += content.items.map(i => i.str).join(' ') + '\n';
-      }
-      logBox.innerHTML = `📄 تم استخراج النص من ملف PDF (${pdf.numPages} صفحات). يمكنك مراجعة البيانات أو نسخها.<br><pre class="mt-2 whitespace-pre-wrap text-[10px]">${fullText.slice(0, 600)}...</pre>`;
-    }
-
-    function renderUnmatchedQueue() {
-      const sec = document.getElementById('unmatchedSection');
-      const list = document.getElementById('unmatchedList');
-      document.getElementById('unmatchedCount').textContent = unmatchedQueue.length;
-      if (!unmatchedQueue.length) {
-        sec.classList.add('hidden');
-        return;
-      }
-      sec.classList.remove('hidden');
-      list.innerHTML = unmatchedQueue.map((item, idx) => `
-        <div class="flex flex-wrap items-center justify-between bg-white p-2 rounded-lg border border-amber-200 gap-2">
-          <div>
-            <span class="font-bold text-slate-800">${item.rawName || 'بدون اسم'}</span>
-            <span class="text-slate-500">(ID: ${item.rawId || 'غير متوفر'})</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <select id="mapSelect_${idx}" class="border rounded px-2 py-1 text-xs">
-              <option value="">-- اختر الموظف المطابق --</option>
-              ${employees.map(e => `<option value="${e.id}">${e.id} - ${e.name}</option>`).join('')}
-            </select>
-            <button onclick="resolveUnmatched(${idx})" class="bg-amber-600 text-white px-2.5 py-1 rounded font-bold">ربط</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function resolveUnmatched(idx) {
-      const empId = document.getElementById(`mapSelect_${idx}`).value;
-      if (!empId) return;
-      const emp = employees.find(e => e.id === empId);
-      const item = unmatchedQueue[idx];
-      item.dayCols.forEach(dc => {
-        const val = String(item.row[dc.colIdx]).trim().toUpperCase();
-        if (['P', 'JPFS', '30', 'FA', 'AL', 'SL', 'AB', 'OFF'].includes(val)) {
-          const dayStr = String(dc.dayNum).padStart(2, '0');
-          const dateStr = `${item.baseYearMonth}-${dayStr}`;
-          const uid = `${emp.id}_${dateStr}`;
-          entries.push({
-            uid, empId: emp.id, empName: emp.name, phone: emp.phone || '', company: emp.company,
-            contract: emp.contract, location: emp.location, date: dateStr,
-            rig: emp.rig, wbs: emp.wbs, code: val, notes: 'مطابقة يدوية'
-          });
-        }
-      });
-      unmatchedQueue.splice(idx, 1);
-      saveData();
-      renderUnmatchedQueue();
-      renderAll();
-    }
-
-    function downloadTemplate() {
-      const ws = XLSX.utils.json_to_sheet([
-        { ID: '1001', Name: 'Ahmed Mahmoud Ali', Phone: '966500000001', Company: 'NESR', Contract: 'Direct', Location: 'Field', Rig: 'HP-702', WBS: 'SA-TRS-702', Rotation: '28/28' },
-        { ID: '1002', Name: 'Mohamed Hassan', Phone: '966500000002', Company: 'SAPESCO', Contract: 'Consultant', Location: 'Field', Rig: 'HP-700', WBS: 'SA-TRS-700', Rotation: '42/21' }
-      ]);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Employees_Rotation');
-      XLSX.writeFile(wb, 'TRS_Employees_Rotation_Template.xlsx');
-    }
-
-    function exportToExcel() {
-      const filtered = getFilteredEntries();
-      const ws = XLSX.utils.json_to_sheet(filtered.map(r => ({
-        ID: r.empId,
-        Name: r.empName,
-        Phone: r.phone || '',
-        Company: r.company,
-        Contract: r.contract,
-        Location: r.location,
-        Date: r.date,
-        Rig: r.rig,
-        WBS: r.wbs,
-        Day_Code: r.code,
-        Notes: r.notes
-      })));
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Timesheet_Report');
-      XLSX.writeFile(wb, `TRS_Timesheet_${new Date().toISOString().slice(0, 10)}.xlsx`);
-    }
-
-    function exportToPDF() {
-      const element = document.getElementById('printableReport');
-      html2pdf().set({
-        margin: 8,
-        filename: `TRS_Timesheet_${new Date().toISOString().slice(0, 10)}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-      }).from(element).save();
-    }
-
-    function saveSharePointConfig() {
-      const url = document.getElementById('sharepointUrl').value.trim();
-      localStorage.setItem('ft_sp_url', url);
-      const msg = document.getElementById('syncResultMsg');
-      msg.textContent = '✅ تم حفظ رابط SharePoint بنجاح.';
-      msg.classList.remove('hidden');
-    }
-
-    async function syncNowToSharePoint() {
-      const url = localStorage.getItem('ft_sp_url') || document.getElementById('sharepointUrl').value.trim();
-      if (!url) return alert('يرجى إدخال رابط SharePoint / Power Automate أولاً.');
-      const msg = document.getElementById('syncResultMsg');
-      msg.textContent = '⏳ جاري إرسال السجلات إلى SharePoint...';
-      msg.classList.remove('hidden');
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ syncedAt: new Date().toISOString(), entries: getFilteredEntries() })
-        });
-        msg.textContent = res.ok ? '✅ تمت المزامنة مع SharePoint بنجاح!' : `⚠️ استجابة الخادم: ${res.status}`;
-      } catch (err) {
-        msg.textContent = '❌ تعذر الاتصال بالرابط (تأكد من إعدادات CORS أو صلاحية الرابط).';
-      }
-    }
-
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
-      document.getElementById('sharepointUrl').value = localStorage.getItem('ft_sp_url') || '';
-      populateEmployeeDropdown();
-      updateComputedCode();
-      renderAll();
-    });
-  </script>
-</body>
-</html>
+          <tr
