@@ -52,7 +52,7 @@
       .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
       #printExecutiveSheet { display: block !important; }
-      #pageDaysView, #pageSummaryView, #pageOpsView, #pagePobView { display: none !important; }
+      #pageDaysView, #pageSummaryView, #pageOpsView, #pagePobView, #pageAnalyticsView { display: none !important; }
     }
   </style>
 </head>
@@ -144,6 +144,9 @@
         <button type="button" id="tabPobBtn" onclick="switchPageTab('pob')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           🛢️ 4. POB اليومي (الرجات / دمام)
         </button>
+        <button type="button" id="tabAnalyticsBtn" onclick="switchPageTab('analytics')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          📈 5. Analytics (Size • Client • Crew)
+        </button>
       </div>
       <div id="activePageBadge" class="text-xs font-bold text-sky-700 dark:text-sky-400">
         الوضع الحالي: التايم شيت والأيام
@@ -179,6 +182,7 @@
               <th class="p-1.5 border">WBS</th>
               <th class="p-1.5 border">Rig & Client</th>
               <th class="p-1.5 border">Size</th>
+              <th class="p-1.5 border">Revenue</th>
               <th class="p-1.5 border">Schedule</th>
               <th class="p-1.5 border">Crew</th>
               <th class="p-1.5 border">Notes / Attachments</th>
@@ -199,6 +203,7 @@
               <th class="p-1.5 border">WBS</th>
               <th class="p-1.5 border">Rig & Client</th>
               <th class="p-1.5 border">Size</th>
+              <th class="p-1.5 border">Revenue</th>
               <th class="p-1.5 border">Date / Schedule</th>
               <th class="p-1.5 border">Status</th>
               <th class="p-1.5 border">Crew / Entries</th>
@@ -215,7 +220,7 @@
       <!-- 3 Top Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 no-print">
 
-        <!-- 1. Log Day / Range + WBS Ticket + Pipe Size -->
+        <!-- 1. Log Day / Range + WBS Ticket + Pipe Size + Revenue -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
           <h2 class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2" data-i18n="logEntryTitle">📝 تسجيل يوم / فترة + رقم تيكت (WBS)</h2>
 
@@ -249,19 +254,26 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="wbsLabel">رقم WBS</label>
               <input type="text" id="entryWbs" oninput="syncRigFromWbsInput()" placeholder="2346" class="w-full border border-amber-400 dark:border-amber-600 rounded-lg px-2.5 py-2 text-xs font-bold dark:bg-slate-800 dark:text-amber-300" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="rigClientLabel">الرج / العميل</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="rigClientLabel">الرج والعميل (Rig & Client)</label>
               <input type="text" id="entryRig" list="rigsDatalist" placeholder="HP-700 ARAMCO UR" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
               <datalist id="rigsDatalist"></datalist>
             </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="pipeSizeLabel">المقاس (Size)</label>
               <select id="entrySize" class="pipe-size-select w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="revenueOptLabel">الإيراد (اختياري - يترك فارغاً إذا لم يضاف)</label>
+              <input type="number" step="any" id="entryRevenue" placeholder="—" class="w-full border border-emerald-400 rounded-lg px-2.5 py-2 text-xs font-bold dark:bg-slate-800 dark:text-emerald-300" />
             </div>
           </div>
 
@@ -606,7 +618,7 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="jobWbsReq">رقم الجوب / WBS *</label>
             <input type="text" id="newJobWbs" placeholder="2420 / WBS-702" class="w-full border border-sky-400 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white" />
@@ -618,6 +630,10 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="pipeSizeLabel">مقاس المواسير (Size)</label>
             <select id="newJobSize" class="pipe-size-select w-full border border-amber-400 rounded-lg px-2.5 py-2 text-xs font-bold dark:bg-slate-800 dark:text-amber-300"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="revenueOptLabel">الإيراد (اختياري - يترك فارغاً إذا لم يضاف)</label>
+            <input type="number" step="any" id="newJobRevenue" placeholder="—" class="w-full border border-emerald-400 rounded-lg px-2.5 py-2 text-xs font-bold dark:bg-slate-800 dark:text-emerald-300" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="jobStartReq">ميعاد بداية الجوب *</label>
@@ -671,16 +687,22 @@
         <div id="opsJobsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
       </section>
 
-      <!-- Month Record of Jobs Table -->
+      <!-- Month Record of Jobs Table + Direct Import & Export -->
       <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4 no-print">
         <div class="flex flex-wrap items-center justify-between border-b dark:border-slate-800 pb-3 gap-2">
           <div>
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white" data-i18n="monthJobsRecordTitle">🗂️ سجل جوبات الشهر (Month Record of Jobs)</h3>
             <p id="monthJobsRecordSub" class="text-xs text-slate-500 dark:text-slate-400"></p>
           </div>
-          <button type="button" onclick="exportMonthJobsExcel()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="exportMonthJobsBtn">
-            📊 تصدير سجل جوبات الشهر Excel
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer transition">
+              <span data-i18n="importJobsBtn">📥 استيراد جوبات Excel/CSV</span>
+              <input type="file" id="directJobsImportInput" accept=".xlsx,.xls,.csv" onchange="importJobsFileDirect(this)" class="hidden" />
+            </label>
+            <button type="button" onclick="exportMonthJobsExcel()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="exportMonthJobsBtn">
+              📊 تصدير سجل جوبات الشهر Excel
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-xs">
@@ -689,6 +711,7 @@
                 <th class="p-2 border border-slate-700">WBS</th>
                 <th class="p-2 border border-slate-700" data-i18n="rigClientCol">Rig & Client</th>
                 <th class="p-2 border border-slate-700" data-i18n="sizeCol">Size</th>
+                <th class="p-2 border border-slate-700" data-i18n="revenueCol">Revenue</th>
                 <th class="p-2 border border-slate-700" data-i18n="dateSchedCol">Date / Schedule</th>
                 <th class="p-2 border border-slate-700 text-center" data-i18n="statusCol">Status</th>
                 <th class="p-2 border border-slate-700" data-i18n="crewEntriesCol">Crew / Entries</th>
@@ -795,13 +818,87 @@
       </section>
     </div>
 
+    <!-- ==================== TAB 5: SINGLE-PAGE ANALYTICS (SIZE • CLIENT + REVENUE • CREW ACTIVITY) ==================== -->
+    <div id="pageAnalyticsView" class="hidden space-y-6">
+      <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-6 no-print">
+        <div class="flex flex-wrap items-center justify-between border-b dark:border-slate-800 pb-3 gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white" data-i18n="analyticsTitle">📈 صفحة التحليلات الموحدة (Jobs by Size • Jobs by Client & Revenue • Crew Activity)</h2>
+            <p id="analyticsPeriodSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+          </div>
+          <button type="button" onclick="exportAnalyticsExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl" data-i18n="exportAnalyticsBtn">
+            📊 تصدير التحليلات Excel
+          </button>
+        </div>
+
+        <!-- 1. Jobs by Size & Jobs by Client (with optional Revenue) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 bg-slate-50/50 dark:bg-slate-800/30">
+            <h3 class="text-sm font-extrabold text-sky-700 dark:text-sky-400" data-i18n="jobsBySizeTitle">📏 تحليل الجوبات حسب المقاس (Jobs by Size)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-800 text-white">
+                    <th class="p-2 border border-slate-700" data-i18n="sizeCol">Size</th>
+                    <th class="p-2 border border-slate-700 text-center" data-i18n="jobsCountCol">Jobs</th>
+                    <th class="p-2 border border-slate-700 text-center" data-i18n="crewEntriesCol">Crew / Entries</th>
+                    <th class="p-2 border border-slate-700 text-center" data-i18n="revenueCol">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="analyticsBySizeBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 bg-slate-50/50 dark:bg-slate-800/30">
+            <h3 class="text-sm font-extrabold text-amber-700 dark:text-amber-400" data-i18n="jobsByClientTitle">🏢 تحليل الجوبات والإيرادات حسب العميل (Jobs by Client & Revenue)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-800 text-white">
+                    <th class="p-2 border border-slate-700" data-i18n="clientColHdr">Client</th>
+                    <th class="p-2 border border-slate-700 text-center" data-i18n="jobsCountCol">Jobs</th>
+                    <th class="p-2 border border-slate-700 text-center" data-i18n="crewEntriesCol">Crew / Entries</th>
+                    <th class="p-2 border border-slate-700 text-center" data-i18n="revenueCol">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="analyticsByClientBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Crew Activity Analysis with Activity Selector -->
+        <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-4 bg-slate-50/50 dark:bg-slate-800/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-indigo-700 dark:text-indigo-400" data-i18n="crewActivityTitle">👷 تحليل نشاط الطاقم حسب الأنشطة المختارة (Crew Activity Analysis)</h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="selectAllActivities(true)" class="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 text-[11px] font-bold" data-i18n="selectAllBtn">الكل</button>
+              <button type="button" onclick="selectAllActivities(false)" class="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 text-[11px] font-bold" data-i18n="clearAllBtn">إلغاء الكل</button>
+            </div>
+          </div>
+
+          <div id="activitySelectorChips" class="flex flex-wrap gap-2"></div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-800 text-white" id="crewActivityHeadRow"></tr>
+              </thead>
+              <tbody id="crewActivityBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
   </main>
 
   <!-- Import Modal -->
   <div id="importModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border dark:border-slate-700">
       <div class="flex justify-between items-center border-b dark:border-slate-800 pb-2">
-        <h3 class="text-base font-extrabold" data-i18n="importModalTitle">📥 استيراد شيت التايم شيت السنوي أو ملف الأرقام</h3>
+        <h3 class="text-base font-extrabold" data-i18n="importModalTitle">📥 استيراد شيت التايم شيت السنوي أو ملف الأرقام أو الجوبات</h3>
         <button type="button" onclick="closeModal('importModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
       <div>
@@ -848,6 +945,7 @@
   <script>
     const MONTH_NAMES = ['january','february','march','april','may','june','july','august','september','october','november','december'];
     const PIPE_SIZES = ['2 3/8', '2 7/8', '3.5', '4.5', '5.5', '7', '7 5/8', '10 3/4', '13 3/8', '18 5/8', '24', '30'];
+    const ALL_ACTIVITY_CODES = ['30', 'JBFS', 'P', 'FA', 'AL', 'SL', 'AB', 'OFF', 'TR', 'UL'];
 
     const IDB_NAME = 'FieldTimeTRS_Enterprise_DB';
     const IDB_STORE = 'app_state';
@@ -880,10 +978,12 @@
         tabSummary: '📊 2. صفحة الملخص المنفصلة (Summary)',
         tabOps: '🛠️ 3. صفحة العمليات (WBS Jobs & Crew)',
         tabPob: '🛢️ 4. POB اليومي (الرجات / دمام)',
+        tabAnalytics: '📈 5. التحليلات (Size • Client • Crew)',
         badgeDays: 'الوضع الحالي: التايم شيت والأيام',
         badgeSummary: 'الوضع الحالي: صفحة الملخص المنفصلة',
         badgeOps: 'الوضع الحالي: صفحة العمليات والجوبات (WBS)',
         badgePob: 'الوضع الحالي: POB اليومي والرجات',
+        badgeAnalytics: 'الوضع الحالي: التحليلات الموحدة',
         logEntryTitle: '📝 تسجيل يوم / فترة + رقم تيكت (WBS)',
         empQuickSearch: 'بحث سريع بالرقم الوظيفي (ID) أو الاسم',
         empSearchPh: '🔍 اكتب ID أو اسم الموظف...',
@@ -893,6 +993,7 @@
         wbsLabel: 'رقم WBS',
         rigClientLabel: 'الرج والعميل (Rig & Client)',
         pipeSizeLabel: 'المقاس (Size)',
+        revenueOptLabel: 'الإيراد (اختياري - يترك فارغاً إذا لم يضاف)',
         dayCodeLabel: 'كود اليوم في التايم شيت',
         foodFA: 'أكل (FA)',
         bonus30: 'بونص (30)',
@@ -930,7 +1031,7 @@
         exportSummaryBtn: '📊 تصدير الملخص Excel',
         workDaysCol: 'أيام العمل',
         opsCreateTitle: '🛠️ إنشاء جوب جديد برقم WBS وتعيين الأفراد والمواعيد',
-        opsCreateSub: 'حدد المقاس والرج والعميل والميعاد والأفراد، ويمكنك الطباعة أو إرسال رسائل ومرفقات طالما الجوب مفتوح',
+        opsCreateSub: 'حدد المقاس والرج والعميل والإيراد (اختياري) والميعاد والأفراد، ويمكنك الاستيراد والتصدير والطباعة',
         printJobsBtn: '🖨️ طباعة الجوبات والملخص',
         jobWbsReq: 'رقم الجوب / WBS *',
         jobStartReq: 'ميعاد بداية الجوب *',
@@ -942,9 +1043,11 @@
         openJobsBtn: '➕ فتح الجوب وتعيين الأفراد',
         openJobsListTitle: '📋 الجوبات المفتوحة والمتابعة (كل جوب بأفراده ورسائله ومرفقاته)',
         monthJobsRecordTitle: '🗂️ سجل جوبات الشهر (Month Record of Jobs)',
+        importJobsBtn: '📥 استيراد جوبات Excel/CSV',
         exportMonthJobsBtn: '📊 تصدير سجل جوبات الشهر Excel',
         rigClientCol: 'الرج والعميل',
         sizeCol: 'المقاس',
+        revenueCol: 'الإيراد',
         dateSchedCol: 'التاريخ / الميعاد',
         statusCol: 'الحالة',
         crewEntriesCol: 'الأفراد / السجلات',
@@ -964,7 +1067,16 @@
         pobDammamLbl: 'في دمام (غير موجود في رج)',
         pobWbsLbl: 'أرقام WBS النشطة اليوم',
         pobCol: 'POB / الموقع الحالي',
-        importModalTitle: '📥 استيراد شيت التايم شيت السنوي أو ملف الأرقام',
+        analyticsTitle: '📈 صفحة التحليلات الموحدة (Jobs by Size • Jobs by Client & Revenue • Crew Activity)',
+        exportAnalyticsBtn: '📊 تصدير التحليلات Excel',
+        jobsBySizeTitle: '📏 تحليل الجوبات حسب المقاس (Jobs by Size)',
+        jobsByClientTitle: '🏢 تحليل الجوبات والإيرادات حسب العميل (Jobs by Client & Revenue)',
+        crewActivityTitle: '👷 تحليل نشاط الطاقم حسب الأنشطة المختارة (Crew Activity Analysis)',
+        selectAllBtn: 'الكل',
+        clearAllBtn: 'إلغاء الكل',
+        jobsCountCol: 'عدد الجوبات',
+        clientColHdr: 'العميل',
+        importModalTitle: '📥 استيراد شيت التايم شيت السنوي أو ملف الأرقام أو الجوبات',
         importScopeLbl: 'نطاق القراءة من ملف التايم شيت:',
         scopeLatest: 'أحدث سنة فقط في الملف (موصى به — مثل 2026)',
         scopeAll: 'جميع الشيتات الموجودة في الملف',
@@ -979,7 +1091,7 @@
         themeLight: '☀️ Light Mode',
         themeDark: '🌙 Dark Mode',
         langSwitch: '🌐 العربية',
-        importBtn: '📥 Import Sheet / Contacts',
+        importBtn: '📥 Import Sheet / Contacts / Jobs',
         exportCompanyBtn: '📤 Export Company Format (12M)',
         kpiTotalEmp: 'Total Employees',
         kpiP: 'Present (P)',
@@ -993,10 +1105,12 @@
         tabSummary: '📊 2. Summary Page',
         tabOps: '🛠️ 3. Operations (WBS Jobs & Crew)',
         tabPob: '🛢️ 4. Daily POB (Rigs / Dammam)',
+        tabAnalytics: '📈 5. Analytics (Size • Client • Crew)',
         badgeDays: 'Current View: Timesheet & Days',
         badgeSummary: 'Current View: Summary Page',
         badgeOps: 'Current View: Operations & WBS Jobs',
         badgePob: 'Current View: Daily POB & Rigs',
+        badgeAnalytics: 'Current View: Unified Analytics',
         logEntryTitle: '📝 Log Day / Range + WBS & Size',
         empQuickSearch: 'Quick Search by ID or Name',
         empSearchPh: '🔍 Type ID or Employee Name...',
@@ -1006,6 +1120,7 @@
         wbsLabel: 'WBS Ticket',
         rigClientLabel: 'Rig & Client',
         pipeSizeLabel: 'Size',
+        revenueOptLabel: 'Revenue (Optional — blank if not added)',
         dayCodeLabel: 'Timesheet Day Code',
         foodFA: 'Food (FA)',
         bonus30: 'Bonus (30)',
@@ -1043,7 +1158,7 @@
         exportSummaryBtn: '📊 Export Summary Excel',
         workDaysCol: 'Work Days',
         opsCreateTitle: '🛠️ Create WBS Job, Size, Rig & Client, Schedule & Crew',
-        opsCreateSub: 'Set pipe size, rig & client, schedule, and crew; print or send updates & attachments while open',
+        opsCreateSub: 'Set pipe size, rig & client, optional revenue, schedule, and crew; import, export, or print',
         printJobsBtn: '🖨️ Print Jobs & Summary',
         jobWbsReq: 'Job / WBS Number *',
         jobStartReq: 'Job Start Schedule *',
@@ -1055,9 +1170,11 @@
         openJobsBtn: '➕ Open Job & Assign Crew',
         openJobsListTitle: '📋 Open Jobs & Follow-Up (Crew, Messages & Attachments)',
         monthJobsRecordTitle: '🗂️ Month Record of Jobs',
+        importJobsBtn: '📥 Import Jobs Excel/CSV',
         exportMonthJobsBtn: '📊 Export Month Jobs Excel',
         rigClientCol: 'Rig & Client',
         sizeCol: 'Size',
+        revenueCol: 'Revenue',
         dateSchedCol: 'Date / Schedule',
         statusCol: 'Status',
         crewEntriesCol: 'Crew / Entries',
@@ -1077,7 +1194,16 @@
         pobDammamLbl: 'In Dammam (Not on Rig)',
         pobWbsLbl: 'Active WBS Today',
         pobCol: 'POB / Current Location',
-        importModalTitle: '📥 Import Annual Timesheet or Employee Contacts',
+        analyticsTitle: '📈 Unified Analytics (Jobs by Size • Jobs by Client & Revenue • Crew Activity)',
+        exportAnalyticsBtn: '📊 Export Analytics Excel',
+        jobsBySizeTitle: '📏 Jobs by Size',
+        jobsByClientTitle: '🏢 Jobs by Client & Revenue',
+        crewActivityTitle: '👷 Crew Activity Analysis (Select Activities)',
+        selectAllBtn: 'Select All',
+        clearAllBtn: 'Clear All',
+        jobsCountCol: 'Jobs',
+        clientColHdr: 'Client',
+        importModalTitle: '📥 Import Timesheet, Contacts, or Jobs Sheet',
         importScopeLbl: 'Sheet reading scope:',
         scopeLatest: 'Latest year only (Recommended — e.g. 2026)',
         scopeAll: 'All sheets in workbook',
@@ -1103,10 +1229,10 @@
     ];
 
     const defaultEntries = [
-      { id: 'e1', empId: '9964', date: '2026-01-01', code: '30', wbs: '2346', size: '7', rig: 'AD-30 KHAFJI' },
-      { id: 'e2', empId: '9964', date: '2026-01-03', code: '30', wbs: '2356', size: '13 3/8', rig: 'HP-700 ARAMCO UR' },
-      { id: 'e3', empId: '9964', date: '2026-01-06', code: 'JBFS', wbs: '2360', size: '9 5/8', rig: 'HP-702 ARAMCO JAFURAH' },
-      { id: 'e4', empId: '9932', date: '2026-01-03', code: 'JBFS', wbs: '2356', size: '13 3/8', rig: 'HP-700 ARAMCO UR' }
+      { id: 'e1', empId: '9964', date: '2026-01-01', code: '30', wbs: '2346', size: '7', rig: 'AD-30 KHAFJI', revenue: '' },
+      { id: 'e2', empId: '9964', date: '2026-01-03', code: '30', wbs: '2356', size: '13 3/8', rig: 'HP-700 ARAMCO UR', revenue: '' },
+      { id: 'e3', empId: '9964', date: '2026-01-06', code: 'JBFS', wbs: '2360', size: '7 5/8', rig: 'HP-702 ARAMCO JAFURAH', revenue: '' },
+      { id: 'e4', empId: '9932', date: '2026-01-03', code: 'JBFS', wbs: '2356', size: '13 3/8', rig: 'HP-700 ARAMCO UR', revenue: '' }
     ];
 
     let employees = [];
@@ -1114,7 +1240,13 @@
     let opsJobs = [];
     let rigsList = [];
     let config = { sharepointUrl: '' };
-    let uiState = { theme: 'dark', lang: 'ar', activeTab: 'days', year: 2026 };
+    let uiState = {
+      theme: 'dark',
+      lang: 'ar',
+      activeTab: 'days',
+      year: 2026,
+      selectedActivities: ['30', 'JBFS', 'P', 'AL']
+    };
 
     function t(key) {
       const lang = uiState.lang === 'en' ? 'en' : 'ar';
@@ -1134,6 +1266,34 @@
       const cl = String(clientOverride || '').trim();
       if (raw && cl && !raw.toUpperCase().includes(cl.toUpperCase())) return `${raw} ${cl}`;
       return raw || cl || 'Rig';
+    }
+
+    function extractClientFromRigString(rigStr) {
+      const s = String(rigStr || '').trim();
+      if (!s) return 'UNSPECIFIED';
+      const matched = rigsList.find(r => {
+        const full = formatRigWithClient(r.name, r.client).toLowerCase();
+        return full === s.toLowerCase() || (r.name && s.toLowerCase().startsWith(r.name.toLowerCase()));
+      });
+      if (matched && matched.client) return matched.client.trim();
+      const tokens = s.split(/\s+/);
+      if (tokens.length >= 2) return tokens.slice(1).join(' ');
+      return s;
+    }
+
+    function parseOptionalRevenue(rawVal) {
+      if (rawVal === null || rawVal === undefined) return '';
+      const str = String(rawVal).trim();
+      if (!str || str === '—' || str === '-') return '';
+      const num = Number(str.replace(/,/g, ''));
+      return Number.isFinite(num) ? num : '';
+    }
+
+    function formatRevenueDisplay(revVal) {
+      if (revVal === '' || revVal === null || revVal === undefined || !Number.isFinite(Number(revVal))) {
+        return '—';
+      }
+      return Number(revVal).toLocaleString();
     }
 
     function populateSizeSelects() {
@@ -1256,6 +1416,9 @@
         const u = JSON.parse(localStorage.getItem(STORAGE_KEYS.UI) || 'null');
         if (c && typeof c === 'object') config = { ...config, ...c };
         if (u && typeof u === 'object') uiState = { ...uiState, ...u };
+        if (!Array.isArray(uiState.selectedActivities)) {
+          uiState.selectedActivities = ['30', 'JBFS', 'P', 'AL'];
+        }
 
         const savedEmps = await idbGet('employees');
         const savedEntries = await idbGet('entries');
@@ -1326,17 +1489,20 @@
       const sumView = document.getElementById('pageSummaryView');
       const opsView = document.getElementById('pageOpsView');
       const pobView = document.getElementById('pagePobView');
+      const analyticsView = document.getElementById('pageAnalyticsView');
 
       const tabDaysBtn = document.getElementById('tabDaysBtn');
       const tabSummaryBtn = document.getElementById('tabSummaryBtn');
       const tabOpsBtn = document.getElementById('tabOpsBtn');
       const tabPobBtn = document.getElementById('tabPobBtn');
+      const tabAnalyticsBtn = document.getElementById('tabAnalyticsBtn');
       const badge = document.getElementById('activePageBadge');
 
       daysView.classList.add('hidden');
       sumView.classList.add('hidden');
       opsView.classList.add('hidden');
       pobView.classList.add('hidden');
+      analyticsView.classList.add('hidden');
 
       const inactiveClass = 'px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
       const activeClass = 'px-4 py-2.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white shadow transition';
@@ -1345,11 +1511,13 @@
       tabSummaryBtn.className = inactiveClass;
       tabOpsBtn.className = inactiveClass;
       tabPobBtn.className = inactiveClass;
+      tabAnalyticsBtn.className = inactiveClass;
 
       tabDaysBtn.textContent = t('tabDays');
       tabSummaryBtn.textContent = t('tabSummary');
       tabOpsBtn.textContent = t('tabOps');
       tabPobBtn.textContent = t('tabPob');
+      tabAnalyticsBtn.textContent = t('tabAnalytics');
 
       if (tabName === 'summary') {
         sumView.classList.remove('hidden');
@@ -1368,6 +1536,11 @@
         if (badge) badge.textContent = t('badgePob');
         renderRigsRegistry();
         renderPobReport();
+      } else if (tabName === 'analytics') {
+        analyticsView.classList.remove('hidden');
+        tabAnalyticsBtn.className = activeClass;
+        if (badge) badge.textContent = t('badgeAnalytics');
+        renderAnalyticsPage(getFilteredEmployees(), getFilteredEntries());
       } else {
         daysView.classList.remove('hidden');
         tabDaysBtn.className = activeClass;
@@ -1839,7 +2012,7 @@
       showToast(uiState.lang === 'en' ? `Employee [${id}] saved` : `تم حفظ الموظف [${id}]`);
     }
 
-    function upsertEntryInMemory(entryIndexMap, empId, dateStr, code, wbs = '', rig = '', size = '') {
+    function upsertEntryInMemory(entryIndexMap, empId, dateStr, code, wbs = '', rig = '', size = '', revenue = '') {
       const key = `${empId}__${dateStr}`;
       const existingIdx = entryIndexMap.get(key);
       if (!code) {
@@ -1854,6 +2027,7 @@
         if (wbs !== undefined && wbs !== null) entries[existingIdx].wbs = String(wbs).trim();
         if (rig) entries[existingIdx].rig = rig;
         if (size) entries[existingIdx].size = size;
+        if (revenue !== '') entries[existingIdx].revenue = revenue;
       } else {
         const newIdx = entries.length;
         entries.push({
@@ -1863,13 +2037,14 @@
           code,
           wbs: String(wbs || '').trim(),
           size: size || '',
-          rig: rig || ''
+          rig: rig || '',
+          revenue: revenue !== '' ? revenue : ''
         });
         entryIndexMap.set(key, newIdx);
       }
     }
 
-    function upsertEntry(empId, dateStr, code, wbs = '', rig = '', size = '') {
+    function upsertEntry(empId, dateStr, code, wbs = '', rig = '', size = '', revenue = '') {
       const idx = entries.findIndex(x => String(x.empId) === String(empId) && x.date === dateStr);
       if (!code) {
         if (idx >= 0) entries.splice(idx, 1);
@@ -1880,6 +2055,7 @@
         if (wbs !== undefined && wbs !== null) entries[idx].wbs = String(wbs).trim();
         if (rig) entries[idx].rig = rig;
         if (size) entries[idx].size = size;
+        if (revenue !== '') entries[idx].revenue = revenue;
       } else {
         entries.push({
           id: `${empId}_${dateStr}`,
@@ -1888,7 +2064,8 @@
           code,
           wbs: String(wbs || '').trim(),
           size: size || '',
-          rig: rig || ''
+          rig: rig || '',
+          revenue: revenue !== '' ? revenue : ''
         });
       }
     }
@@ -1900,6 +2077,7 @@
       const wbs = document.getElementById('entryWbs').value.trim();
       const rig = document.getElementById('entryRig').value.trim();
       const size = document.getElementById('entrySize').value;
+      const rev = parseOptionalRevenue(document.getElementById('entryRevenue').value);
       const code = computeCodeFromControls();
 
       if (!empId || !startStr) return;
@@ -1909,17 +2087,18 @@
       if (end < start) return;
 
       if (rig && !rigsList.some(r => formatRigWithClient(r.name, r.client).toLowerCase() === rig.toLowerCase())) {
-        rigsList.push({ id: `RIG_${Date.now()}`, name: rig, client: '', wbs });
+        rigsList.push({ id: `RIG_${Date.now()}`, name: rig, client: extractClientFromRigString(rig), wbs });
       }
 
       let count = 0;
       for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
         const iso = d.toISOString().slice(0, 10);
-        upsertEntry(empId, iso, code, wbs, rig, size);
+        upsertEntry(empId, iso, code, wbs, rig, size, rev);
         count++;
       }
 
       await saveState();
+      document.getElementById('entryRevenue').value = '';
       renderAll();
       showToast(uiState.lang === 'en' ? `Saved ${count} day(s) [${code}]` : `تم حفظ (${count}) يوم بالكود [${code}]`);
     }
@@ -2104,15 +2283,16 @@
       const currentCode = existing ? existing.code : '';
       const currentWbs = existing ? (existing.wbs || '') : '';
       const currentSize = existing ? (existing.size || '') : '';
+      const currentRev = existing ? (existing.revenue ?? '') : '';
 
       if (brushMode === 'CLEAR') {
-        upsertEntry(empId, dateIso, '', '', '', '');
+        upsertEntry(empId, dateIso, '', '', '', '', '');
       } else if (brushMode !== 'CYCLE') {
-        upsertEntry(empId, dateIso, brushMode, defaultWbs || currentWbs, '', currentSize);
+        upsertEntry(empId, dateIso, brushMode, defaultWbs || currentWbs, '', currentSize, currentRev);
       } else {
         const idx = STATUS_CYCLE.indexOf(currentCode);
         const nextCode = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
-        upsertEntry(empId, dateIso, nextCode, nextCode ? (defaultWbs || currentWbs) : '', '', currentSize);
+        upsertEntry(empId, dateIso, nextCode, nextCode ? (defaultWbs || currentWbs) : '', '', currentSize, currentRev);
       }
 
       await saveState();
@@ -2127,7 +2307,7 @@
       const trimmed = inputWbs.trim();
       const codeToKeep = (existing && existing.code) ? existing.code : (trimmed ? '30' : '');
       const mappedRig = resolveRigName(trimmed, existing?.rig || '');
-      upsertEntry(empId, dateIso, codeToKeep, trimmed, mappedRig, existing?.size || '');
+      upsertEntry(empId, dateIso, codeToKeep, trimmed, mappedRig, existing?.size || '', existing?.revenue ?? '');
       await saveState();
       renderAll();
     }
@@ -2291,6 +2471,7 @@
       const wbs = document.getElementById('newJobWbs').value.trim();
       const rig = document.getElementById('newJobRig').value.trim() || 'Rig';
       const size = document.getElementById('newJobSize').value || '';
+      const revenue = parseOptionalRevenue(document.getElementById('newJobRevenue').value);
       const schedule = document.getElementById('newJobSchedule').value;
       const jobCode = document.getElementById('newJobCode').value || '30';
       const note = document.getElementById('newJobNote').value.trim();
@@ -2304,7 +2485,7 @@
       }
 
       if (rig && rig !== 'Rig' && !rigsList.some(r => formatRigWithClient(r.name, r.client).toLowerCase() === rig.toLowerCase())) {
-        rigsList.push({ id: `RIG_${Date.now()}`, name: rig, client: '', wbs });
+        rigsList.push({ id: `RIG_${Date.now()}`, name: rig, client: extractClientFromRigString(rig), wbs });
       }
 
       const attachments = await readFilesAsMeta(fileInput?.files);
@@ -2315,6 +2496,7 @@
         wbs,
         rig,
         size,
+        revenue,
         schedule: schedule || `${jobDateIso}T06:00`,
         jobCode,
         crewIds: checkedIds,
@@ -2329,13 +2511,14 @@
 
       if (pushToTs) {
         checkedIds.forEach(empId => {
-          upsertEntry(empId, jobDateIso, jobCode, wbs, rig, size);
+          upsertEntry(empId, jobDateIso, jobCode, wbs, rig, size, revenue);
         });
       }
 
       await saveState();
       renderAll();
       document.getElementById('newJobWbs').value = '';
+      document.getElementById('newJobRevenue').value = '';
       document.getElementById('newJobNote').value = '';
       if (fileInput) fileInput.value = '';
       document.querySelectorAll('.ops-crew-chk:checked').forEach(c => { c.checked = false; });
@@ -2446,6 +2629,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-base font-extrabold text-indigo-700 dark:text-indigo-400">WBS: ${escapeHtml(job.wbs)}</span>
                   ${job.size ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-extrabold">${escapeHtml(job.size)}"</span>` : ''}
+                  ${job.revenue !== '' && job.revenue !== undefined ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">Rev: ${escapeHtml(formatRevenueDisplay(job.revenue))}</span>` : ''}
                   ${statusBadge}
                 </div>
                 <div class="text-xs text-slate-600 dark:text-slate-300 font-bold mt-1">
@@ -2487,12 +2671,16 @@
       opsJobs.forEach(j => {
         const dt = (j.schedule || '').slice(0, 10);
         if (!dt || dt.startsWith(ym)) {
+          const rigFull = formatRigWithClient(j.rig, j.client || '');
           records.push({
             wbs: j.wbs,
-            rig: j.rig,
+            rig: rigFull,
+            client: extractClientFromRigString(rigFull),
             size: j.size || '-',
+            revenue: j.revenue !== undefined && j.revenue !== '' ? j.revenue : '',
             dateSched: j.schedule.replace('T', ' '),
             status: j.status,
+            crewCount: j.crewIds.length,
             crewInfo: `${j.crewIds.length} crew`
           });
         }
@@ -2501,18 +2689,24 @@
       const groupedTs = new Map();
       entries.forEach(en => {
         if (!en || !en.wbs || !en.date || !en.date.startsWith(ym)) return;
+        const rigFull = resolveRigName(en.wbs, en.rig);
         const key = `${en.wbs}__${en.date}__${en.size || ''}`;
         if (!groupedTs.has(key)) {
           groupedTs.set(key, {
             wbs: en.wbs,
-            rig: resolveRigName(en.wbs, en.rig),
+            rig: rigFull,
+            client: extractClientFromRigString(rigFull),
             size: en.size || '-',
+            revenue: en.revenue !== undefined && en.revenue !== '' ? en.revenue : '',
             dateSched: en.date,
             status: 'LOGGED',
             emps: new Set([en.empId])
           });
         } else {
           groupedTs.get(key).emps.add(en.empId);
+          if (en.revenue !== undefined && en.revenue !== '' && groupedTs.get(key).revenue === '') {
+            groupedTs.get(key).revenue = en.revenue;
+          }
         }
       });
 
@@ -2520,9 +2714,12 @@
         records.push({
           wbs: g.wbs,
           rig: g.rig,
+          client: g.client,
           size: g.size,
+          revenue: g.revenue,
           dateSched: g.dateSched,
           status: g.status,
+          crewCount: g.emps.size,
           crewInfo: `${g.emps.size} emp`
         });
       });
@@ -2539,7 +2736,7 @@
       if (sub) sub.textContent = `${ym} • ${recs.length}`;
 
       if (!recs.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">-</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">-</td></tr>`;
         return;
       }
 
@@ -2548,6 +2745,7 @@
           <td class="p-2 border dark:border-slate-800 font-extrabold text-amber-700 dark:text-amber-300">${escapeHtml(r.wbs)}</td>
           <td class="p-2 border dark:border-slate-800 font-bold">${escapeHtml(r.rig)}</td>
           <td class="p-2 border dark:border-slate-800 text-center font-bold">${r.size !== '-' ? escapeHtml(r.size) + '"' : '-'}</td>
+          <td class="p-2 border dark:border-slate-800 text-center font-bold text-emerald-700 dark:text-emerald-300">${escapeHtml(formatRevenueDisplay(r.revenue))}</td>
           <td class="p-2 border dark:border-slate-800 font-mono">${escapeHtml(r.dateSched)}</td>
           <td class="p-2 border dark:border-slate-800 text-center font-bold">${escapeHtml(r.status)}</td>
           <td class="p-2 border dark:border-slate-800">${escapeHtml(r.crewInfo)}</td>
@@ -2557,11 +2755,335 @@
 
     function exportMonthJobsExcel() {
       const ym = document.getElementById('gridMonthPicker')?.value || `${uiState.year || 2026}-01`;
-      const recs = getMonthJobsRecords();
+      const recs = getMonthJobsRecords().map(r => ({
+        WBS: r.wbs,
+        Rig: r.rig,
+        Client: r.client,
+        Size: r.size !== '-' ? `${r.size}"` : '',
+        Revenue: r.revenue === '' ? '' : Number(r.revenue),
+        Date_Schedule: r.dateSched,
+        Status: r.status,
+        Crew_Entries: r.crewInfo
+      }));
       const ws = XLSX.utils.json_to_sheet(recs);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, `Jobs_${ym}`);
       XLSX.writeFile(wb, `Month-Jobs-Record-${ym}.xlsx`);
+    }
+
+    /* ==================== DIRECT JOBS EXCEL / CSV IMPORT ==================== */
+    function ingestJobsRowsIntoState(rows) {
+      let importedCount = 0;
+      const defaultDate = document.getElementById('entryDate')?.value || `${uiState.year || 2026}-01-01`;
+
+      for (const rawRow of rows) {
+        const lowerMap = {};
+        Object.keys(rawRow || {}).forEach(k => {
+          lowerMap[String(k).trim().toLowerCase()] = rawRow[k];
+        });
+
+        const pick = (keys) => {
+          for (const k of keys) {
+            if (Object.prototype.hasOwnProperty.call(lowerMap, k) && String(lowerMap[k] ?? '').trim() !== '') {
+              return String(lowerMap[k]).trim();
+            }
+          }
+          return '';
+        };
+
+        const wbs = pick(['wbs', 'job', 'job wbs', 'ticket', 'wbs / ticket']);
+        const rigRaw = pick(['rig', 'rig name', 'location', 'site']);
+        const clientRaw = pick(['client', 'customer', 'operator']);
+        const sizeRaw = pick(['size', 'pipe size', 'casing size', 'tubing size']).replace(/"/g, '');
+        const revRaw = parseOptionalRevenue(pick(['revenue', 'amount', 'price', 'value', 'الإيراد']));
+        const schedRaw = pick(['schedule', 'date', 'date / schedule', 'start', 'datetime']);
+        const statusRaw = pick(['status', 'state']).toUpperCase();
+        const codeRaw = normalizeCode(pick(['code', 'activity'])) || '30';
+        const noteRaw = pick(['note', 'notes', 'remarks', 'message']);
+        const crewRaw = pick(['crew', 'crewids', 'ids', 'employees', 'empid']);
+
+        if (!wbs && !rigRaw) continue;
+
+        const rigFull = formatRigWithClient(rigRaw || `WBS-${wbs}`, clientRaw);
+        if (rigFull && !rigsList.some(r => formatRigWithClient(r.name, r.client).toLowerCase() === rigFull.toLowerCase())) {
+          rigsList.push({
+            id: `RIG_${Date.now()}_${importedCount}`,
+            name: rigFull,
+            client: clientRaw || extractClientFromRigString(rigFull),
+            wbs
+          });
+        }
+
+        const crewIds = crewRaw
+          ? crewRaw.split(/[;,/|]+/).map(s => s.replace(/\[|\]/g, '').trim().split(/\s+/)[0]).filter(Boolean)
+          : [];
+
+        const cleanDate = /^\d{4}-\d{2}-\d{2}/.test(schedRaw) ? schedRaw.slice(0, 10) : defaultDate;
+        const cleanSched = schedRaw ? schedRaw.replace(' ', 'T') : `${cleanDate}T06:00`;
+
+        opsJobs.unshift({
+          id: `JOB_IMP_${Date.now()}_${importedCount}`,
+          wbs: wbs || `WBS-${importedCount + 1}`,
+          rig: rigFull,
+          client: clientRaw || extractClientFromRigString(rigFull),
+          size: sizeRaw,
+          revenue: revRaw,
+          schedule: cleanSched,
+          jobCode: codeRaw,
+          crewIds,
+          status: statusRaw === 'CLOSED' ? 'CLOSED' : 'OPEN',
+          messages: noteRaw ? [{ text: noteRaw, attachments: [], time: new Date().toLocaleString() }] : [],
+          createdAt: new Date().toLocaleString()
+        });
+
+        crewIds.forEach(empId => {
+          if (employees.some(e => String(e.id) === String(empId))) {
+            upsertEntry(empId, cleanDate, codeRaw, wbs, rigFull, sizeRaw, revRaw);
+          }
+        });
+
+        importedCount++;
+      }
+
+      return importedCount;
+    }
+
+    function importJobsFileDirect(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          let totalAdded = 0;
+          for (const sheetName of workbook.SheetNames) {
+            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+            totalAdded += ingestJobsRowsIntoState(rows);
+          }
+          await saveState();
+          renderAll();
+          inputEl.value = '';
+          showToast(uiState.lang === 'en' ? `Imported ${totalAdded} job(s)` : `تم استيراد ${totalAdded} جوب بنجاح`);
+        } catch (err) {
+          showToast(`Error: ${err.message}`);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    /* ==================== SINGLE-PAGE ANALYTICS (SIZE • CLIENT + REVENUE • CREW ACTIVITY) ==================== */
+    function renderActivitySelectorChips() {
+      const box = document.getElementById('activitySelectorChips');
+      if (!box) return;
+      const selectedSet = new Set(uiState.selectedActivities || []);
+
+      box.innerHTML = ALL_ACTIVITY_CODES.map(code => {
+        const active = selectedSet.has(code);
+        return `
+          <button type="button" onclick="toggleActivityFilter('${escapeJs(code)}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+              active
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+            }">
+            ${active ? '✓ ' : ''}${escapeHtml(code)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function toggleActivityFilter(code) {
+      const set = new Set(uiState.selectedActivities || []);
+      if (set.has(code)) set.delete(code);
+      else set.add(code);
+      uiState.selectedActivities = [...set];
+      await saveState();
+      renderAnalyticsPage(getFilteredEmployees(), getFilteredEntries());
+    }
+
+    async function selectAllActivities(selectAll) {
+      uiState.selectedActivities = selectAll ? [...ALL_ACTIVITY_CODES] : [];
+      await saveState();
+      renderAnalyticsPage(getFilteredEmployees(), getFilteredEntries());
+    }
+
+    function computeAnalyticsAggregations(filteredEmp, filteredEntries) {
+      const from = document.getElementById('dateFrom')?.value || '-';
+      const to = document.getElementById('dateTo')?.value || '-';
+      const monthJobs = getMonthJobsRecords();
+
+      // 1. Jobs by Size
+      const sizeMap = new Map();
+      const ensureSizeBucket = (szKey) => {
+        const k = szKey ? `${szKey}"` : (uiState.lang === 'en' ? 'Unspecified' : 'غير محدد');
+        if (!sizeMap.has(k)) sizeMap.set(k, { label: k, jobsCount: 0, crewUnits: 0, revSum: 0, hasRev: false });
+        return sizeMap.get(k);
+      };
+
+      monthJobs.forEach(j => {
+        const b = ensureSizeBucket(j.size && j.size !== '-' ? j.size : '');
+        b.jobsCount += 1;
+        b.crewUnits += Number(j.crewCount || 0);
+        if (j.revenue !== '' && j.revenue !== undefined && Number.isFinite(Number(j.revenue))) {
+          b.revSum += Number(j.revenue);
+          b.hasRev = true;
+        }
+      });
+
+      filteredEntries.forEach(en => {
+        if (!en.size) return;
+        const b = ensureSizeBucket(en.size);
+        if (en.revenue !== '' && en.revenue !== undefined && Number.isFinite(Number(en.revenue))) {
+          b.revSum += Number(en.revenue);
+          b.hasRev = true;
+        }
+      });
+
+      // 2. Jobs by Client (and optional Revenue)
+      const clientMap = new Map();
+      const ensureClientBucket = (clKey) => {
+        const k = clKey || 'UNSPECIFIED';
+        if (!clientMap.has(k)) clientMap.set(k, { label: k, jobsCount: 0, crewUnits: 0, revSum: 0, hasRev: false });
+        return clientMap.get(k);
+      };
+
+      monthJobs.forEach(j => {
+        const b = ensureClientBucket(j.client || extractClientFromRigString(j.rig));
+        b.jobsCount += 1;
+        b.crewUnits += Number(j.crewCount || 0);
+        if (j.revenue !== '' && j.revenue !== undefined && Number.isFinite(Number(j.revenue))) {
+          b.revSum += Number(j.revenue);
+          b.hasRev = true;
+        }
+      });
+
+      // 3. Crew Activity by selected codes
+      const selectedCodes = uiState.selectedActivities || [];
+      const empActivityMap = new Map();
+      filteredEmp.forEach(emp => {
+        const counts = {};
+        ALL_ACTIVITY_CODES.forEach(c => { counts[c] = 0; });
+        empActivityMap.set(String(emp.id), { emp, counts, selectedTotal: 0, workDays: 0 });
+      });
+
+      filteredEntries.forEach(en => {
+        const row = empActivityMap.get(String(en.empId));
+        if (!row) return;
+        let code = String(en.code || '').toUpperCase().trim();
+        if (code === 'JPFS') code = 'JBFS';
+        if (code === 'A') code = 'AB';
+        if (Object.prototype.hasOwnProperty.call(row.counts, code)) {
+          row.counts[code] += 1;
+          if (selectedCodes.includes(code)) row.selectedTotal += 1;
+        }
+        if (WORK_CODES.has(code)) row.workDays += 1;
+      });
+
+      return {
+        from,
+        to,
+        bySize: [...sizeMap.values()],
+        byClient: [...clientMap.values()],
+        selectedCodes,
+        crewRows: [...empActivityMap.values()]
+      };
+    }
+
+    function renderAnalyticsPage(filteredEmp, filteredEntries) {
+      renderActivitySelectorChips();
+      const agg = computeAnalyticsAggregations(filteredEmp, filteredEntries);
+      const sub = document.getElementById('analyticsPeriodSub');
+      if (sub) sub.textContent = `${agg.from} → ${agg.to} • ${filteredEmp.length}`;
+
+      const sizeBody = document.getElementById('analyticsBySizeBody');
+      if (sizeBody) {
+        sizeBody.innerHTML = agg.bySize.length
+          ? agg.bySize.map(b => `
+              <tr class="border-b dark:border-slate-800">
+                <td class="p-2 border dark:border-slate-800 font-extrabold">${escapeHtml(b.label)}</td>
+                <td class="p-2 border dark:border-slate-800 text-center font-bold">${b.jobsCount}</td>
+                <td class="p-2 border dark:border-slate-800 text-center">${b.crewUnits}</td>
+                <td class="p-2 border dark:border-slate-800 text-center font-bold text-emerald-700 dark:text-emerald-300">${b.hasRev ? escapeHtml(b.revSum.toLocaleString()) : '—'}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="4" class="p-4 text-center text-slate-400">-</td></tr>`;
+      }
+
+      const clientBody = document.getElementById('analyticsByClientBody');
+      if (clientBody) {
+        clientBody.innerHTML = agg.byClient.length
+          ? agg.byClient.map(b => `
+              <tr class="border-b dark:border-slate-800">
+                <td class="p-2 border dark:border-slate-800 font-extrabold text-amber-700 dark:text-amber-300">${escapeHtml(b.label)}</td>
+                <td class="p-2 border dark:border-slate-800 text-center font-bold">${b.jobsCount}</td>
+                <td class="p-2 border dark:border-slate-800 text-center">${b.crewUnits}</td>
+                <td class="p-2 border dark:border-slate-800 text-center font-bold text-emerald-700 dark:text-emerald-300">${b.hasRev ? escapeHtml(b.revSum.toLocaleString()) : '—'}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="4" class="p-4 text-center text-slate-400">-</td></tr>`;
+      }
+
+      const headRow = document.getElementById('crewActivityHeadRow');
+      const crewBody = document.getElementById('crewActivityBody');
+      if (headRow) {
+        headRow.innerHTML = `
+          <th class="p-2 border border-slate-700">ID</th>
+          <th class="p-2 border border-slate-700">Name</th>
+          <th class="p-2 border border-slate-700">Position</th>
+          ${agg.selectedCodes.map(c => `<th class="p-2 border border-slate-700 text-center">${escapeHtml(c)}</th>`).join('')}
+          <th class="p-2 border border-slate-700 text-center bg-indigo-900">${uiState.lang === 'en' ? 'Selected Total' : 'مجموع المختار'}</th>
+          <th class="p-2 border border-slate-700 text-center bg-sky-900">${escapeHtml(t('workDaysCol'))}</th>
+        `;
+      }
+
+      if (crewBody) {
+        const colSpan = 5 + agg.selectedCodes.length;
+        crewBody.innerHTML = agg.crewRows.length
+          ? agg.crewRows.map(r => `
+              <tr class="border-b dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="p-2 border dark:border-slate-800 font-bold">${escapeHtml(r.emp.id)}</td>
+                <td class="p-2 border dark:border-slate-800 font-bold">${escapeHtml(r.emp.name)}</td>
+                <td class="p-2 border dark:border-slate-800 text-slate-500">${escapeHtml(r.emp.position || '-')}</td>
+                ${agg.selectedCodes.map(c => `<td class="p-2 border dark:border-slate-800 text-center font-bold">${r.counts[c] || 0}</td>`).join('')}
+                <td class="p-2 border dark:border-slate-800 text-center font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50/50 dark:bg-indigo-950/30">${r.selectedTotal}</td>
+                <td class="p-2 border dark:border-slate-800 text-center font-extrabold text-sky-700 dark:text-sky-300 bg-sky-50/50 dark:bg-sky-950/30">${r.workDays}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="${colSpan}" class="p-4 text-center text-slate-400">-</td></tr>`;
+      }
+    }
+
+    function exportAnalyticsExcel() {
+      const agg = computeAnalyticsAggregations(getFilteredEmployees(), getFilteredEntries());
+      const wb = XLSX.utils.book_new();
+
+      const sizeRows = agg.bySize.map(b => ({
+        Size: b.label,
+        Jobs: b.jobsCount,
+        Crew_Entries: b.crewUnits,
+        Revenue: b.hasRev ? b.revSum : ''
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sizeRows), 'Jobs_By_Size');
+
+      const clientRows = agg.byClient.map(b => ({
+        Client: b.label,
+        Jobs: b.jobsCount,
+        Crew_Entries: b.crewUnits,
+        Revenue: b.hasRev ? b.revSum : ''
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clientRows), 'Jobs_By_Client');
+
+      const crewExport = agg.crewRows.map(r => {
+        const obj = { ID: r.emp.id, Name: r.emp.name, Position: r.emp.position || '' };
+        agg.selectedCodes.forEach(c => { obj[c] = r.counts[c] || 0; });
+        obj.Selected_Total = r.selectedTotal;
+        obj.Work_Days = r.workDays;
+        return obj;
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(crewExport), 'Crew_Activity');
+
+      XLSX.writeFile(wb, `FieldTime-Analytics-${agg.from}-to-${agg.to}.xlsx`);
     }
 
     /* ==================== EXECUTIVE PRINT PREPARER ==================== */
@@ -2611,13 +3133,14 @@
                 <td class="p-1.5 border font-bold">${escapeHtml(j.wbs)}</td>
                 <td class="p-1.5 border font-bold">${escapeHtml(j.rig)}</td>
                 <td class="p-1.5 border text-center">${j.size ? escapeHtml(j.size) + '"' : '-'}</td>
+                <td class="p-1.5 border text-center">${escapeHtml(formatRevenueDisplay(j.revenue))}</td>
                 <td class="p-1.5 border">${escapeHtml(j.schedule.replace('T', ' '))}</td>
                 <td class="p-1.5 border">${escapeHtml(crewStr)}</td>
                 <td class="p-1.5 border">${escapeHtml(notesStr)}</td>
               </tr>
             `;
           }).join('')
-        : `<tr><td colspan="6" class="p-3 border text-center text-slate-500">-</td></tr>`;
+        : `<tr><td colspan="7" class="p-3 border text-center text-slate-500">-</td></tr>`;
 
       document.getElementById('printMonthJobsBody').innerHTML = monthJobs.length
         ? monthJobs.map(r => `
@@ -2625,17 +3148,18 @@
               <td class="p-1.5 border font-bold">${escapeHtml(r.wbs)}</td>
               <td class="p-1.5 border font-bold">${escapeHtml(r.rig)}</td>
               <td class="p-1.5 border text-center">${r.size !== '-' ? escapeHtml(r.size) + '"' : '-'}</td>
+              <td class="p-1.5 border text-center">${escapeHtml(formatRevenueDisplay(r.revenue))}</td>
               <td class="p-1.5 border">${escapeHtml(r.dateSched)}</td>
               <td class="p-1.5 border text-center">${escapeHtml(r.status)}</td>
               <td class="p-1.5 border">${escapeHtml(r.crewInfo)}</td>
             </tr>
           `).join('')
-        : `<tr><td colspan="6" class="p-3 border text-center text-slate-500">-</td></tr>`;
+        : `<tr><td colspan="7" class="p-3 border text-center text-slate-500">-</td></tr>`;
 
       window.print();
     }
 
-    /* ==================== IMPORT SAPESCO ANNUAL TIMESHEET + EMPLOYEES/PHONES ==================== */
+    /* ==================== IMPORT SAPESCO ANNUAL TIMESHEET + EMPLOYEES/PHONES + JOBS ==================== */
     function openModal(id) {
       document.getElementById(id)?.classList.remove('hidden');
       if (id === 'syncModal') {
@@ -2704,6 +3228,15 @@
             if (!matrix.length) continue;
 
             const firstRowLower = (matrix[0] || []).map(c => String(c).trim().toLowerCase());
+
+            // Dedicated Jobs sheet detection
+            if (sheetName.toLowerCase().includes('job') || (firstRowLower.includes('wbs') && (firstRowLower.includes('rig') || firstRowLower.includes('size') || firstRowLower.includes('client')))) {
+              const jobRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+              const addedJobs = ingestJobsRowsIntoState(jobRows);
+              logs.push(`• [${sheetName}]: ${addedJobs} jobs`);
+              continue;
+            }
+
             const isEmployeesSheet =
               sheetName.toLowerCase().includes('employee') ||
               (firstRowLower.includes('id') && firstRowLower.includes('name') && !matrix.some(r => String(r[8] || '').trim().toLowerCase() === 'january'));
@@ -2854,7 +3387,7 @@
                 if (code || cleanWbs) {
                   const dateIso = `${sheetYear}-${String(md.month).padStart(2, '0')}-${String(md.day).padStart(2, '0')}`;
                   const mappedRig = cleanWbs ? resolveRigName(cleanWbs, '') : '';
-                  upsertEntryInMemory(entryIndexMap, rawIdA, dateIso, code || (cleanWbs ? '30' : ''), cleanWbs, mappedRig, '');
+                  upsertEntryInMemory(entryIndexMap, rawIdA, dateIso, code || (cleanWbs ? '30' : ''), cleanWbs, mappedRig, '', '');
                   sheetEntriesCount++;
                 }
               });
@@ -3077,6 +3610,7 @@
       renderMonthJobsRecord();
       renderRigsRegistry();
       renderPobReport();
+      renderAnalyticsPage(filteredEmp, filteredEntries);
     }
 
     (async function initApp() {
