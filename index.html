@@ -344,11 +344,32 @@
       <section class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3 no-print">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b dark:border-slate-800 pb-3">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📅 جدول التايم شيت (صف الحالة + صف رقم الـ WBS أسفله لكل يوم)</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📅 جدول التايم شيت (صف الحالة + صف رقم الـ WBS أسفله لكل يوم)</h2>
+              <span id="matrixActiveMonthBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+                January 2026 (2026-01)
+              </span>
+            </div>
             <p class="text-xs text-slate-500 dark:text-slate-400">اضغط على أي يوم لتغيير الكود • واضغط على خانة الـ WBS السفلية لتعديل رقم التيكت مباشرة</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <label for="matrixQuickMonth" class="text-xs font-bold text-slate-600 dark:text-slate-300">الشهر:</label>
+            <select id="matrixQuickMonth" onchange="quickSelectMonth(this.value)" class="border border-sky-400 dark:border-sky-700 rounded-lg px-2.5 py-1.5 text-xs font-extrabold dark:bg-slate-800 dark:text-white">
+              <option value="01">01 - January (يناير)</option>
+              <option value="02">02 - February (فبراير)</option>
+              <option value="03">03 - March (مارس)</option>
+              <option value="04">04 - April (أبريل)</option>
+              <option value="05">05 - May (مايو)</option>
+              <option value="06">06 - June (يونيو)</option>
+              <option value="07">07 - July (يوليو)</option>
+              <option value="08">08 - August (أغسطس)</option>
+              <option value="09">09 - September (سبتمبر)</option>
+              <option value="10">10 - October (أكتوبر)</option>
+              <option value="11">11 - November (نوفمبر)</option>
+              <option value="12">12 - December (ديسمبر)</option>
+            </select>
+
             <span class="text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">كود الضغط السريع:</span>
             <select id="quickBrushCode" class="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold dark:bg-slate-800 dark:text-white">
               <option value="CYCLE">تبديل تلقائي (Cycle)</option>
@@ -539,7 +560,7 @@
 
   </main>
 
-  <!-- Import Modal (Timesheet Excel + Employees/Phones Excel) -->
+  <!-- Import Modal -->
   <div id="importModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border dark:border-slate-700">
       <div class="flex justify-between items-center border-b dark:border-slate-800 pb-2">
@@ -680,7 +701,6 @@
 
     async function loadState() {
       try {
-        // Clear legacy large localStorage keys that could hit quota
         ['ft_trs_entries_v3', 'ft_trs_employees_v3', 'ft_trs_jobs_v1', 'ft_trs_ops_jobs_v1'].forEach(k => {
           try { localStorage.removeItem(k); } catch {}
         });
@@ -815,6 +835,29 @@
       const toEl = document.getElementById('dateTo');
       if (fromEl) fromEl.value = `${yStr}-${mStr}-01`;
       if (toEl) toEl.value = `${yStr}-${mStr}-${String(lastDay).padStart(2, '0')}`;
+    }
+
+    function quickSelectMonth(monthTwoDigits) {
+      const year = uiState.year || 2026;
+      const picker = document.getElementById('gridMonthPicker');
+      if (picker) {
+        picker.value = `${year}-${monthTwoDigits}`;
+        onGridMonthChange();
+      }
+    }
+
+    function syncMonthIndicators() {
+      const picker = document.getElementById('gridMonthPicker');
+      const ym = picker?.value || `${uiState.year || 2026}-01`;
+      const [yStr, mStr] = ym.split('-');
+      const mIndex = Math.max(0, Math.min(11, Number(mStr) - 1));
+      const label = MONTH_NAMES[mIndex].charAt(0).toUpperCase() + MONTH_NAMES[mIndex].slice(1);
+
+      const badge = document.getElementById('matrixActiveMonthBadge');
+      if (badge) badge.textContent = `${label} ${yStr} (${ym})`;
+
+      const quickSel = document.getElementById('matrixQuickMonth');
+      if (quickSel && mStr) quickSel.value = mStr;
     }
 
     function onGridMonthChange() {
@@ -1102,6 +1145,7 @@
         if (matchEmp) return true;
 
         return entries.some(en =>
+          en &&
           String(en.empId) === String(emp.id) &&
           (!from || en.date >= from) &&
           (!to || en.date <= to) &&
@@ -1118,6 +1162,7 @@
 
       return entries
         .filter(en => {
+          if (!en) return false;
           if (!visibleIds.has(String(en.empId))) return false;
           if (from && en.date < from) return false;
           if (to && en.date > to) return false;
@@ -1150,6 +1195,7 @@
     }
 
     function renderDualRowMatrix(filteredEmp) {
+      syncMonthIndicators();
       const thead = document.getElementById('matrixHead');
       const tbody = document.getElementById('matrixBody');
       if (!thead || !tbody) return;
@@ -1242,7 +1288,7 @@
     async function cycleMatrixCell(empId, dateIso) {
       const brushMode = document.getElementById('quickBrushCode')?.value || 'CYCLE';
       const defaultWbs = (document.getElementById('quickBrushWbs')?.value || '').trim();
-      const existing = entries.find(e => String(e.empId) === String(empId) && e.date === dateIso);
+      const existing = entries.find(e => e && String(e.empId) === String(empId) && e.date === dateIso);
       const currentCode = existing ? existing.code : '';
       const currentWbs = existing ? (existing.wbs || '') : '';
 
@@ -1261,7 +1307,7 @@
     }
 
     async function editMatrixWbs(empId, dateIso) {
-      const existing = entries.find(e => String(e.empId) === String(empId) && e.date === dateIso);
+      const existing = entries.find(e => e && String(e.empId) === String(empId) && e.date === dateIso);
       const oldWbs = existing ? (existing.wbs || '') : '';
       const inputWbs = prompt(`أدخل رقم الـ WBS / التيكت لتاريخ ${dateIso} (الموظف ${empId}):`, oldWbs);
       if (inputWbs === null) return;
@@ -1622,7 +1668,7 @@
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="copyAllCrewMessage('${escapeJs(job.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">📋 نسخ</button>
                 <button type="button" onclick="toggleJobStatus('${escapeJs(job.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">${isOpen ? 'إغلاق' : 'فتح'}</button>
-                <button type="button" onclick="deleteJob('${escapeJs(job.id)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">✕</button>
+                <button type="button" onclick="deleteJob('${escapeJs(job.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">✕</button>
               </div>
             </div>
 
@@ -1703,13 +1749,11 @@
           const workbook = XLSX.read(data, { type: 'array' });
           let logs = [];
 
-          // Build fast O(1) index map for entries
           const entryIndexMap = new Map();
           entries.forEach((en, idx) => {
             if (en) entryIndexMap.set(`${en.empId}__${en.date}`, idx);
           });
 
-          // Determine which sheets to process
           let targetSheets = [...workbook.SheetNames];
           if (scope === 'latest_year' && targetSheets.length > 1) {
             const tsSheets = targetSheets.filter(s => /timesheet/i.test(s));
