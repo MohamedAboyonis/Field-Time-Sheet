@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FieldTime TRS Enterprise | NESR • SAPESCO • GID</title>
+  <title>FieldTime TRS Enterprise | SAPESCO • NESR • GID</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,29 +15,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Cairo', sans-serif; transition: background-color 0.2s, color 0.2s; }
-    .code-badge { font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; display: inline-block; min-width: 34px; text-align: center; }
+    .code-badge { font-weight: 800; padding: 1px 6px; border-radius: 5px; font-size: 0.7rem; display: inline-block; min-width: 34px; text-align: center; }
     .code-P { background: #dcfce7; color: #166534; }
     .code-AL { background: #dbeafe; color: #1e40af; }
     .code-SL { background: #fef3c7; color: #92400e; }
+    .code-UL { background: #fef9c3; color: #854d0e; }
     .code-OFF { background: #e2e8f0; color: #334155; }
-    .code-AB { background: #fee2e2; color: #991b1b; }
+    .code-AB, .code-A { background: #fee2e2; color: #991b1b; }
     .code-30 { background: #f3e8ff; color: #6b21a8; }
     .code-FA { background: #ffedd5; color: #9a3412; }
-    .code-JPFS { background: #cffafe; color: #155e75; border: 1px solid #06b6d4; }
+    .code-JBFS, .code-JPFS { background: #cffafe; color: #155e75; border: 1px solid #06b6d4; }
+    .code-YJBFA { background: #e0e7ff; color: #3730a3; }
+    .code-TR { background: #fce7f3; color: #9d174d; }
     .code-EMPTY { background: #f8fafc; color: #94a3b8; border: 1px dashed #cbd5e1; }
     .dark .code-EMPTY { background: #1e293b; color: #64748b; border: 1px dashed #475569; }
     .wa-btn { background: #16a34a; color: #fff; padding: 4px 9px; border-radius: 6px; font-weight: 700; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
     .wa-btn:hover { background: #15803d; }
-    .day-cell { cursor: pointer; user-select: none; transition: transform 0.1s; }
-    .day-cell:hover { transform: scale(1.06); }
+    .day-cell { cursor: pointer; user-select: none; transition: background-color 0.1s; }
+    .day-cell:hover { filter: brightness(0.95); }
 
     /* Sticky frozen columns for RTL and LTR */
     .sticky-col-1 { position: sticky; z-index: 20; right: 0; }
-    .sticky-col-2 { position: sticky; z-index: 20; right: 64px; }
-    .sticky-col-3 { position: sticky; z-index: 20; right: 234px; box-shadow: -3px 0 6px -2px rgba(0,0,0,0.25); }
+    .sticky-col-2 { position: sticky; z-index: 20; right: 66px; }
+    .sticky-col-3 { position: sticky; z-index: 20; right: 256px; box-shadow: -3px 0 6px -2px rgba(0,0,0,0.28); }
     html[dir="ltr"] .sticky-col-1 { right: auto; left: 0; }
-    html[dir="ltr"] .sticky-col-2 { right: auto; left: 64px; }
-    html[dir="ltr"] .sticky-col-3 { right: auto; left: 234px; box-shadow: 3px 0 6px -2px rgba(0,0,0,0.25); }
+    html[dir="ltr"] .sticky-col-2 { right: auto; left: 66px; }
+    html[dir="ltr"] .sticky-col-3 { right: auto; left: 256px; box-shadow: 3px 0 6px -2px rgba(0,0,0,0.28); }
 
     .matrix-scroll::-webkit-scrollbar { height: 11px; width: 10px; }
     .matrix-scroll::-webkit-scrollbar-track { background: #1e293b; border-radius: 8px; }
@@ -63,24 +66,24 @@
         <div class="w-10 h-10 rounded-xl bg-sky-500 flex items-center justify-center font-extrabold text-lg">FT</div>
         <div>
           <h1 class="text-lg font-extrabold tracking-wide">FieldTime TRS Enterprise</h1>
-          <p id="appSubtitle" class="text-xs text-slate-300">نظام إدارة التايم شيت والروتيشن (أيام فقط) • NESR | SAPESCO | GID</p>
+          <p id="appSubtitle" class="text-xs text-slate-300">مرجع التايم شيت السنوي (كود + WBS لكل يوم) + صفحة العمليات • SAPESCO | NESR | GID</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="toggleTheme()" id="themeBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold px-3 py-2 rounded-lg transition">
-          🌙 وضع ليلي
+          ☀️ وضع مضيء
         </button>
         <button type="button" onclick="toggleLanguage()" id="langBtn" class="bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           🌐 English
         </button>
         <button type="button" onclick="openModal('importModal')" id="btnImportTop" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
-          📥 استيراد Excel
+          📥 استيراد تايم شيت / أرقام
+        </button>
+        <button type="button" onclick="exportCompanyFormatExcel()" id="btnExportCompanyTop" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+          📤 تصدير فورمات الشركة (12 شهر)
         </button>
         <button type="button" onclick="openModal('syncModal')" id="btnSyncTop" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           🔗 ربط SharePoint
-        </button>
-        <button type="button" onclick="downloadTemplate()" id="btnTemplateTop" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
-          📄 نموذج Excel
         </button>
       </div>
     </div>
@@ -91,66 +94,69 @@
     <!-- KPI Cards -->
     <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 no-print">
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
-        <div data-i18n="kpiTotal" class="text-xs text-slate-500 dark:text-slate-400">إجمالي الموظفين</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400">إجمالي الموظفين</div>
         <div id="kpiTotalEmp" class="text-xl font-extrabold text-slate-800 dark:text-white mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-emerald-200 dark:border-emerald-900">
-        <div data-i18n="kpiP" class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">حضور (P)</div>
+        <div class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">حضور (P)</div>
         <div id="kpiP" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-cyan-200 dark:border-cyan-900">
-        <div data-i18n="kpiJPFS" class="text-xs text-cyan-700 dark:text-cyan-400 font-bold">بونص + أكل (JPFS)</div>
-        <div id="kpiJPFS" class="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-1">0</div>
+        <div class="text-xs text-cyan-700 dark:text-cyan-400 font-bold">بونص + أكل (JBFS)</div>
+        <div id="kpiJBFS" class="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-purple-200 dark:border-purple-900">
-        <div data-i18n="kpi30" class="text-xs text-purple-700 dark:text-purple-400 font-bold">بونص فيلد (30)</div>
+        <div class="text-xs text-purple-700 dark:text-purple-400 font-bold">بونص فيلد (30)</div>
         <div id="kpi30" class="text-xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-blue-200 dark:border-blue-900">
-        <div data-i18n="kpiAL" class="text-xs text-blue-700 dark:text-blue-400 font-bold">إجازة سنوية (AL)</div>
+        <div class="text-xs text-blue-700 dark:text-blue-400 font-bold">إجازة سنوية (AL)</div>
         <div id="kpiAL" class="text-xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-amber-200 dark:border-amber-900">
-        <div data-i18n="kpiSL" class="text-xs text-amber-700 dark:text-amber-400 font-bold">مرضية (SL)</div>
+        <div class="text-xs text-amber-700 dark:text-amber-400 font-bold">مرضية (SL)</div>
         <div id="kpiSL" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-red-200 dark:border-red-900">
-        <div data-i18n="kpiAB" class="text-xs text-red-700 dark:text-red-400 font-bold">غياب (AB)</div>
+        <div class="text-xs text-red-700 dark:text-red-400 font-bold">غياب (AB)</div>
         <div id="kpiAB" class="text-xl font-extrabold text-red-600 dark:text-red-400 mt-1">0</div>
       </div>
-      <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
-        <div data-i18n="kpiOFF" class="text-xs text-slate-600 dark:text-slate-400 font-bold">راحة (OFF)</div>
-        <div id="kpiOFF" class="text-xl font-extrabold text-slate-600 dark:text-slate-300 mt-1">0</div>
+      <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-indigo-200 dark:border-indigo-900">
+        <div class="text-xs text-indigo-700 dark:text-indigo-400 font-bold">جوبات مفتوحة</div>
+        <div id="kpiOpenJobs" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0</div>
       </div>
     </section>
 
-    <!-- Page Switcher Tabs (Days Grid & Log vs. Separate Summary Page) -->
+    <!-- Main Navigation Tabs -->
     <section class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 no-print">
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="tabDaysBtn" onclick="switchPageTab('days')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white shadow transition">
-          📅 صفحة الأيام والسجل التفصيلي
+        <button type="button" id="tabDaysBtn" onclick="switchPageTab('days')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white shadow transition">
+          📅 1. التايم شيت والأيام (كود + WBS)
         </button>
-        <button type="button" id="tabSummaryBtn" onclick="switchPageTab('summary')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-          📊 صفحة الملخص المنفصلة (Summary & WhatsApp)
+        <button type="button" id="tabSummaryBtn" onclick="switchPageTab('summary')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          📊 2. صفحة الملخص المنفصلة (Summary)
+        </button>
+        <button type="button" id="tabOpsBtn" onclick="switchPageTab('operations')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          🛠️ 3. صفحة العمليات (WBS Jobs & Crew)
         </button>
       </div>
       <div id="activePageBadge" class="text-xs font-bold text-sky-700 dark:text-sky-400">
-        الوضع الحالي: صفحة الأيام والتسجيل
+        الوضع الحالي: التايم شيت والأيام
       </div>
     </section>
 
-    <!-- ==================== PAGE 1: DAYS ENTRY, MATRIX & DETAILED LOG ==================== -->
+    <!-- ==================== TAB 1: TIMESHEET DAYS & DUAL-ROW MATRIX ==================== -->
     <div id="pageDaysView" class="space-y-6">
 
-      <!-- 3 Top Cards: Single Day Entry, Add Employee, Filter & Print -->
+      <!-- 3 Top Cards: Log Day + WBS, Add/Update Employee, Filter & Print -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 no-print">
 
-        <!-- 1. Single / Range Day Entry Form -->
+        <!-- 1. Log Day / Range + WBS Ticket -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
-          <h2 data-i18n="secEntryTitle" class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">📝 تسجيل يوم أو فترة لموظف</h2>
+          <h2 class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">📝 تسجيل يوم / فترة + رقم تيكت (WBS)</h2>
 
           <div class="relative space-y-1.5" id="empSearchContainer">
-            <label data-i18n="lblSelectEmp" class="block text-xs font-bold text-slate-600 dark:text-slate-300">بحث سريع بالرقم الوظيفي (ID) أو الاسم</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">بحث سريع بالرقم الوظيفي (ID) أو الاسم</label>
             <div class="relative">
               <input
                 type="text"
@@ -169,228 +175,195 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label data-i18n="lblDate" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">من تاريخ</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">من تاريخ</label>
               <input type="date" id="entryDate" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label data-i18n="lblDateTo" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">إلى تاريخ (اختياري)</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">إلى تاريخ (اختياري)</label>
               <input type="date" id="entryDateEnd" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label data-i18n="lblRig" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">اسم الرج (Rig)</label>
-              <input type="text" id="entryRig" placeholder="HP-702" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم التيكت / WBS (السطر السفلي)</label>
+              <input type="text" id="entryWbs" placeholder="2346" class="w-full border border-amber-400 dark:border-amber-600 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-amber-300" />
             </div>
             <div>
-              <label data-i18n="lblWbs" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم WBS</label>
-              <input type="text" id="entryWbs" placeholder="SA-TRS-702" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">اسم الرج (Rig)</label>
+              <input type="text" id="entryRig" placeholder="HP-702" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
           <div>
-            <label data-i18n="lblBaseStatus" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الحالة الأساسية (أيام)</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">كود اليوم في التايم شيت</label>
             <select id="entryBaseStatus" onchange="updateComputedCode()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white">
+              <option value="30">30 - Field Bonus without FA</option>
+              <option value="JBFS">JBFS - Field Bonus with FA</option>
               <option value="P">P - Present / حضور</option>
-              <option value="AL">AL - Annual Leave / إجازة سنوية</option>
-              <option value="SL">SL - Sick Leave / إجازة مرضية</option>
+              <option value="FA">FA - Only Food Allowance</option>
+              <option value="YJBFA">YJBFA - Yard Bonus with FA</option>
+              <option value="AL">AL - Paid Vacation / إجازة</option>
+              <option value="SL">SL - Sick Leave / مرضية</option>
+              <option value="UL">UL - Unpaid Leave</option>
               <option value="AB">AB - Absent / غياب</option>
-              <option value="OFF">OFF - Off Rotation / راحة روتيشن</option>
+              <option value="TR">TR - Training / تدريب</option>
+              <option value="OFF">OFF - Off Rotation / راحة</option>
             </select>
           </div>
 
-          <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
-            <div data-i18n="lblDualTitle" class="text-xs font-extrabold text-slate-700 dark:text-slate-200">الخانة المزدوجة (بدل الأكل + بونص الفيلد):</div>
-            <div class="flex flex-wrap items-center gap-4">
-              <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+          <div class="bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                 <input type="checkbox" id="chkFood" onchange="updateComputedCode()" class="w-4 h-4 rounded text-sky-600" />
-                <span data-i18n="lblFood">بدل أكل (FA)</span>
+                <span>أكل (FA)</span>
               </label>
-              <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                 <input type="checkbox" id="chkBonus30" onchange="updateComputedCode()" class="w-4 h-4 rounded text-purple-600" />
-                <span data-i18n="lblBonus30">يوم بونص فيلد (30)</span>
+                <span>بونص (30)</span>
               </label>
             </div>
-            <div class="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-slate-700">
-              <span data-i18n="lblFinalCode" class="text-xs text-slate-500 dark:text-slate-400">الرمز النهائي المُسجّل:</span>
-              <span id="computedCodePreview" class="code-badge code-P">P</span>
-            </div>
+            <span id="computedCodePreview" class="code-badge code-30">30</span>
           </div>
 
-          <div>
-            <input type="text" id="entryNotes" placeholder="ملاحظات إضافية (اختياري)..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
-          </div>
-
-          <button type="button" onclick="saveTimesheetEntry()" data-i18n="btnSaveEntry" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl shadow transition">
-            ✅ إضافة / حفظ الأيام في التايم شيت
+          <button type="button" onclick="saveTimesheetEntry()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl shadow transition">
+            ✅ حفظ الكود ورقم التيكت (WBS)
           </button>
         </div>
 
-        <!-- 2. Add / Edit Employee Master -->
+        <!-- 2. Add / Edit Employee & Phone Number -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
-          <h2 data-i18n="secEmpTitle" class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">👷 إضافة موظف جديد / بيانات الروتيشن</h2>
+          <h2 class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">👷 بيانات الموظف والهاتف والروتيشن</h2>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label data-i18n="lblEmpId" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم الموظف (ID) *</label>
-              <input type="text" id="empId" placeholder="10452" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ID Number *</label>
+              <input type="text" id="empId" placeholder="9964" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label data-i18n="lblCompany" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الشركة</label>
-              <select id="empCompany" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white">
-                <option value="NESR">NESR</option>
-                <option value="SAPESCO">SAPESCO</option>
-                <option value="GID">GID</option>
-              </select>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Department / الشركة</label>
+              <input type="text" id="empCompany" value="TRS - SAPESCO" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label data-i18n="lblEmpName" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">اسم الموظف الكامل *</label>
-              <input type="text" id="empName" placeholder="الاسم الكامل" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Name *</label>
+              <input type="text" id="empName" placeholder="Abdullah Essia AL-Abadi" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label data-i18n="lblPhone" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم الهاتف (واتساب)</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم الهاتف (من ملف الأرقام)</label>
               <input type="tel" id="empPhone" placeholder="9665xxxxxxxx" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" dir="ltr" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label data-i18n="lblContract" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">نوع التعاقد</label>
-              <select id="empContract" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white">
-                <option value="Direct">Direct</option>
-                <option value="Consultant">Consultant</option>
-              </select>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Position / المسمى</label>
+              <input type="text" id="empPosition" placeholder="TONG Operator." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label data-i18n="lblLocation" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">مقر العمل</label>
-              <select id="empLocation" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white">
-                <option value="Field">Field / فيلد</option>
-                <option value="Workshop">Workshop / ورشة</option>
-                <option value="Office">Office / مكتب</option>
-              </select>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Category</label>
+              <input type="text" id="empLocation" value="Field" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label data-i18n="lblDefRig" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الرج الافتراضي (Rig)</label>
-              <input type="text" id="empRig" placeholder="HP-700" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Rotation</label>
+              <input type="text" id="empRotation" placeholder="11/1" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label data-i18n="lblDefWbs" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم WBS الافتراضي</label>
-              <input type="text" id="empWbs" placeholder="WBS-2026" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Area / Status</label>
+              <input type="text" id="empArea" value="KSA" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
-          <div>
-            <label data-i18n="lblRotation" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">نظام الروتيشن (مثال: 28/28)</label>
-            <input type="text" id="empRotation" placeholder="28/28" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
-          </div>
-
-          <button type="button" onclick="addEmployee()" data-i18n="btnSaveEmp" class="w-full bg-slate-800 hover:bg-slate-700 dark:bg-sky-700 dark:hover:bg-sky-600 text-white font-bold py-2.5 rounded-xl shadow transition">
+          <button type="button" onclick="addEmployee()" class="w-full bg-slate-800 hover:bg-slate-700 dark:bg-sky-700 dark:hover:bg-sky-600 text-white font-bold py-2.5 rounded-xl shadow transition">
             ➕ حفظ بيانات الموظف
           </button>
         </div>
 
-        <!-- 3. Filter, Month Selector & Export Controls -->
+        <!-- 3. Month, Search & Export Controls -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
-          <h2 data-i18n="secFilterTitle" class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">🖨️ الفلترة والطباعة والتصدير</h2>
+          <h2 class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">🖨️ الفلترة والطباعة والتصدير</h2>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label data-i18n="lblMonthPick" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الشهر (للجدول التفاعلي)</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الشهر (1 إلى 12)</label>
               <input type="month" id="gridMonthPicker" onchange="onGridMonthChange()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label data-i18n="lblFilterComp" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">فلترة بالشركة</label>
-              <select id="filterCompany" onchange="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white">
-                <option value="ALL">ALL (NESR / SAPESCO / GID)</option>
-                <option value="NESR">NESR</option>
-                <option value="SAPESCO">SAPESCO</option>
-                <option value="GID">GID</option>
-              </select>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">فلترة بالقسم / الشركة</label>
+              <input type="text" id="filterCompany" oninput="renderAll()" placeholder="الكل أو SAPESCO..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label data-i18n="lblPeriod" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">نوع الفترة</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">بحث بالاسم / ID / WBS</label>
+              <input type="text" id="filterSearch" oninput="renderAll()" placeholder="🔍 اسم، ID، أو رقم WBS..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">فترة التقرير</label>
               <select id="periodPreset" onchange="applyPeriodPreset()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white">
-                <option value="monthly">Monthly / شهري كامل</option>
-                <option value="half1">1st Half (1-15) / نصف شهر</option>
-                <option value="half2">2nd Half (16-End) / نصف شهر</option>
-                <option value="weekly">Weekly / أسبوعي</option>
-                <option value="daily">Daily / يومي</option>
-                <option value="custom">Custom / مخصص</option>
+                <option value="monthly">الشهر المحدد كاملاً</option>
+                <option value="half1">النصف الأول (1-15)</option>
+                <option value="half2">النصف الثاني (16-31)</option>
+                <option value="all_year">كل السنة المستوردة</option>
               </select>
-            </div>
-            <div>
-              <label data-i18n="lblSearch" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">بحث بالاسم أو ID أو هاتف</label>
-              <input type="text" id="filterSearch" oninput="renderAll()" placeholder="🔍 بحث شامل..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label data-i18n="lblFrom" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">من تاريخ</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">من تاريخ</label>
               <input type="date" id="dateFrom" onchange="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label data-i18n="lblTo" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">إلى تاريخ</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">إلى تاريخ</label>
               <input type="date" id="dateTo" onchange="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-2 pt-1">
-            <button type="button" onclick="window.print()" data-i18n="btnPrint" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl">
+            <button type="button" onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl">
               🖨️ طباعة
             </button>
-            <button type="button" onclick="exportToExcel()" data-i18n="btnExcel" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-xl">
-              📊 تصدير Excel
+            <button type="button" onclick="exportCompanyFormatExcel()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold py-2.5 rounded-xl">
+              📊 شيت الشركة
             </button>
-            <button type="button" onclick="exportToPDF()" data-i18n="btnPdf" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2.5 rounded-xl">
-              📑 تصدير PDF
+            <button type="button" onclick="exportToPDF()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2.5 rounded-xl">
+              📑 PDF
             </button>
           </div>
         </div>
 
       </div>
 
-      <!-- Unmatched Names Review Banner -->
-      <section id="unmatchedSection" class="hidden bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 rounded-2xl p-4 space-y-3 no-print">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-amber-900 dark:text-amber-300">⚠️ أسماء مستوردة تحتاج مراجعة أو مطابقة يدوية (<span id="unmatchedCount">0</span>)</h3>
-          <button type="button" onclick="document.getElementById('unmatchedSection').classList.add('hidden')" class="text-xs text-amber-800 dark:text-amber-300 underline">إخفاء</button>
-        </div>
-        <div id="unmatchedList" class="space-y-2 text-xs"></div>
-      </section>
-
-      <!-- INTERACTIVE MONTHLY MATRIX GRID with Frozen ID, Name & Company + Easy Navigation -->
+      <!-- DUAL-ROW MATRIX GRID: Row 1 = Day Code (30/JBFS/AB/AL/P), Row 2 = WBS Ticket Number underneath -->
       <section class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3 no-print">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b dark:border-slate-800 pb-3">
           <div>
-            <h2 data-i18n="matrixTitle" class="text-base font-extrabold text-slate-900 dark:text-white">📅 جدول الإدخال السريع للأيام (ID والاسم والشركة مثبتون)</h2>
-            <p data-i18n="matrixHint" class="text-xs text-slate-500 dark:text-slate-400">اضغط على أي يوم لتغيير الحالة مباشرة • تحرك أفقياً مع بقاء ID والاسم والشركة ظاهرين</p>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📅 جدول التايم شيت (صف الحالة + صف رقم الـ WBS أسفله لكل يوم)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">اضغط على أي يوم لتغيير الكود • واضغط على خانة الـ WBS السفلية لتعديل رقم التيكت مباشرة</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <span class="text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">الرمز عند الضغط:</span>
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">كود الضغط السريع:</span>
             <select id="quickBrushCode" class="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold dark:bg-slate-800 dark:text-white">
               <option value="CYCLE">تبديل تلقائي (Cycle)</option>
-              <option value="P">P (حضور)</option>
-              <option value="JPFS">JPFS (أكل + بونص)</option>
-              <option value="30">30 (بونص فيلد)</option>
-              <option value="FA">FA (بدل أكل)</option>
-              <option value="AL">AL (إجازة سنوية)</option>
-              <option value="SL">SL (مرضية)</option>
-              <option value="AB">AB (غياب)</option>
-              <option value="OFF">OFF (راحة)</option>
+              <option value="30">30 (Field Bonus)</option>
+              <option value="JBFS">JBFS (Bonus + FA)</option>
+              <option value="P">P (Present)</option>
+              <option value="FA">FA (Food Only)</option>
+              <option value="AL">AL (Vacation)</option>
+              <option value="SL">SL (Sick)</option>
+              <option value="AB">AB (Absent)</option>
+              <option value="OFF">OFF (Off)</option>
               <option value="CLEAR">مسح الخلية</option>
             </select>
+            <input type="text" id="quickBrushWbs" placeholder="WBS افتراضي للضغط..." class="w-32 border border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-bold dark:bg-slate-800 dark:text-amber-300" />
           </div>
         </div>
 
@@ -402,7 +375,7 @@
             <button type="button" onclick="scrollMatrixToDay(16)" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold">أيام 16 - 31</button>
             <button type="button" onclick="scrollMatrixBy(240)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">يمين / تالي ▶</button>
           </div>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">💡 يمكنك السحب بالماوس أو استخدام شريط التمرير السفلي للتنقل بين الأيام</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">أعمدة ID والاسم والمسمى ثابتة أثناء التمرير</span>
         </div>
 
         <div id="matrixScrollContainer" class="overflow-x-auto matrix-scroll border border-slate-200 dark:border-slate-800 rounded-xl">
@@ -413,22 +386,22 @@
         </div>
       </section>
 
-      <!-- Detailed Daily Logs Table -->
+      <!-- Detailed Daily Logs Table (Code + WBS Ticket) -->
       <section id="printableDaysReport" class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 print-area space-y-4">
         <div class="flex flex-wrap items-center justify-between border-b dark:border-slate-800 pb-3 gap-2">
           <div>
-            <h2 data-i18n="detTitle" class="text-base font-extrabold text-slate-900 dark:text-white">سجل الأيام التفصيلي (Daily Entries Log)</h2>
-            <p id="daysReportSubtitle" class="text-xs text-slate-500 dark:text-slate-400">الفترة المحددة • الاحتساب بالأيام فقط</p>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">سجل الأيام والتيـكتات (Daily Codes & WBS Tickets)</h2>
+            <p id="daysReportSubtitle" class="text-xs text-slate-500 dark:text-slate-400">الفترة المحددة</p>
           </div>
           <div class="text-xs font-bold flex flex-wrap gap-1">
-            <span class="code-badge code-P">P حضور</span>
-            <span class="code-badge code-JPFS">JPFS أكل+بونص</span>
-            <span class="code-badge code-30">30 بونص</span>
-            <span class="code-badge code-FA">FA أكل</span>
-            <span class="code-badge code-AL">AL إجازة</span>
-            <span class="code-badge code-SL">SL مرضية</span>
-            <span class="code-badge code-AB">AB غياب</span>
-            <span class="code-badge code-OFF">OFF راحة</span>
+            <span class="code-badge code-30">30</span>
+            <span class="code-badge code-JBFS">JBFS</span>
+            <span class="code-badge code-P">P</span>
+            <span class="code-badge code-FA">FA</span>
+            <span class="code-badge code-AL">AL</span>
+            <span class="code-badge code-SL">SL</span>
+            <span class="code-badge code-AB">AB</span>
+            <span class="code-badge code-OFF">OFF</span>
           </div>
         </div>
 
@@ -437,15 +410,13 @@
             <thead>
               <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-slate-300 dark:border-slate-700">
                 <th class="p-2 border dark:border-slate-700">ID</th>
-                <th data-i18n="thName" class="p-2 border dark:border-slate-700">اسم الموظف</th>
-                <th data-i18n="thCompany" class="p-2 border dark:border-slate-700">الشركة</th>
-                <th data-i18n="thContract" class="p-2 border dark:border-slate-700">التعاقد / المقر</th>
-                <th data-i18n="thDate" class="p-2 border dark:border-slate-700">التاريخ</th>
-                <th data-i18n="thRig" class="p-2 border dark:border-slate-700">الرج (Rig)</th>
-                <th class="p-2 border dark:border-slate-700">WBS</th>
-                <th data-i18n="thCode" class="p-2 border dark:border-slate-700 text-center">الرمز</th>
-                <th data-i18n="thNotes" class="p-2 border dark:border-slate-700">ملاحظات</th>
-                <th data-i18n="thAction" class="p-2 border dark:border-slate-700 text-center no-print">إجراء</th>
+                <th class="p-2 border dark:border-slate-700">Name</th>
+                <th class="p-2 border dark:border-slate-700">Position</th>
+                <th class="p-2 border dark:border-slate-700">Date</th>
+                <th class="p-2 border dark:border-slate-700 text-center">Code</th>
+                <th class="p-2 border dark:border-slate-700 text-center">WBS / Ticket</th>
+                <th class="p-2 border dark:border-slate-700">Rig</th>
+                <th class="p-2 border dark:border-slate-700 text-center no-print">حذف</th>
               </tr>
             </thead>
             <tbody id="timesheetTableBody"></tbody>
@@ -454,17 +425,17 @@
       </section>
     </div>
 
-    <!-- ==================== PAGE 2: SEPARATE SUMMARY PAGE ==================== -->
+    <!-- ==================== TAB 2: SEPARATE SUMMARY PAGE ==================== -->
     <div id="pageSummaryView" class="hidden space-y-6">
       <section id="printableSummaryPage" class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 print-area space-y-4">
         <div class="flex flex-wrap items-center justify-between border-b dark:border-slate-800 pb-4 gap-3">
           <div>
-            <h2 data-i18n="sumTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">📊 صفحة الملخص المنفصلة — ملخص الأيام لكل موظف وإرسال واتساب</h2>
-            <p id="summaryReportSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">الفترة المحددة • إجمالي أيام العمل والبدلات</p>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">📊 صفحة الملخص المنفصلة — ملخص الأيام لكل موظف وإرسال واتساب</h2>
+            <p id="summaryReportSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">الفترة المحددة</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <button type="button" onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
-              🖨️ طباعة صفحة الملخص
+              🖨️ طباعة الملخص
             </button>
             <button type="button" onclick="exportSummaryToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
               📊 تصدير الملخص Excel
@@ -477,19 +448,18 @@
             <thead>
               <tr class="bg-slate-800 text-white">
                 <th class="p-2.5 border border-slate-700">ID</th>
-                <th data-i18n="thName" class="p-2.5 border border-slate-700">اسم الموظف</th>
-                <th data-i18n="thPhone" class="p-2.5 border border-slate-700">رقم الهاتف</th>
-                <th data-i18n="thCompany" class="p-2.5 border border-slate-700">الشركة</th>
-                <th class="p-2.5 border border-slate-700">Rig / WBS</th>
+                <th class="p-2.5 border border-slate-700">Name</th>
+                <th class="p-2.5 border border-slate-700">Phone</th>
+                <th class="p-2.5 border border-slate-700">Position</th>
                 <th class="p-2.5 border border-slate-700 text-center">P</th>
-                <th class="p-2.5 border border-slate-700 text-center">JPFS</th>
+                <th class="p-2.5 border border-slate-700 text-center">JBFS</th>
                 <th class="p-2.5 border border-slate-700 text-center">30</th>
                 <th class="p-2.5 border border-slate-700 text-center">FA</th>
                 <th class="p-2.5 border border-slate-700 text-center">AL</th>
                 <th class="p-2.5 border border-slate-700 text-center">SL</th>
                 <th class="p-2.5 border border-slate-700 text-center">AB</th>
                 <th class="p-2.5 border border-slate-700 text-center">OFF</th>
-                <th data-i18n="thTotalDays" class="p-2.5 border border-slate-700 text-center bg-sky-900">إجمالي أيام العمل</th>
+                <th class="p-2.5 border border-slate-700 text-center bg-sky-900">أيام العمل</th>
                 <th class="p-2.5 border border-slate-700 text-center no-print">WhatsApp</th>
               </tr>
             </thead>
@@ -499,22 +469,95 @@
       </section>
     </div>
 
+    <!-- ==================== TAB 3: OPERATIONS & WBS JOBS PAGE ==================== -->
+    <div id="pageOpsView" class="hidden space-y-6">
+      <!-- Create New WBS Job Card -->
+      <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4 no-print">
+        <div class="border-b dark:border-slate-800 pb-3">
+          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">🛠️ إنشاء جوب جديد برقم WBS وتعيين الأفراد والمواعيد</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">أنشئ الجوب برقم WBS، حدد الميعاد والأفراد، ويمكنك إرسال رسائل ومرفقات لهم طالما الجوب مفتوح</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم الجوب / WBS *</label>
+            <input type="text" id="newJobWbs" placeholder="2420 أو WBS-702" class="w-full border border-sky-400 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الرج (Rig) / الموقع</label>
+            <input type="text" id="newJobRig" placeholder="HP-702 / Jafurah" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ميعاد بداية الجوب *</label>
+            <input type="datetime-local" id="newJobSchedule" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">كود التايم شيت عند الترحيل</label>
+            <select id="newJobCode" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white">
+              <option value="30">30 - Field Bonus</option>
+              <option value="JBFS">JBFS - Bonus + FA</option>
+              <option value="P">P - Present</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">بحث واختيار الأفراد المشاركين في الجوب (بالـ ID أو الاسم)</label>
+            <input type="text" id="opsCrewSearch" oninput="renderOpsCrewChecklist()" placeholder="🔍 ابحث عن موظف بالـ ID أو الاسم..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800 dark:text-white" />
+            <div id="opsCrewChecklist" class="max-h-48 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl p-2 space-y-1 bg-slate-50 dark:bg-slate-800/50"></div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رسالة الميعاد / التعليمات الأولية للأفراد</label>
+              <textarea id="newJobNote" rows="3" placeholder="مثال: تحرك الطاقم الساعة 05:00 صباحاً إلى Rig HP-702، يرجى الالتزام بمعدات السلامة..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800 dark:text-white"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">إرفاق ملفات للجوب (Attachments: PDF / صور / برامج)</label>
+              <input type="file" id="newJobAttachments" multiple class="w-full border border-dashed border-slate-400 rounded-lg p-2 text-xs dark:bg-slate-800" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+            <input type="checkbox" id="chkPushJobToTimesheet" checked class="w-4 h-4 rounded text-sky-600" />
+            <span>ترحيل يوم الجوب ورقم الـ WBS تلقائياً إلى التايم شيت للأفراد المختارين</span>
+          </label>
+          <button type="button" onclick="createOperationJob()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-5 py-2.5 rounded-xl shadow transition">
+            ➕ فتح الجوب وتعيين الأفراد
+          </button>
+        </div>
+      </section>
+
+      <!-- Active / Open WBS Jobs Board -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">📋 الجوبات المفتوحة والمتابعة (كل جوب بأفراده ورسائله ومرفقاته)</h3>
+          <span id="opsJobsCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">0 جوب</span>
+        </div>
+        <div id="opsJobsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+    </div>
+
   </main>
 
-  <!-- Import Modal -->
+  <!-- Import Modal (Timesheet Excel + Employees/Phones Excel) -->
   <div id="importModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border dark:border-slate-700">
       <div class="flex justify-between items-center border-b dark:border-slate-800 pb-2">
-        <h3 class="text-base font-extrabold">📥 استيراد ذكي للموظفين أو ملفات التايم شيت (Excel)</h3>
+        <h3 class="text-base font-extrabold">📥 استيراد شيت التايم شيت السنوي أو ملف الأرقام</h3>
         <button type="button" onclick="closeModal('importModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-        اختر ملف <b>Excel (.xlsx / .xls / .csv)</b> سواء كان قائمة الموظفين والروتيشن أو شيت التايم شيت الخاص بالشركة (أيام 1 إلى 31).
-      </p>
+      <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
+        <p>• <b>شيت التايم شيت السنوي (مثل TRS-SAPESCO-2026 TimeSheet):</b> يقرأ الأشهر من يناير إلى ديسمبر، ويلتقط الكود (`30`, `JBFS`, `AB`, `AL`...) من صف الموظف ورقم الـ <b>WBS / التيكت</b> من السطر الذي تحته مباشرة.</p>
+        <p>• <b>ملف الموظفين والأرقام:</b> يحدّث أرقام الهواتف والبيانات ويمطابقها مع التايم شيت.</p>
+      </div>
       <div>
         <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" class="w-full border border-dashed border-slate-400 dark:border-slate-600 rounded-xl p-4 text-xs bg-slate-50 dark:bg-slate-800" />
       </div>
-      <div id="importStatusLog" class="text-xs text-slate-600 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 p-3 rounded-lg hidden max-h-36 overflow-y-auto"></div>
+      <div id="importStatusLog" class="text-xs text-slate-600 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 p-3 rounded-lg hidden max-h-40 overflow-y-auto"></div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal('importModal')" class="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300">إغلاق</button>
         <button type="button" onclick="processUploadedFile()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold">بدء القراءة والمطابقة</button>
@@ -542,1078 +585,1426 @@
   </div>
 
   <script>
-    let activePageTab = 'days';
+    const MONTH_NAMES = ['january','february','march','april','may','june','july','august','september','october','november','december'];
 
-    function switchPageTab(tab) {
-      activePageTab = tab;
-      const daysView = document.getElementById('pageDaysView');
-      const sumView = document.getElementById('pageSummaryView');
-      const btnDays = document.getElementById('tabDaysBtn');
-      const btnSum = document.getElementById('tabSummaryBtn');
-      const badge = document.getElementById('activePageBadge');
+    const STORAGE_KEYS = {
+      EMPLOYEES: 'ft_trs_employees_v3',
+      ENTRIES: 'ft_trs_entries_v3',
+      JOBS: 'ft_trs_ops_jobs_v1',
+      CONFIG: 'ft_trs_config_v3',
+      UI: 'ft_trs_ui_v3'
+    };
 
-      if (tab === 'summary') {
-        daysView.classList.add('hidden');
-        sumView.classList.remove('hidden');
-        btnSum.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white shadow transition';
-        btnDays.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
-        badge.textContent = currentLang === 'ar' ? 'الوضع الحالي: صفحة الملخص المنفصلة' : 'Current View: Separate Summary Page';
-      } else {
-        sumView.classList.add('hidden');
-        daysView.classList.remove('hidden');
-        btnDays.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white shadow transition';
-        btnSum.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
-        badge.textContent = currentLang === 'ar' ? 'الوضع الحالي: صفحة الأيام والتسجيل' : 'Current View: Days & Detailed Log';
-      }
-      renderAll();
-    }
+    const STATUS_CYCLE = ['', '30', 'JBFS', 'P', 'FA', 'AL', 'SL', 'AB', 'OFF'];
+    const WORK_CODES = new Set(['P', 'JBFS', 'JPFS', '30', 'FA', 'YJBFA', 'TR']);
 
-    function scrollMatrixBy(delta) {
-      const el = document.getElementById('matrixScrollContainer');
-      const dirFactor = document.getElementById('htmlRoot').dir === 'rtl' ? -1 : 1;
-      el.scrollLeft += delta * dirFactor;
-    }
+    const defaultEmployees = [
+      { id: '9964', name: 'Abdullah Essia AL-Abadi', phone: '966500000001', position: 'TONG Operator.', category: 'Field', rotation: '11/1', department: 'TRS - SAPESCO', area: 'KSA', status: 'Employee' },
+      { id: '9932', name: 'Abdul Hakeem Abu Bakr Salim', phone: '966500000002', position: 'STABBER', category: 'Field', rotation: '11/1', department: 'TRS - SAPESCO', area: 'KSA', status: 'Employee' },
+      { id: '9931', name: 'Adly Hassan Abdelaziz Mohamed', phone: '966500000003', position: 'TONG Operator.', category: 'Field', rotation: '2/1', department: 'TRS - SAPESCO', area: 'KSA', status: 'Employee' }
+    ];
 
-    function scrollMatrixToDay(dayNum) {
-      const el = document.getElementById('matrixScrollContainer');
-      const colWidth = 46;
-      const offset = Math.max(0, (dayNum - 1) * colWidth);
-      const dirFactor = document.getElementById('htmlRoot').dir === 'rtl' ? -1 : 1;
-      el.scrollTo({ left: offset * dirFactor, behavior: 'smooth' });
-    }
+    const defaultEntries = [
+      { id: 'e1', empId: '9964', date: '2026-01-01', code: '30', wbs: '2346', rig: 'SAPESCO-01' },
+      { id: 'e2', empId: '9964', date: '2026-01-03', code: '30', wbs: '2356', rig: 'SAPESCO-01' },
+      { id: 'e3', empId: '9964', date: '2026-01-06', code: 'JBFS', wbs: '2360', rig: 'SAPESCO-01' },
+      { id: 'e4', empId: '9932', date: '2026-01-03', code: 'JBFS', wbs: '2356', rig: 'SAPESCO-01' }
+    ];
 
-    // ---------- Toast Helper ----------
+    let employees = [];
+    let entries = [];
+    let opsJobs = [];
+    let config = { sharepointUrl: '' };
+    let uiState = { theme: 'dark', lang: 'ar', activeTab: 'days', year: 2026 };
+
     function showToast(msg) {
       const box = document.getElementById('toastBox');
+      if (!box) return;
       box.textContent = msg;
       box.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
     }
 
-    // ---------- Language & Theme Management ----------
-    const i18nDict = {
-      ar: {
-        appSubtitle: 'نظام إدارة التايم شيت والروتيشن (أيام فقط) • NESR | SAPESCO | GID',
-        btnImportTop: '📥 استيراد Excel',
-        btnSyncTop: '🔗 ربط SharePoint',
-        btnTemplateTop: '📄 نموذج Excel',
-        kpiTotal: 'إجمالي الموظفين',
-        kpiP: 'حضور (P)',
-        kpiJPFS: 'بونص + أكل (JPFS)',
-        kpi30: 'بونص فيلد (30)',
-        kpiAL: 'إجازة سنوية (AL)',
-        kpiSL: 'مرضية (SL)',
-        kpiAB: 'غياب (AB)',
-        kpiOFF: 'راحة (OFF)',
-        secEntryTitle: '📝 تسجيل يوم أو فترة لموظف',
-        lblSelectEmp: 'بحث سريع بالرقم الوظيفي (ID) أو الاسم',
-        lblDate: 'من تاريخ',
-        lblDateTo: 'إلى تاريخ (اختياري)',
-        lblRig: 'اسم الرج (Rig)',
-        lblWbs: 'رقم WBS',
-        lblBaseStatus: 'الحالة الأساسية (أيام)',
-        lblDualTitle: 'الخانة المزدوجة (بدل الأكل + بونص الفيلد):',
-        lblFood: 'بدل أكل (FA)',
-        lblBonus30: 'يوم بونص فيلد (30)',
-        lblFinalCode: 'الرمز النهائي المُسجّل:',
-        btnSaveEntry: '✅ إضافة / حفظ الأيام في التايم شيت',
-        secEmpTitle: '👷 إضافة موظف جديد / بيانات الروتيشن',
-        lblEmpId: 'رقم الموظف (ID) *',
-        lblCompany: 'الشركة',
-        lblEmpName: 'اسم الموظف الكامل *',
-        lblPhone: 'رقم الهاتف (واتساب)',
-        lblContract: 'نوع التعاقد',
-        lblLocation: 'مقر العمل',
-        lblDefRig: 'الرج الافتراضي (Rig)',
-        lblDefWbs: 'رقم WBS الافتراضي',
-        lblRotation: 'نظام الروتيشن (مثال: 28/28)',
-        btnSaveEmp: '➕ حفظ بيانات الموظف',
-        secFilterTitle: '🖨️ الفلترة والطباعة والتصدير',
-        lblMonthPick: 'الشهر (للجدول التفاعلي)',
-        lblFilterComp: 'فلترة بالشركة',
-        lblPeriod: 'نوع الفترة',
-        lblSearch: 'بحث بالاسم أو ID أو هاتف',
-        lblFrom: 'من تاريخ',
-        lblTo: 'إلى تاريخ',
-        btnPrint: '🖨️ طباعة',
-        btnExcel: '📊 تصدير Excel',
-        btnPdf: '📑 تصدير PDF',
-        matrixTitle: '📅 جدول الإدخال السريع للأيام (ID والاسم والشركة مثبتون)',
-        matrixHint: 'اضغط على أي يوم لتغيير الحالة مباشرة • تحرك أفقياً مع بقاء ID والاسم والشركة ظاهرين',
-        thName: 'اسم الموظف',
-        thPhone: 'رقم الهاتف',
-        thCompany: 'الشركة',
-        thContract: 'التعاقد / المقر',
-        thDate: 'التاريخ',
-        thRig: 'الرج (Rig)',
-        thCode: 'الرمز',
-        thNotes: 'ملاحظات',
-        thAction: 'إجراء',
-        sumTitle: '📊 صفحة الملخص المنفصلة — ملخص الأيام لكل موظف وإرسال واتساب',
-        detTitle: 'سجل الأيام التفصيلي (Daily Entries Log)',
-        thTotalDays: 'إجمالي أيام العمل'
-      },
-      en: {
-        appSubtitle: 'Field Timesheet & Rotation System (Days Only) • NESR | SAPESCO | GID',
-        btnImportTop: '📥 Import Excel',
-        btnSyncTop: '🔗 SharePoint Sync',
-        btnTemplateTop: '📄 Excel Template',
-        kpiTotal: 'Total Crew',
-        kpiP: 'Present (P)',
-        kpiJPFS: 'Bonus + Food (JPFS)',
-        kpi30: 'Field Bonus (30)',
-        kpiAL: 'Annual Leave (AL)',
-        kpiSL: 'Sick Leave (SL)',
-        kpiAB: 'Absent (AB)',
-        kpiOFF: 'Off Rotation (OFF)',
-        secEntryTitle: '📝 Log Day or Date Range',
-        lblSelectEmp: 'Quick Search by Employee ID or Name',
-        lblDate: 'From Date',
-        lblDateTo: 'To Date (Optional)',
-        lblRig: 'Rig Name',
-        lblWbs: 'WBS Number',
-        lblBaseStatus: 'Base Status (Days)',
-        lblDualTitle: 'Dual Box (Food Allowance + Field Bonus):',
-        lblFood: 'Food Allowance (FA)',
-        lblBonus30: 'Field Bonus Day (30)',
-        lblFinalCode: 'Final Recorded Code:',
-        btnSaveEntry: '✅ Add / Save Days to Timesheet',
-        secEmpTitle: '👷 Add Employee / Rotation Master',
-        lblEmpId: 'Employee ID *',
-        lblCompany: 'Company',
-        lblEmpName: 'Full Name *',
-        lblPhone: 'Phone (WhatsApp)',
-        lblContract: 'Contract Type',
-        lblLocation: 'Work Location',
-        lblDefRig: 'Default Rig',
-        lblDefWbs: 'Default WBS',
-        lblRotation: 'Rotation Pattern (e.g., 28/28)',
-        btnSaveEmp: '➕ Save Employee',
-        secFilterTitle: '🖨️ Filter, Print & Export',
-        lblMonthPick: 'Month (Interactive Grid)',
-        lblFilterComp: 'Filter by Company',
-        lblPeriod: 'Period Preset',
-        lblSearch: 'Search Name, ID, or Phone',
-        lblFrom: 'From Date',
-        lblTo: 'To Date',
-        btnPrint: '🖨️ Print',
-        btnExcel: '📊 Export Excel',
-        btnPdf: '📑 Export PDF',
-        matrixTitle: '📅 Interactive Daily Matrix (Frozen ID, Name & Company)',
-        matrixHint: 'Click any day cell to log/toggle status • Scroll horizontally while keeping ID, Name & Company frozen',
-        thName: 'Employee Name',
-        thPhone: 'Phone',
-        thCompany: 'Company',
-        thContract: 'Contract / Base',
-        thDate: 'Date',
-        thRig: 'Rig',
-        thCode: 'Code',
-        thNotes: 'Notes',
-        thAction: 'Action',
-        sumTitle: '📊 Separate Summary Page — Employee Days Summary & WhatsApp Dispatch',
-        detTitle: 'Detailed Daily Entries Log',
-        thTotalDays: 'Active Work Days'
+    function loadState() {
+      try {
+        const e = JSON.parse(localStorage.getItem(STORAGE_KEYS.EMPLOYEES));
+        const t = JSON.parse(localStorage.getItem(STORAGE_KEYS.ENTRIES));
+        const j = JSON.parse(localStorage.getItem(STORAGE_KEYS.JOBS));
+        const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG));
+        const u = JSON.parse(localStorage.getItem(STORAGE_KEYS.UI));
+        employees = Array.isArray(e) && e.length ? e : [...defaultEmployees];
+        entries = Array.isArray(t) ? t : [...defaultEntries];
+        opsJobs = Array.isArray(j) ? j : [];
+        if (c && typeof c === 'object') config = { ...config, ...c };
+        if (u && typeof u === 'object') uiState = { ...uiState, ...u };
+      } catch {
+        employees = [...defaultEmployees];
+        entries = [...defaultEntries];
+        opsJobs = [];
       }
-    };
+    }
 
-    let currentLang = localStorage.getItem('ft_lang') || 'ar';
-    let currentTheme = localStorage.getItem('ft_theme') || 'dark';
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(employees));
+      localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(entries));
+      localStorage.setItem(STORAGE_KEYS.JOBS, JSON.stringify(opsJobs));
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+      localStorage.setItem(STORAGE_KEYS.UI, JSON.stringify(uiState));
+    }
 
     function applyTheme() {
-      const root = document.getElementById('htmlRoot');
+      const root = document.documentElement;
       const btn = document.getElementById('themeBtn');
-      if (currentTheme === 'dark') {
+      if (uiState.theme === 'dark') {
         root.classList.add('dark');
-        btn.textContent = currentLang === 'ar' ? '☀️ وضع مضيء' : '☀️ Light Mode';
+        if (btn) btn.textContent = '☀️ وضع مضيء';
       } else {
         root.classList.remove('dark');
-        btn.textContent = currentLang === 'ar' ? '🌙 وضع ليلي' : '🌙 Dark Mode';
+        if (btn) btn.textContent = '🌙 وضع داكن';
       }
     }
 
     function toggleTheme() {
-      currentTheme = currentTheme === 'light' ? 'dark' : 'light';
-      localStorage.setItem('ft_theme', currentTheme);
+      uiState.theme = uiState.theme === 'dark' ? 'light' : 'dark';
       applyTheme();
+      saveState();
+      renderAll();
     }
 
     function applyLanguage() {
       const root = document.getElementById('htmlRoot');
-      root.lang = currentLang;
-      root.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('langBtn').textContent = currentLang === 'ar' ? '🌐 English' : '🌐 العربية';
-
-      const dict = i18nDict[currentLang];
-      document.getElementById('appSubtitle').textContent = dict.appSubtitle;
-      document.getElementById('btnImportTop').textContent = dict.btnImportTop;
-      document.getElementById('btnSyncTop').textContent = dict.btnSyncTop;
-      document.getElementById('btnTemplateTop').textContent = dict.btnTemplateTop;
-
-      document.getElementById('tabDaysBtn').textContent = currentLang === 'ar'
-        ? '📅 صفحة الأيام والسجل التفصيلي'
-        : '📅 Days & Detailed Log Page';
-      document.getElementById('tabSummaryBtn').textContent = currentLang === 'ar'
-        ? '📊 صفحة الملخص المنفصلة (Summary & WhatsApp)'
-        : '📊 Separate Summary Page (Summary & WhatsApp)';
-
-      document.getElementById('empDropdownSearch').placeholder = currentLang === 'ar'
-        ? '🔍 اكتب الرقم الوظيفي (ID) أو اسم الموظف...'
-        : '🔍 Type Employee ID or Name...';
-
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
-      });
-
-      const alignClass = currentLang === 'ar' ? 'text-right' : 'text-left';
-      document.getElementById('mainTable').className = `w-full border-collapse text-xs ${alignClass}`;
-      document.getElementById('sumTable').className = `w-full border-collapse text-xs ${alignClass}`;
-
-      applyTheme();
-      switchPageTab(activePageTab);
+      const langBtn = document.getElementById('langBtn');
+      if (uiState.lang === 'en') {
+        root.lang = 'en';
+        root.dir = 'ltr';
+        if (langBtn) langBtn.textContent = '🌐 العربية';
+      } else {
+        root.lang = 'ar';
+        root.dir = 'rtl';
+        if (langBtn) langBtn.textContent = '🌐 English';
+      }
     }
 
     function toggleLanguage() {
-      currentLang = currentLang === 'ar' ? 'en' : 'ar';
-      localStorage.setItem('ft_lang', currentLang);
+      uiState.lang = uiState.lang === 'ar' ? 'en' : 'ar';
       applyLanguage();
-    }
-
-    // ---------- Data Store ----------
-    const defaultEmployees = [
-      { id: '1001', name: 'Ahmed Mahmoud Ali', phone: '966500000001', company: 'NESR', contract: 'Direct', location: 'Field', rig: 'HP-702', wbs: 'SA-TRS-702', rotation: '28/28' },
-      { id: '1002', name: 'Mohamed Hassan', phone: '966500000002', company: 'SAPESCO', contract: 'Consultant', location: 'Field', rig: 'HP-700', wbs: 'SA-TRS-700', rotation: '42/21' },
-      { id: '1003', name: 'Mahmoud Ibrahim', phone: '966500000003', company: 'GID', contract: 'Direct', location: 'Workshop', rig: 'Dammam Base', wbs: 'SA-WS-01', rotation: '5/2' }
-    ];
-
-    let employees = [];
-    let entries = [];
-    try {
-      const savedEmps = JSON.parse(localStorage.getItem('ft_employees_v4'));
-      employees = Array.isArray(savedEmps) && savedEmps.length ? savedEmps : defaultEmployees;
-      const savedEntries = JSON.parse(localStorage.getItem('ft_entries_v4'));
-      entries = Array.isArray(savedEntries) ? savedEntries : [];
-    } catch (e) {
-      employees = defaultEmployees;
-      entries = [];
-    }
-
-    let unmatchedQueue = [];
-
-    function saveData() {
-      localStorage.setItem('ft_employees_v4', JSON.stringify(employees));
-      localStorage.setItem('ft_entries_v4', JSON.stringify(entries));
-    }
-
-    function normalizeName(name) {
-      if (!name) return '';
-      return String(name)
-        .replace(/[أإآ]/g, 'ا')
-        .replace(/ى/g, 'ي')
-        .replace(/ة/g, 'ه')
-        .replace(/[^\w\s\u0600-\u06FF]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toLowerCase();
-    }
-
-    // ---------- Searchable Employee Dropdown ----------
-    function getFilteredEmployeesForDropdown(queryText) {
-      const q = normalizeName(queryText);
-      const rawQ = String(queryText || '').trim().toLowerCase();
-      if (!q && !rawQ) return employees;
-      return employees.filter(e => {
-        const idStr = String(e.id).toLowerCase();
-        const nameNorm = normalizeName(e.name);
-        const compStr = String(e.company || '').toLowerCase();
-        const phoneStr = String(e.phone || '').toLowerCase();
-        return idStr.includes(rawQ) || nameNorm.includes(q) || compStr.includes(rawQ) || phoneStr.includes(rawQ);
-      });
-    }
-
-    function renderDropdownListItems(list) {
-      const listEl = document.getElementById('empDropdownList');
-      if (!list.length) {
-        listEl.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">${currentLang === 'ar' ? 'لا يوجد موظف مطابق' : 'No matching employee'}</div>`;
-        return;
-      }
-      listEl.innerHTML = list.map(e => `
-        <button type="button" onclick="selectEmployeeFromDropdown('${e.id}')" class="w-full text-right rtl:text-right ltr:text-left px-3 py-2 text-xs hover:bg-sky-50 dark:hover:bg-slate-700 flex items-center justify-between gap-2 transition">
-          <div>
-            <span class="font-extrabold text-sky-700 dark:text-sky-400">[${e.id}]</span>
-            <span class="font-bold text-slate-800 dark:text-slate-100">${e.name}</span>
-          </div>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-bold">${e.company}</span>
-        </button>
-      `).join('');
-    }
-
-    function openEmpDropdown() {
-      const q = document.getElementById('empDropdownSearch').value;
-      renderDropdownListItems(getFilteredEmployeesForDropdown(q));
-      document.getElementById('empDropdownList').classList.remove('hidden');
-    }
-
-    function filterEmployeeDropdown() {
-      const input = document.getElementById('empDropdownSearch');
-      const clearBtn = document.getElementById('clearEmpSearchBtn');
-      const q = input.value;
-      clearBtn.classList.toggle('hidden', !q);
-
-      const matches = getFilteredEmployeesForDropdown(q);
-      renderDropdownListItems(matches);
-      document.getElementById('empDropdownList').classList.remove('hidden');
-
-      const sel = document.getElementById('entryEmpId');
-      if (matches.length > 0) {
-        sel.innerHTML = matches.map(e =>
-          `<option value="${e.id}">${e.id} - ${e.name} (${e.company})</option>`
-        ).join('');
-        sel.value = matches[0].id;
-        onEmployeeSelect();
-      }
-    }
-
-    function selectEmployeeFromDropdown(empId) {
-      const emp = employees.find(e => String(e.id) === String(empId));
-      if (!emp) return;
-      populateEmployeeDropdown();
-      const sel = document.getElementById('entryEmpId');
-      sel.value = emp.id;
-      document.getElementById('empDropdownSearch').value = `${emp.id} - ${emp.name}`;
-      document.getElementById('clearEmpSearchBtn').classList.remove('hidden');
-      document.getElementById('empDropdownList').classList.add('hidden');
-      onEmployeeSelect();
-    }
-
-    function clearEmpDropdownSearch() {
-      document.getElementById('empDropdownSearch').value = '';
-      document.getElementById('clearEmpSearchBtn').classList.add('hidden');
-      populateEmployeeDropdown();
-      document.getElementById('empDropdownList').classList.add('hidden');
-    }
-
-    document.addEventListener('click', (e) => {
-      const container = document.getElementById('empSearchContainer');
-      if (container && !container.contains(e.target)) {
-        document.getElementById('empDropdownList').classList.add('hidden');
-      }
-    });
-
-    // ---------- Code & Entry Management ----------
-    function updateComputedCode() {
-      const base = document.getElementById('entryBaseStatus').value;
-      const food = document.getElementById('chkFood').checked;
-      const bonus30 = document.getElementById('chkBonus30').checked;
-      const badge = document.getElementById('computedCodePreview');
-
-      let finalCode = base;
-      if (food && bonus30) finalCode = 'JPFS';
-      else if (bonus30) finalCode = '30';
-      else if (food) finalCode = 'FA';
-
-      badge.textContent = finalCode;
-      badge.className = `code-badge code-${finalCode}`;
-      return finalCode;
-    }
-
-    function populateEmployeeDropdown() {
-      const sel = document.getElementById('entryEmpId');
-      const prevVal = sel.value;
-      sel.innerHTML = employees.map(e =>
-        `<option value="${e.id}">${e.id} - ${e.name} (${e.company})</option>`
-      ).join('');
-      if (prevVal && employees.some(e => String(e.id) === String(prevVal))) {
-        sel.value = prevVal;
-      } else if (employees.length > 0) {
-        sel.value = employees[0].id;
-      }
-      onEmployeeSelect();
-    }
-
-    function onEmployeeSelect() {
-      const id = document.getElementById('entryEmpId').value;
-      const emp = employees.find(e => String(e.id) === String(id));
-      if (emp) {
-        document.getElementById('entryRig').value = emp.rig || '';
-        document.getElementById('entryWbs').value = emp.wbs || '';
-      }
-    }
-
-    function addEmployee() {
-      const id = document.getElementById('empId').value.trim();
-      const name = document.getElementById('empName').value.trim();
-      if (!id || !name) {
-        alert(currentLang === 'ar' ? 'يرجى إدخال رقم الموظف (ID) والاسم.' : 'Please enter Employee ID and Name.');
-        return;
-      }
-
-      const empObj = {
-        id,
-        name,
-        phone: document.getElementById('empPhone').value.trim(),
-        company: document.getElementById('empCompany').value,
-        contract: document.getElementById('empContract').value,
-        location: document.getElementById('empLocation').value,
-        rig: document.getElementById('empRig').value.trim(),
-        wbs: document.getElementById('empWbs').value.trim(),
-        rotation: document.getElementById('empRotation').value.trim()
-      };
-
-      const existingIdx = employees.findIndex(e => String(e.id).toLowerCase() === id.toLowerCase());
-      if (existingIdx >= 0) employees[existingIdx] = empObj;
-      else employees.push(empObj);
-
-      saveData();
-      populateEmployeeDropdown();
-      selectEmployeeFromDropdown(id);
-      renderAll();
-      showToast(currentLang === 'ar' ? `✅ تم حفظ الموظف: ${name}` : `✅ Saved employee: ${name}`);
-    }
-
-    function upsertDayRecord(emp, dateStr, code, rigOverride = '', wbsOverride = '', notesOverride = '') {
-      const uid = `${emp.id}_${dateStr}`;
-      if (code === 'CLEAR' || !code) {
-        entries = entries.filter(x => x.uid !== uid);
-        return;
-      }
-      const entry = {
-        uid,
-        empId: emp.id,
-        empName: emp.name,
-        phone: emp.phone || '',
-        company: emp.company,
-        contract: emp.contract,
-        location: emp.location,
-        date: dateStr,
-        rig: rigOverride || emp.rig || '',
-        wbs: wbsOverride || emp.wbs || '',
-        code,
-        notes: notesOverride
-      };
-      const idx = entries.findIndex(x => x.uid === uid);
-      if (idx >= 0) entries[idx] = entry;
-      else entries.push(entry);
-    }
-
-    function saveTimesheetEntry() {
-      const empId = document.getElementById('entryEmpId').value;
-      const emp = employees.find(e => String(e.id) === String(empId));
-      const startStr = document.getElementById('entryDate').value;
-      const endStr = document.getElementById('entryDateEnd').value || startStr;
-
-      if (!emp) {
-        alert(currentLang === 'ar' ? 'يرجى اختيار موظف أولاً.' : 'Please select an employee first.');
-        return;
-      }
-      if (!startStr) {
-        alert(currentLang === 'ar' ? 'يرجى تحديد التاريخ.' : 'Please select a date.');
-        return;
-      }
-      if (endStr < startStr) {
-        alert(currentLang === 'ar' ? 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية.' : 'End date must be on or after start date.');
-        return;
-      }
-
-      const code = updateComputedCode();
-      const rig = document.getElementById('entryRig').value.trim();
-      const wbs = document.getElementById('entryWbs').value.trim();
-      const notes = document.getElementById('entryNotes').value.trim();
-
-      let cur = new Date(startStr + 'T00:00:00');
-      const last = new Date(endStr + 'T00:00:00');
-      let count = 0;
-
-      while (cur <= last && count < 62) {
-        const yyyy = cur.getFullYear();
-        const mm = String(cur.getMonth() + 1).padStart(2, '0');
-        const dd = String(cur.getDate()).padStart(2, '0');
-        const dStr = `${yyyy}-${mm}-${dd}`;
-        upsertDayRecord(emp, dStr, code, rig, wbs, notes);
-        cur.setDate(cur.getDate() + 1);
-        count++;
-      }
-
-      const fFrom = document.getElementById('dateFrom').value;
-      const fTo = document.getElementById('dateTo').value;
-      if (fFrom && startStr < fFrom) document.getElementById('dateFrom').value = startStr;
-      if (fTo && endStr > fTo) document.getElementById('dateTo').value = endStr;
-
-      saveData();
-      renderAll();
-      showToast(currentLang === 'ar'
-        ? `✅ تم تسجيل ${count} يوم (${code}) للموظف ${emp.name}`
-        : `✅ Logged ${count} day(s) (${code}) for ${emp.name}`);
-    }
-
-    function deleteEntry(uid) {
-      entries = entries.filter(e => e.uid !== uid);
-      saveData();
+      saveState();
       renderAll();
     }
 
-    const codeCycleOrder = ['', 'P', 'JPFS', '30', 'FA', 'AL', 'SL', 'AB', 'OFF'];
+    function switchPageTab(tabName) {
+      uiState.activeTab = tabName;
+      saveState();
+      const daysView = document.getElementById('pageDaysView');
+      const sumView = document.getElementById('pageSummaryView');
+      const opsView = document.getElementById('pageOpsView');
 
-    function handleMatrixCellClick(empId, dateStr) {
-      const emp = employees.find(e => String(e.id) === String(empId));
-      if (!emp) return;
+      const tabDaysBtn = document.getElementById('tabDaysBtn');
+      const tabSummaryBtn = document.getElementById('tabSummaryBtn');
+      const tabOpsBtn = document.getElementById('tabOpsBtn');
+      const badge = document.getElementById('activePageBadge');
 
-      const brush = document.getElementById('quickBrushCode').value;
-      const existing = entries.find(x => x.uid === `${emp.id}_${dateStr}`);
-      const currentCode = existing ? existing.code : '';
+      daysView.classList.add('hidden');
+      sumView.classList.add('hidden');
+      opsView.classList.add('hidden');
 
-      let nextCode = '';
-      if (brush === 'CYCLE') {
-        const idx = codeCycleOrder.indexOf(currentCode);
-        nextCode = codeCycleOrder[(idx + 1) % codeCycleOrder.length];
-      } else if (brush === 'CLEAR') {
-        nextCode = '';
+      const inactiveClass = 'px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      const activeClass = 'px-4 py-2.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white shadow transition';
+
+      tabDaysBtn.className = inactiveClass;
+      tabSummaryBtn.className = inactiveClass;
+      tabOpsBtn.className = inactiveClass;
+
+      if (tabName === 'summary') {
+        sumView.classList.remove('hidden');
+        tabSummaryBtn.className = activeClass;
+        if (badge) badge.textContent = 'الوضع الحالي: صفحة الملخص المنفصلة';
+      } else if (tabName === 'operations') {
+        opsView.classList.remove('hidden');
+        tabOpsBtn.className = activeClass;
+        if (badge) badge.textContent = 'الوضع الحالي: صفحة العمليات والجوبات (WBS)';
+        renderOpsCrewChecklist();
+        renderOpsJobs();
       } else {
-        nextCode = currentCode === brush ? '' : brush;
+        daysView.classList.remove('hidden');
+        tabDaysBtn.className = activeClass;
+        if (badge) badge.textContent = 'الوضع الحالي: التايم شيت والأيام';
       }
+    }
 
-      upsertDayRecord(emp, dateStr, nextCode);
-      saveData();
-      renderAll();
+    function initDates() {
+      const mPicker = document.getElementById('gridMonthPicker');
+      const defaultMonth = `${uiState.year || 2026}-01`;
+      if (mPicker && !mPicker.value) mPicker.value = defaultMonth;
+      setMonthDateRange(mPicker ? mPicker.value : defaultMonth);
+
+      const entryDate = document.getElementById('entryDate');
+      if (entryDate && !entryDate.value) entryDate.value = `${uiState.year || 2026}-01-01`;
+    }
+
+    function setMonthDateRange(ymStr) {
+      if (!ymStr || !/^\d{4}-\d{2}$/.test(ymStr)) return;
+      const [yStr, mStr] = ymStr.split('-');
+      const y = Number(yStr);
+      const m = Number(mStr);
+      uiState.year = y;
+      const lastDay = new Date(y, m, 0).getDate();
+      const fromEl = document.getElementById('dateFrom');
+      const toEl = document.getElementById('dateTo');
+      if (fromEl) fromEl.value = `${yStr}-${mStr}-01`;
+      if (toEl) toEl.value = `${yStr}-${mStr}-${String(lastDay).padStart(2, '0')}`;
     }
 
     function onGridMonthChange() {
       const ym = document.getElementById('gridMonthPicker').value;
-      if (!ym) return;
-      const [y, m] = ym.split('-').map(Number);
-      const lastDay = new Date(y, m, 0).getDate();
-      document.getElementById('dateFrom').value = `${ym}-01`;
-      document.getElementById('dateTo').value = `${ym}-${String(lastDay).padStart(2, '0')}`;
+      const preset = document.getElementById('periodPreset');
+      if (preset) preset.value = 'monthly';
+      setMonthDateRange(ym);
       renderAll();
     }
 
     function applyPeriodPreset() {
       const preset = document.getElementById('periodPreset').value;
-      const now = new Date();
-      const ym = document.getElementById('gridMonthPicker').value || now.toISOString().slice(0, 7);
-      const [yyyy, mmNum] = ym.split('-').map(Number);
-      const mm = String(mmNum).padStart(2, '0');
-      const todayStr = now.toISOString().split('T')[0];
-
-      if (preset === 'daily') {
-        document.getElementById('dateFrom').value = todayStr;
-        document.getElementById('dateTo').value = todayStr;
-      } else if (preset === 'weekly') {
-        const weekAgo = new Date(now);
-        weekAgo.setDate(now.getDate() - 6);
-        document.getElementById('dateFrom').value = weekAgo.toISOString().split('T')[0];
-        document.getElementById('dateTo').value = todayStr;
-      } else if (preset === 'half1') {
-        document.getElementById('dateFrom').value = `${yyyy}-${mm}-01`;
-        document.getElementById('dateTo').value = `${yyyy}-${mm}-15`;
+      if (preset === 'all_year') {
+        const y = uiState.year || 2026;
+        document.getElementById('dateFrom').value = `${y}-01-01`;
+        document.getElementById('dateTo').value = `${y}-12-31`;
+        renderAll();
+        return;
+      }
+      const ym = document.getElementById('gridMonthPicker').value || `${uiState.year || 2026}-01`;
+      const [yStr, mStr] = ym.split('-');
+      const y = Number(yStr);
+      const m = Number(mStr);
+      const lastDay = new Date(y, m, 0).getDate();
+      const fromEl = document.getElementById('dateFrom');
+      const toEl = document.getElementById('dateTo');
+      if (preset === 'half1') {
+        fromEl.value = `${yStr}-${mStr}-01`;
+        toEl.value = `${yStr}-${mStr}-15`;
       } else if (preset === 'half2') {
-        const lastDay = new Date(yyyy, mmNum, 0).getDate();
-        document.getElementById('dateFrom').value = `${yyyy}-${mm}-16`;
-        document.getElementById('dateTo').value = `${yyyy}-${mm}-${lastDay}`;
-      } else if (preset === 'monthly') {
-        const lastDay = new Date(yyyy, mmNum, 0).getDate();
-        document.getElementById('dateFrom').value = `${yyyy}-${mm}-01`;
-        document.getElementById('dateTo').value = `${yyyy}-${mm}-${lastDay}`;
+        fromEl.value = `${yStr}-${mStr}-16`;
+        toEl.value = `${yStr}-${mStr}-${String(lastDay).padStart(2, '0')}`;
+      } else {
+        fromEl.value = `${yStr}-${mStr}-01`;
+        toEl.value = `${yStr}-${mStr}-${String(lastDay).padStart(2, '0')}`;
       }
       renderAll();
     }
 
-    function getVisibleEmployees() {
-      const compFilter = document.getElementById('filterCompany').value;
-      const searchQ = normalizeName(document.getElementById('filterSearch').value);
-      const rawSearchQ = document.getElementById('filterSearch').value.trim().toLowerCase();
+    function computeCodeFromControls() {
+      const base = document.getElementById('entryBaseStatus').value;
+      const hasFood = document.getElementById('chkFood').checked;
+      const has30 = document.getElementById('chkBonus30').checked;
+      if (hasFood && has30) return 'JBFS';
+      if (has30 && base === 'P') return '30';
+      if (hasFood && base === 'P') return 'FA';
+      return base;
+    }
 
-      return employees.filter(e => {
-        if (compFilter !== 'ALL' && e.company !== compFilter) return false;
-        if (searchQ || rawSearchQ) {
-          const hay = `${normalizeName(e.name)} ${String(e.id).toLowerCase()} ${e.phone || ''} ${(e.rig || '').toLowerCase()}`;
-          if (!hay.includes(searchQ) && !hay.includes(rawSearchQ)) return false;
-        }
-        return true;
+    function updateComputedCode() {
+      const code = computeCodeFromControls();
+      const badge = document.getElementById('computedCodePreview');
+      badge.textContent = code;
+      badge.className = `code-badge code-${code}`;
+    }
+
+    function getBadgeClass(code) {
+      if (!code) return 'code-EMPTY';
+      const c = String(code).toUpperCase().trim();
+      if (c === 'A') return 'code-AB';
+      if (c === 'JPFS') return 'code-JBFS';
+      const known = ['P','AL','SL','UL','OFF','AB','30','FA','JBFS','YJBFA','TR'];
+      return known.includes(c) ? `code-${c}` : 'code-P';
+    }
+
+    function populateEmployeeSelect(selectedId = null) {
+      const sel = document.getElementById('entryEmpId');
+      if (!sel) return;
+      const currentVal = selectedId || sel.value;
+      sel.innerHTML = employees.map(emp =>
+        `<option value="${escapeHtml(emp.id)}">[${escapeHtml(emp.id)}] ${escapeHtml(emp.name)} — ${escapeHtml(emp.position || '')}</option>`
+      ).join('');
+      if (currentVal && employees.some(e => String(e.id) === String(currentVal))) {
+        sel.value = currentVal;
+      } else if (employees.length > 0) {
+        sel.value = employees[0].id;
+      }
+    }
+
+    function openEmpDropdown() {
+      filterEmployeeDropdown();
+      document.getElementById('empDropdownList')?.classList.remove('hidden');
+    }
+
+    function filterEmployeeDropdown() {
+      const input = document.getElementById('empDropdownSearch');
+      const listEl = document.getElementById('empDropdownList');
+      const clearBtn = document.getElementById('clearEmpSearchBtn');
+      if (!input || !listEl) return;
+      const q = input.value.trim().toLowerCase();
+      if (clearBtn) clearBtn.classList.toggle('hidden', q.length === 0);
+
+      const matches = employees.filter(emp =>
+        String(emp.id).toLowerCase().includes(q) ||
+        String(emp.name).toLowerCase().includes(q) ||
+        String(emp.position || '').toLowerCase().includes(q)
+      ).slice(0, 40);
+
+      if (!matches.length) {
+        listEl.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">لا توجد نتائج مطابقة</div>`;
+      } else {
+        listEl.innerHTML = matches.map(emp => `
+          <button type="button" onclick="selectEmployeeFromDropdown('${escapeJs(emp.id)}')"
+            class="w-full text-start px-3 py-2 hover:bg-sky-50 dark:hover:bg-slate-700 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-extrabold text-sky-700 dark:text-sky-400">[${escapeHtml(emp.id)}]</span>
+              <span class="font-bold text-slate-800 dark:text-white ms-1">${escapeHtml(emp.name)}</span>
+            </div>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(emp.position || '')}</span>
+          </button>
+        `).join('');
+      }
+      listEl.classList.remove('hidden');
+    }
+
+    function selectEmployeeFromDropdown(empId) {
+      const sel = document.getElementById('entryEmpId');
+      const input = document.getElementById('empDropdownSearch');
+      const emp = employees.find(e => String(e.id) === String(empId));
+      if (sel) sel.value = empId;
+      if (input && emp) input.value = `[${emp.id}] ${emp.name}`;
+      document.getElementById('empDropdownList')?.classList.add('hidden');
+      onEmployeeSelect();
+    }
+
+    function clearEmpDropdownSearch() {
+      const input = document.getElementById('empDropdownSearch');
+      if (input) input.value = '';
+      filterEmployeeDropdown();
+    }
+
+    function onEmployeeSelect() {
+      const sel = document.getElementById('entryEmpId');
+      const input = document.getElementById('empDropdownSearch');
+      if (!sel) return;
+      const emp = employees.find(e => String(e.id) === String(sel.value));
+      if (emp && input && document.activeElement !== input) {
+        input.value = `[${emp.id}] ${emp.name}`;
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const container = document.getElementById('empSearchContainer');
+      if (container && !container.contains(e.target)) {
+        document.getElementById('empDropdownList')?.classList.add('hidden');
+      }
+    });
+
+    function addEmployee() {
+      const id = document.getElementById('empId').value.trim();
+      const name = document.getElementById('empName').value.trim();
+      const phone = document.getElementById('empPhone').value.trim();
+      const position = document.getElementById('empPosition').value.trim() || 'Operator';
+      const category = document.getElementById('empLocation').value.trim() || 'Field';
+      const rotation = document.getElementById('empRotation').value.trim() || '11/1';
+      const department = document.getElementById('empCompany').value.trim() || 'TRS - SAPESCO';
+      const area = document.getElementById('empArea').value.trim() || 'KSA';
+
+      if (!id || !name) {
+        showToast('يرجى إدخال ID Number واسم الموظف');
+        return;
+      }
+
+      const existingIdx = employees.findIndex(e => String(e.id) === id);
+      const empObj = { id, name, phone, position, category, rotation, department, area, status: 'Employee' };
+      if (existingIdx >= 0) {
+        employees[existingIdx] = { ...employees[existingIdx], ...empObj };
+        showToast(`تم تحديث بيانات الموظف [${id}]`);
+      } else {
+        employees.push(empObj);
+        showToast(`تم إضافة الموظف [${id}]`);
+      }
+
+      saveState();
+      populateEmployeeSelect(id);
+      renderAll();
+      document.getElementById('empId').value = '';
+      document.getElementById('empName').value = '';
+      document.getElementById('empPhone').value = '';
+    }
+
+    function upsertEntry(empId, dateStr, code, wbs = '', rig = '') {
+      const idx = entries.findIndex(x => String(x.empId) === String(empId) && x.date === dateStr);
+      if (!code) {
+        if (idx >= 0) entries.splice(idx, 1);
+        return;
+      }
+      if (idx >= 0) {
+        entries[idx].code = code;
+        if (wbs !== undefined && wbs !== null) entries[idx].wbs = String(wbs).trim();
+        if (rig) entries[idx].rig = rig;
+      } else {
+        entries.push({
+          id: `${empId}_${dateStr}_${Math.random().toString(36).slice(2, 7)}`,
+          empId: String(empId),
+          date: dateStr,
+          code,
+          wbs: String(wbs || '').trim(),
+          rig: rig || ''
+        });
+      }
+    }
+
+    function saveTimesheetEntry() {
+      const empId = document.getElementById('entryEmpId').value;
+      const startStr = document.getElementById('entryDate').value;
+      const endStr = document.getElementById('entryDateEnd').value || startStr;
+      const wbs = document.getElementById('entryWbs').value.trim();
+      const rig = document.getElementById('entryRig').value.trim();
+      const code = computeCodeFromControls();
+
+      if (!empId || !startStr) {
+        showToast('اختر الموظف والتاريخ أولاً');
+        return;
+      }
+
+      const start = new Date(`${startStr}T00:00:00`);
+      const end = new Date(`${endStr}T00:00:00`);
+      if (end < start) {
+        showToast('تاريخ النهاية أقل من تاريخ البداية');
+        return;
+      }
+
+      let count = 0;
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const iso = d.toISOString().slice(0, 10);
+        upsertEntry(empId, iso, code, wbs, rig);
+        count++;
+      }
+
+      saveState();
+      renderAll();
+      showToast(`تم حفظ (${count}) يوم بالكود [${code}] ورقم WBS [${wbs || '-'}]`);
+    }
+
+    function deleteEntry(entryId) {
+      entries = entries.filter(e => e.id !== entryId);
+      saveState();
+      renderAll();
+    }
+
+    function getFilteredEmployees() {
+      const comp = (document.getElementById('filterCompany')?.value || '').trim().toLowerCase();
+      const q = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
+      const from = document.getElementById('dateFrom')?.value || '';
+      const to = document.getElementById('dateTo')?.value || '';
+
+      return employees.filter(emp => {
+        const empDept = String(emp.department || '').toLowerCase();
+        if (comp && comp !== 'all' && !empDept.includes(comp)) return false;
+
+        if (!q) return true;
+        const matchEmp =
+          String(emp.id).toLowerCase().includes(q) ||
+          String(emp.name).toLowerCase().includes(q) ||
+          String(emp.position || '').toLowerCase().includes(q);
+        if (matchEmp) return true;
+
+        return entries.some(en =>
+          String(en.empId) === String(emp.id) &&
+          (!from || en.date >= from) &&
+          (!to || en.date <= to) &&
+          String(en.wbs || '').toLowerCase().includes(q)
+        );
       });
     }
 
     function getFilteredEntries() {
-      const comp = document.getElementById('filterCompany').value;
-      const from = document.getElementById('dateFrom').value;
-      const to = document.getElementById('dateTo').value;
-      const searchQ = normalizeName(document.getElementById('filterSearch').value);
-      const rawSearchQ = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const from = document.getElementById('dateFrom')?.value || '';
+      const to = document.getElementById('dateTo')?.value || '';
+      const visibleIds = new Set(getFilteredEmployees().map(e => String(e.id)));
+      const q = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
 
-      return entries.filter(item => {
-        if (comp !== 'ALL' && item.company !== comp) return false;
-        if (from && item.date < from) return false;
-        if (to && item.date > to) return false;
-        if (searchQ || rawSearchQ) {
-          const hay = `${normalizeName(item.empName)} ${String(item.empId).toLowerCase()} ${item.phone || ''} ${(item.rig || '').toLowerCase()}`;
-          if (!hay.includes(searchQ) && !hay.includes(rawSearchQ)) return false;
-        }
-        return true;
-      }).sort((a, b) => a.date.localeCompare(b.date));
+      return entries
+        .filter(en => {
+          if (!visibleIds.has(String(en.empId))) return false;
+          if (from && en.date < from) return false;
+          if (to && en.date > to) return false;
+          if (q) {
+            const emp = employees.find(e => String(e.id) === String(en.empId));
+            const hay = `${en.empId} ${emp?.name || ''} ${emp?.position || ''} ${en.wbs || ''} ${en.code || ''} ${en.rig || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.date.localeCompare(b.date) || String(a.empId).localeCompare(String(b.empId)));
     }
 
-    function cleanPhoneForWhatsApp(phone) {
-      if (!phone) return '';
-      let digits = String(phone).replace(/\D/g, '');
-      if (digits.startsWith('00')) digits = digits.slice(2);
-      if (digits.startsWith('05') && digits.length === 10) digits = '966' + digits.slice(1);
-      return digits;
+    function renderKPIs(filteredEmp, filteredEntries) {
+      document.getElementById('kpiTotalEmp').textContent = filteredEmp.length;
+      const counts = { P: 0, JBFS: 0, '30': 0, AL: 0, SL: 0, AB: 0 };
+      filteredEntries.forEach(en => {
+        const c = String(en.code || '').toUpperCase().trim();
+        if (c === 'JPFS') counts.JBFS++;
+        else if (c === 'A') counts.AB++;
+        else if (Object.prototype.hasOwnProperty.call(counts, c)) counts[c]++;
+      });
+      document.getElementById('kpiP').textContent = counts.P;
+      document.getElementById('kpiJBFS').textContent = counts.JBFS;
+      document.getElementById('kpi30').textContent = counts['30'];
+      document.getElementById('kpiAL').textContent = counts.AL;
+      document.getElementById('kpiSL').textContent = counts.SL;
+      document.getElementById('kpiAB').textContent = counts.AB;
+      document.getElementById('kpiOpenJobs').textContent = opsJobs.filter(j => j.status === 'OPEN').length;
     }
 
-    function buildWhatsAppLink(emp, empRows) {
-      const cleanPhone = cleanPhoneForWhatsApp(emp.phone);
-      const from = document.getElementById('dateFrom').value || 'Start';
-      const to = document.getElementById('dateTo').value || 'Today';
-      const counts = { P: 0, JPFS: 0, '30': 0, FA: 0, AL: 0, SL: 0, AB: 0, OFF: 0 };
-      empRows.forEach(r => { if (counts[r.code] !== undefined) counts[r.code]++; });
-      const activeDays = counts.P + counts.JPFS + counts['30'] + counts.FA;
+    function renderDualRowMatrix(filteredEmp) {
+      const thead = document.getElementById('matrixHead');
+      const tbody = document.getElementById('matrixBody');
+      if (!thead || !tbody) return;
 
-      const body = `📋 *Timesheet Summary - FieldTime TRS*\n` +
-             `👤 Employee: ${emp.name} (ID: ${emp.id})\n` +
-             `🏢 Company: ${emp.company} | Rig: ${emp.rig || '-'} | WBS: ${emp.wbs || '-'}\n` +
-             `📅 Period: ${from} -> ${to}\n` +
-             `--------------------\n` +
-             `✅ Present (P): ${counts.P}\n` +
-             `🔹 Bonus+Food (JPFS): ${counts.JPFS}\n` +
-             `🟣 Field Bonus (30): ${counts['30']}\n` +
-             `🟠 Food Only (FA): ${counts.FA}\n` +
-             `🔵 Annual Leave (AL): ${counts.AL}\n` +
-             `🟡 Sick Leave (SL): ${counts.SL}\n` +
-             `🔴 Absent (AB): ${counts.AB}\n` +
-             `⚪ Off Rotation (OFF): ${counts.OFF}\n` +
-             `--------------------\n` +
-             `📌 *Total Active Work Days: ${activeDays} Days*`;
-
-      const encodedText = encodeURIComponent(body);
-      return cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodedText}` : `https://wa.me/?text=${encodedText}`;
-    }
-
-    function renderInteractiveMatrix() {
-      const ym = document.getElementById('gridMonthPicker').value || new Date().toISOString().slice(0, 7);
-      const [y, m] = ym.split('-').map(Number);
+      const ym = document.getElementById('gridMonthPicker')?.value || `${uiState.year || 2026}-01`;
+      const [yStr, mStr] = ym.split('-');
+      const y = Number(yStr);
+      const m = Number(mStr);
       const daysInMonth = new Date(y, m, 0).getDate();
-      const visibleEmps = getVisibleEmployees();
-
-      let headHtml = `<tr class="bg-slate-800 text-white">
-        <th class="p-2 border border-slate-700 sticky-col-1 bg-slate-800 w-[64px] min-w-[64px]">ID</th>
-        <th class="p-2 border border-slate-700 sticky-col-2 bg-slate-800 w-[170px] min-w-[170px]">${currentLang === 'ar' ? 'الموظف' : 'Employee'}</th>
-        <th class="p-2 border border-slate-700 sticky-col-3 bg-slate-800 w-[86px] min-w-[86px]">${currentLang === 'ar' ? 'الشركة' : 'Co.'}</th>`;
-      for (let d = 1; d <= daysInMonth; d++) {
-        headHtml += `<th class="p-1.5 border border-slate-700 text-center min-w-[44px]">${d}</th>`;
-      }
-      headHtml += `</tr>`;
-      document.getElementById('matrixHead').innerHTML = headHtml;
 
       const entryMap = new Map();
-      entries.forEach(item => entryMap.set(item.uid, item.code));
+      entries.forEach(en => {
+        entryMap.set(`${en.empId}__${en.date}`, en);
+      });
 
-      document.getElementById('matrixBody').innerHTML = visibleEmps.map(emp => {
-        let rowHtml = `<tr class="border-b dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 group">
-          <td class="p-1.5 border dark:border-slate-800 font-bold sticky-col-1 bg-white dark:bg-slate-900 group-hover:bg-slate-100 dark:group-hover:bg-slate-800 w-[64px] min-w-[64px]">${emp.id}</td>
-          <td class="p-1.5 border dark:border-slate-800 font-bold sticky-col-2 bg-white dark:bg-slate-900 group-hover:bg-slate-100 dark:group-hover:bg-slate-800 w-[170px] min-w-[170px] truncate" title="${emp.name}">${emp.name}</td>
-          <td class="p-1.5 border dark:border-slate-800 font-bold sticky-col-3 bg-white dark:bg-slate-900 group-hover:bg-slate-100 dark:group-hover:bg-slate-800 w-[86px] min-w-[86px]">${emp.company}</td>`;
+      const dayCols = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayStr = String(d).padStart(2, '0');
+        const dateIso = `${yStr}-${mStr}-${dayStr}`;
+        const dt = new Date(`${dateIso}T00:00:00`);
+        const wk = dt.toLocaleDateString('en-US', { weekday: 'short' });
+        dayCols.push({ d, dayStr, dateIso, wk });
+      }
 
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dStr = `${ym}-${String(d).padStart(2, '0')}`;
-          const code = entryMap.get(`${emp.id}_${dStr}`) || '';
-          const badgeClass = code ? `code-${code}` : 'code-EMPTY';
-          rowHtml += `<td onclick="handleMatrixCellClick('${emp.id}', '${dStr}')" class="p-1 border dark:border-slate-800 text-center day-cell min-w-[44px]" title="${emp.name} | ${dStr}">
-            <span class="code-badge ${badgeClass}">${code || '-'}</span>
-          </td>`;
-        }
-        rowHtml += `</tr>`;
-        return rowHtml;
+      thead.innerHTML = `
+        <tr class="bg-slate-900 text-white">
+          <th class="p-2 border border-slate-700 sticky-col-1 bg-slate-900 w-[66px] min-w-[66px]">ID</th>
+          <th class="p-2 border border-slate-700 sticky-col-2 bg-slate-900 w-[190px] min-w-[190px]">Name</th>
+          <th class="p-2 border border-slate-700 sticky-col-3 bg-slate-900 w-[130px] min-w-[130px]">Position</th>
+          ${dayCols.map(dc => `
+            <th data-day="${dc.d}" class="p-1 border border-slate-700 text-center min-w-[54px]">
+              <div class="font-extrabold text-xs">${dc.d}</div>
+              <div class="text-[9px] text-slate-400">${dc.wk}</div>
+            </th>
+          `).join('')}
+        </tr>
+      `;
+
+      if (!filteredEmp.length) {
+        tbody.innerHTML = `<tr><td colspan="${3 + daysInMonth}" class="p-6 text-center text-slate-400">لا توجد بيانات مطابقة للفلتر الحالي</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredEmp.map((emp, idx) => {
+        const rowBg = idx % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/70 dark:bg-slate-900/60';
+        const stickyBg = idx % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-900';
+
+        // Row A: Activity Code (30, JBFS, AB, AL, P...)
+        const codeCellsHtml = dayCols.map(dc => {
+          const rec = entryMap.get(`${emp.id}__${dc.dateIso}`);
+          const code = rec ? rec.code : '';
+          return `
+            <td data-day="${dc.d}" onclick="cycleMatrixCell('${escapeJs(emp.id)}', '${dc.dateIso}')"
+                title="تغيير كود اليوم ${dc.dateIso}"
+                class="p-1 border border-slate-200 dark:border-slate-800 text-center day-cell ${rowBg}">
+              <span class="code-badge ${getBadgeClass(code)}">${code || '·'}</span>
+            </td>
+          `;
+        }).join('');
+
+        // Row B: WBS / Ticket number directly underneath each day
+        const wbsCellsHtml = dayCols.map(dc => {
+          const rec = entryMap.get(`${emp.id}__${dc.dateIso}`);
+          const wbsVal = rec && rec.wbs ? rec.wbs : '';
+          return `
+            <td data-day="${dc.d}" onclick="editMatrixWbs('${escapeJs(emp.id)}', '${dc.dateIso}')"
+                title="اضغط لإدخال/تعديل رقم الـ WBS ليوم ${dc.dateIso}"
+                class="px-1 py-0.5 border border-slate-200 dark:border-slate-800 text-center cursor-pointer hover:bg-amber-50 dark:hover:bg-amber-950/30 ${rowBg}">
+              <span class="text-[10px] font-extrabold ${wbsVal ? 'text-amber-700 dark:text-amber-300' : 'text-slate-300 dark:text-slate-700'}">
+                ${wbsVal ? escapeHtml(wbsVal) : 'WBS'}
+              </span>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="border-b-0">
+            <td rowspan="2" class="p-2 border border-slate-200 dark:border-slate-800 font-bold sticky-col-1 ${stickyBg}">${escapeHtml(emp.id)}</td>
+            <td rowspan="2" class="p-2 border border-slate-200 dark:border-slate-800 font-bold sticky-col-2 ${stickyBg}">${escapeHtml(emp.name)}</td>
+            <td rowspan="2" class="p-2 border border-slate-200 dark:border-slate-800 text-[10px] text-slate-500 sticky-col-3 ${stickyBg}">${escapeHtml(emp.position || '')}</td>
+            ${codeCellsHtml}
+          </tr>
+          <tr class="border-b-2 border-slate-300 dark:border-slate-700">
+            ${wbsCellsHtml}
+          </tr>
+        `;
       }).join('');
     }
 
-    function renderAll() {
-      const filtered = getFilteredEntries();
-      const visibleEmps = getVisibleEmployees();
+    function cycleMatrixCell(empId, dateIso) {
+      const brushMode = document.getElementById('quickBrushCode')?.value || 'CYCLE';
+      const defaultWbs = (document.getElementById('quickBrushWbs')?.value || '').trim();
+      const existing = entries.find(e => String(e.empId) === String(empId) && e.date === dateIso);
+      const currentCode = existing ? existing.code : '';
+      const currentWbs = existing ? (existing.wbs || '') : '';
 
-      document.getElementById('kpiTotalEmp').textContent = visibleEmps.length;
-      document.getElementById('kpiP').textContent = filtered.filter(x => x.code === 'P').length;
-      document.getElementById('kpiJPFS').textContent = filtered.filter(x => x.code === 'JPFS').length;
-      document.getElementById('kpi30').textContent = filtered.filter(x => x.code === '30').length;
-      document.getElementById('kpiAL').textContent = filtered.filter(x => x.code === 'AL').length;
-      document.getElementById('kpiSL').textContent = filtered.filter(x => x.code === 'SL').length;
-      document.getElementById('kpiAB').textContent = filtered.filter(x => x.code === 'AB').length;
-      document.getElementById('kpiOFF').textContent = filtered.filter(x => x.code === 'OFF').length;
+      if (brushMode === 'CLEAR') {
+        upsertEntry(empId, dateIso, '', '', '');
+      } else if (brushMode !== 'CYCLE') {
+        upsertEntry(empId, dateIso, brushMode, defaultWbs || currentWbs);
+      } else {
+        const idx = STATUS_CYCLE.indexOf(currentCode);
+        const nextCode = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+        upsertEntry(empId, dateIso, nextCode, nextCode ? (defaultWbs || currentWbs) : '');
+      }
 
-      const from = document.getElementById('dateFrom').value || 'Start';
-      const to = document.getElementById('dateTo').value || 'Today';
-      const subText = currentLang === 'ar'
-        ? `الفترة: من ${from} إلى ${to} • إجمالي الأيام المسجلة: ${filtered.length} يوم`
-        : `Period: ${from} to ${to} • Total Logged Days: ${filtered.length}`;
-      document.getElementById('daysReportSubtitle').textContent = subText;
-      document.getElementById('summaryReportSubtitle').textContent = subText;
+      saveState();
+      renderAll();
+    }
 
-      renderInteractiveMatrix();
+    function editMatrixWbs(empId, dateIso) {
+      const existing = entries.find(e => String(e.empId) === String(empId) && e.date === dateIso);
+      const oldWbs = existing ? (existing.wbs || '') : '';
+      const inputWbs = prompt(`أدخل رقم الـ WBS / التيكت لتاريخ ${dateIso} (الموظف ${empId}):`, oldWbs);
+      if (inputWbs === null) return;
+      const trimmed = inputWbs.trim();
+      const codeToKeep = (existing && existing.code) ? existing.code : (trimmed ? '30' : '');
+      upsertEntry(empId, dateIso, codeToKeep, trimmed, existing?.rig || '');
+      saveState();
+      renderAll();
+      if (trimmed) showToast(`تم حفظ WBS [${trimmed}] ليوم ${dateIso}`);
+    }
 
-      document.getElementById('summaryTableBody').innerHTML = visibleEmps.map(emp => {
-        const empRows = filtered.filter(r => String(r.empId) === String(emp.id));
-        const cP = empRows.filter(r => r.code === 'P').length;
-        const cJPFS = empRows.filter(r => r.code === 'JPFS').length;
-        const c30 = empRows.filter(r => r.code === '30').length;
-        const cFA = empRows.filter(r => r.code === 'FA').length;
-        const cAL = empRows.filter(r => r.code === 'AL').length;
-        const cSL = empRows.filter(r => r.code === 'SL').length;
-        const cAB = empRows.filter(r => r.code === 'AB').length;
-        const cOFF = empRows.filter(r => r.code === 'OFF').length;
-        const activeDays = cP + cJPFS + c30 + cFA;
-        const waSummaryUrl = buildWhatsAppLink(emp, empRows);
+    function scrollMatrixBy(deltaX) {
+      const container = document.getElementById('matrixScrollContainer');
+      if (!container) return;
+      container.scrollBy({ left: deltaX, behavior: 'smooth' });
+    }
 
+    function scrollMatrixToDay(dayNum) {
+      const container = document.getElementById('matrixScrollContainer');
+      if (!container) return;
+      const targetTh = container.querySelector(`thead th[data-day="${dayNum}"]`);
+      if (!targetTh) return;
+      const frozenWidth = 386;
+      const targetLeft = Math.max(0, targetTh.offsetLeft - frozenWidth);
+      container.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    }
+
+    function renderEntriesTable(filteredEntries) {
+      const tbody = document.getElementById('timesheetTableBody');
+      const sub = document.getElementById('daysReportSubtitle');
+      const from = document.getElementById('dateFrom')?.value || '-';
+      const to = document.getElementById('dateTo')?.value || '-';
+      if (sub) sub.textContent = `الفترة: ${from} إلى ${to} • إجمالي السجلات: ${filteredEntries.length}`;
+
+      if (!filteredEntries.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">لا توجد سجلات أيام مطابقة للفترة المختارة</td></tr>`;
+        return;
+      }
+
+      const empMap = new Map(employees.map(e => [String(e.id), e]));
+      tbody.innerHTML = filteredEntries.slice(0, 350).map(en => {
+        const emp = empMap.get(String(en.empId)) || { name: 'Unknown', position: '-' };
         return `
-          <tr class="border-b dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40">
-            <td class="p-2 border dark:border-slate-800 font-bold">${emp.id}</td>
-            <td class="p-2 border dark:border-slate-800 font-bold">${emp.name}</td>
-            <td class="p-2 border dark:border-slate-800" dir="ltr">${emp.phone || '-'}</td>
-            <td class="p-2 border dark:border-slate-800 font-bold">${emp.company}</td>
-            <td class="p-2 border dark:border-slate-800 text-xs">${emp.rig || '-'} / ${emp.wbs || '-'}</td>
-            <td class="p-2 border dark:border-slate-800 text-center">${cP}</td>
-            <td class="p-2 border dark:border-slate-800 text-center font-bold text-cyan-700 dark:text-cyan-400">${cJPFS}</td>
-            <td class="p-2 border dark:border-slate-800 text-center">${c30}</td>
-            <td class="p-2 border dark:border-slate-800 text-center">${cFA}</td>
-            <td class="p-2 border dark:border-slate-800 text-center">${cAL}</td>
-            <td class="p-2 border dark:border-slate-800 text-center">${cSL}</td>
-            <td class="p-2 border dark:border-slate-800 text-center font-bold text-red-600 dark:text-red-400">${cAB}</td>
-            <td class="p-2 border dark:border-slate-800 text-center">${cOFF}</td>
-            <td class="p-2 border dark:border-slate-800 text-center font-extrabold bg-sky-50 dark:bg-sky-950 text-sky-900 dark:text-sky-200">${activeDays}</td>
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 border-b dark:border-slate-800">
+            <td class="p-2 border dark:border-slate-800 font-bold">${escapeHtml(en.empId)}</td>
+            <td class="p-2 border dark:border-slate-800 font-semibold">${escapeHtml(emp.name)}</td>
+            <td class="p-2 border dark:border-slate-800 text-slate-500">${escapeHtml(emp.position || '-')}</td>
+            <td class="p-2 border dark:border-slate-800 font-mono">${escapeHtml(en.date)}</td>
+            <td class="p-2 border dark:border-slate-800 text-center"><span class="code-badge ${getBadgeClass(en.code)}">${escapeHtml(en.code)}</span></td>
+            <td class="p-2 border dark:border-slate-800 text-center font-extrabold text-amber-700 dark:text-amber-300">${en.wbs ? escapeHtml(en.wbs) : '-'}</td>
+            <td class="p-2 border dark:border-slate-800">${en.rig ? escapeHtml(en.rig) : '-'}</td>
             <td class="p-2 border dark:border-slate-800 text-center no-print">
-              <a href="${waSummaryUrl}" target="_blank" class="wa-btn">💬 ${currentLang === 'ar' ? 'إرسال' : 'Send'}</a>
+              <button type="button" onclick="deleteEntry('${escapeJs(en.id)}')" class="text-rose-600 hover:text-rose-800 font-bold">✕</button>
             </td>
           </tr>
         `;
       }).join('');
-
-      const tbody = document.getElementById('timesheetTableBody');
-      tbody.innerHTML = filtered.length ? filtered.map(row => `
-        <tr class="border-b dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
-          <td class="p-2 border dark:border-slate-800 font-bold">${row.empId}</td>
-          <td class="p-2 border dark:border-slate-800 font-bold">${row.empName}</td>
-          <td class="p-2 border dark:border-slate-800">${row.company}</td>
-          <td class="p-2 border dark:border-slate-800">${row.contract} / ${row.location}</td>
-          <td class="p-2 border dark:border-slate-800 font-bold">${row.date}</td>
-          <td class="p-2 border dark:border-slate-800">${row.rig || '-'}</td>
-          <td class="p-2 border dark:border-slate-800">${row.wbs || '-'}</td>
-          <td class="p-2 border dark:border-slate-800 text-center"><span class="code-badge code-${row.code}">${row.code}</span></td>
-          <td class="p-2 border dark:border-slate-800 text-slate-500 dark:text-slate-400">${row.notes || ''}</td>
-          <td class="p-2 border dark:border-slate-800 text-center no-print">
-            <button type="button" onclick="deleteEntry('${row.uid}')" class="text-red-600 dark:text-red-400 hover:underline font-bold">${currentLang === 'ar' ? 'حذف' : 'Del'}</button>
-          </td>
-        </tr>
-      `).join('') : `<tr><td colspan="10" class="p-4 text-center text-slate-400">${currentLang === 'ar' ? 'لا توجد أيام مسجلة في هذه الفترة بعد — اضغط على أي يوم في الجدول أعلاه أو أضف من النموذج' : 'No days logged yet — click any cell in the grid above or add via the form'}</td></tr>`;
     }
 
-    // ---------- Excel Import & Matching ----------
-    function findEmployeeSmart(rawId, rawName) {
-      const cleanId = rawId ? String(rawId).trim().toLowerCase() : '';
-      const cleanName = normalizeName(rawName);
-      if (cleanId) {
-        const byId = employees.find(e => String(e.id).trim().toLowerCase() === cleanId);
-        if (byId) return byId;
-      }
-      if (cleanName) {
-        const exactName = employees.find(e => normalizeName(e.name) === cleanName);
-        if (exactName) return exactName;
-        const tokens = cleanName.split(' ').filter(t => t.length > 2);
-        if (tokens.length >= 2) {
-          const partial = employees.find(e => {
-            const empNorm = normalizeName(e.name);
-            return tokens.every(tok => empNorm.includes(tok));
-          });
-          if (partial) return partial;
-        }
-      }
-      return null;
-    }
+    function renderSummaryPage(filteredEmp, filteredEntries) {
+      const tbody = document.getElementById('summaryTableBody');
+      const sub = document.getElementById('summaryReportSubtitle');
+      const from = document.getElementById('dateFrom')?.value || '-';
+      const to = document.getElementById('dateTo')?.value || '-';
+      if (sub) sub.textContent = `الفترة: ${from} إلى ${to} • عدد الموظفين: ${filteredEmp.length}`;
 
-    async function processUploadedFile() {
-      const file = document.getElementById('importFileInput').files[0];
-      if (!file) return alert(currentLang === 'ar' ? 'يرجى اختيار ملف Excel أولاً.' : 'Please select an Excel file first.');
-      const logBox = document.getElementById('importStatusLog');
-      logBox.classList.remove('hidden');
-      logBox.innerHTML = 'Reading file...';
-
-      const data = await file.arrayBuffer();
-      const workbook = XLSX.read(data, { type: 'array' });
-      let addedEmps = 0;
-      let addedLogs = 0;
-      unmatchedQueue = [];
-
-      workbook.SheetNames.forEach(sheetName => {
-        const sheet = workbook.Sheets[sheetName];
-        if (sheet['!merges']) {
-          sheet['!merges'].forEach(m => {
-            const topLeft = sheet[XLSX.utils.encode_cell(m.s)];
-            if (topLeft) {
-              for (let r = m.s.r; r <= m.e.r; r++) {
-                for (let c = m.s.c; c <= m.e.c; c++) {
-                  const addr = XLSX.utils.encode_cell({ r, c });
-                  if (!sheet[addr]) sheet[addr] = { t: topLeft.t, v: topLeft.v };
-                }
-              }
-            }
-          });
-        }
-
-        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-        if (!rows.length) return;
-
-        let headerIdx = rows.findIndex(r =>
-          r.some(cell => /name|employee|الاسم|الموظف|id|رقم/i.test(String(cell)))
-        );
-        if (headerIdx === -1) headerIdx = 0;
-
-        const headers = rows[headerIdx].map(h => String(h).trim());
-        const nameCol = headers.findIndex(h => /name|employee|الاسم|الموظف/i.test(h));
-        const idCol = headers.findIndex(h => /\bid\b|emp.*id|badge|الرقم/i.test(h));
-        const phoneCol = headers.findIndex(h => /phone|mobile|whatsapp|الهاتف|الجوال|واتساب/i.test(h));
-        const compCol = headers.findIndex(h => /company|الشركة/i.test(h));
-        const rigCol = headers.findIndex(h => /rig|الرج/i.test(h));
-        const wbsCol = headers.findIndex(h => /wbs/i.test(h));
-        const contractCol = headers.findIndex(h => /contract|type|التعاقد/i.test(h));
-        const locCol = headers.findIndex(h => /location|base|المقر/i.test(h));
-        const rotCol = headers.findIndex(h => /rotation|الروتيشن/i.test(h));
-
-        const dayCols = [];
-        headers.forEach((h, idx) => {
-          const num = parseInt(h, 10);
-          if (!isNaN(num) && num >= 1 && num <= 31 && String(num) === h) {
-            dayCols.push({ colIdx: idx, dayNum: num });
-          }
-        });
-
-        const baseYearMonth = document.getElementById('gridMonthPicker').value || new Date().toISOString().slice(0, 7);
-
-        for (let i = headerIdx + 1; i < rows.length; i++) {
-          const r = rows[i];
-          const rawName = nameCol >= 0 ? String(r[nameCol]).trim() : '';
-          const rawId = idCol >= 0 ? String(r[idCol]).trim() : '';
-          if (!rawName && !rawId) continue;
-          if (/total|summary|الإجمالي|المجموع/i.test(rawName)) continue;
-
-          if (dayCols.length > 0) {
-            let emp = findEmployeeSmart(rawId, rawName);
-            if (!emp) {
-              unmatchedQueue.push({ rawId, rawName, row: r, dayCols, baseYearMonth });
-              continue;
-            }
-            dayCols.forEach(dc => {
-              const val = String(r[dc.colIdx]).trim().toUpperCase();
-              if (['P', 'JPFS', '30', 'FA', 'AL', 'SL', 'AB', 'OFF'].includes(val)) {
-                const dateStr = `${baseYearMonth}-${String(dc.dayNum).padStart(2, '0')}`;
-                upsertDayRecord(
-                  emp,
-                  dateStr,
-                  val,
-                  (rigCol >= 0 && r[rigCol]) ? String(r[rigCol]).trim() : emp.rig,
-                  (wbsCol >= 0 && r[wbsCol]) ? String(r[wbsCol]).trim() : emp.wbs,
-                  'Imported'
-                );
-                addedLogs++;
-              }
-            });
-          } else {
-            const finalId = rawId || `EMP-${Math.floor(1000 + Math.random() * 9000)}`;
-            const empObj = {
-              id: finalId,
-              name: rawName || `Employee ${finalId}`,
-              phone: (phoneCol >= 0 && r[phoneCol]) ? String(r[phoneCol]).trim() : '',
-              company: (compCol >= 0 && r[compCol]) ? String(r[compCol]).trim().toUpperCase() : 'SAPESCO',
-              contract: (contractCol >= 0 && r[contractCol]) ? String(r[contractCol]).trim() : 'Direct',
-              location: (locCol >= 0 && r[locCol]) ? String(r[locCol]).trim() : 'Field',
-              rig: (rigCol >= 0 && r[rigCol]) ? String(r[rigCol]).trim() : '',
-              wbs: (wbsCol >= 0 && r[wbsCol]) ? String(r[wbsCol]).trim() : '',
-              rotation: (rotCol >= 0 && r[rotCol]) ? String(r[rotCol]).trim() : '28/28'
-            };
-            const existingIdx = employees.findIndex(e => String(e.id).toLowerCase() === finalId.toLowerCase() || normalizeName(e.name) === normalizeName(empObj.name));
-            if (existingIdx >= 0) employees[existingIdx] = { ...employees[existingIdx], ...empObj };
-            else employees.push(empObj);
-            addedEmps++;
-          }
-        }
-      });
-
-      saveData();
-      populateEmployeeDropdown();
-      renderUnmatchedQueue();
-      renderAll();
-      logBox.innerHTML = `✅ Done: Updated/Added <b>${addedEmps}</b> employees, Imported <b>${addedLogs}</b> days.`;
-    }
-
-    function renderUnmatchedQueue() {
-      const sec = document.getElementById('unmatchedSection');
-      const list = document.getElementById('unmatchedList');
-      document.getElementById('unmatchedCount').textContent = unmatchedQueue.length;
-      if (!unmatchedQueue.length) {
-        sec.classList.add('hidden');
+      if (!filteredEmp.length) {
+        tbody.innerHTML = `<tr><td colspan="14" class="p-6 text-center text-slate-400">لا توجد بيانات</td></tr>`;
         return;
       }
-      sec.classList.remove('hidden');
-      list.innerHTML = unmatchedQueue.map((item, idx) => `
-        <div class="flex flex-wrap items-center justify-between bg-white dark:bg-slate-800 p-2 rounded-lg border border-amber-200 dark:border-amber-800 gap-2">
-          <div>
-            <span class="font-bold">${item.rawName || 'No Name'}</span>
-            <span class="text-slate-500">(ID: ${item.rawId || 'N/A'})</span>
-          </div>
+
+      tbody.innerHTML = filteredEmp.map(emp => {
+        const empEntries = filteredEntries.filter(en => String(en.empId) === String(emp.id));
+        const c = { P: 0, JBFS: 0, '30': 0, FA: 0, AL: 0, SL: 0, AB: 0, OFF: 0 };
+        let workDays = 0;
+        const wbsSet = new Set();
+
+        empEntries.forEach(en => {
+          const code = String(en.code || '').toUpperCase().trim();
+          if (code === 'JPFS') c.JBFS++;
+          else if (code === 'A') c.AB++;
+          else if (Object.prototype.hasOwnProperty.call(c, code)) c[code]++;
+          if (WORK_CODES.has(code)) workDays++;
+          if (en.wbs) wbsSet.add(en.wbs);
+        });
+
+        const wbsText = wbsSet.size ? [...wbsSet].join(', ') : '-';
+        const waMsg = encodeURIComponent(
+          `مرحباً ${emp.name} (${emp.id})\nملخص التايم شيت (${from} إلى ${to}):\n• أيام العمل: ${workDays} (30: ${c['30']} | JBFS: ${c.JBFS} | P: ${c.P} | FA: ${c.FA})\n• إجازة AL: ${c.AL} | مرضية SL: ${c.SL} | غياب AB: ${c.AB}\n• أرقام WBS: ${wbsText}`
+        );
+        const cleanPhone = String(emp.phone || '').replace(/[^\d]/g, '');
+        const waLink = cleanPhone
+          ? `<a href="https://wa.me/${cleanPhone}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 واتساب</a>`
+          : `<span class="text-[11px] text-slate-400">لا يوجد رقم</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 border-b dark:border-slate-800">
+            <td class="p-2 border dark:border-slate-800 font-bold">${escapeHtml(emp.id)}</td>
+            <td class="p-2 border dark:border-slate-800 font-bold">${escapeHtml(emp.name)}</td>
+            <td class="p-2 border dark:border-slate-800 font-mono text-[11px]" dir="ltr">${escapeHtml(emp.phone || '-')}</td>
+            <td class="p-2 border dark:border-slate-800">${escapeHtml(emp.position || '-')}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-emerald-600">${c.P}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-cyan-600">${c.JBFS}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-purple-600">${c['30']}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-orange-600">${c.FA}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-blue-600">${c.AL}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-amber-600">${c.SL}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-red-600">${c.AB}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-slate-500">${c.OFF}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-extrabold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">${workDays}</td>
+            <td class="p-2 border dark:border-slate-800 text-center no-print">${waLink}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ==================== OPERATIONS & WBS JOBS LOGIC ==================== */
+    function renderOpsCrewChecklist() {
+      const box = document.getElementById('opsCrewChecklist');
+      if (!box) return;
+      const q = (document.getElementById('opsCrewSearch')?.value || '').trim().toLowerCase();
+      const filtered = employees.filter(e =>
+        !q ||
+        String(e.id).toLowerCase().includes(q) ||
+        String(e.name).toLowerCase().includes(q) ||
+        String(e.position || '').toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="p-2 text-xs text-slate-400 text-center">لا يوجد أفراد مطابقون</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.slice(0, 80).map(emp => `
+        <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-800 cursor-pointer text-xs">
           <div class="flex items-center gap-2">
-            <select id="mapSelect_${idx}" class="border rounded px-2 py-1 text-xs dark:bg-slate-700">
-              <option value="">-- Select Employee --</option>
-              ${employees.map(e => `<option value="${e.id}">${e.id} - ${e.name}</option>`).join('')}
-            </select>
-            <button type="button" onclick="resolveUnmatched(${idx})" class="bg-amber-600 text-white px-2.5 py-1 rounded font-bold">Link</button>
+            <input type="checkbox" class="ops-crew-chk w-4 h-4 rounded text-indigo-600" value="${escapeHtml(emp.id)}" />
+            <span class="font-extrabold text-indigo-700 dark:text-indigo-400">[${escapeHtml(emp.id)}]</span>
+            <span class="font-bold">${escapeHtml(emp.name)}</span>
           </div>
-        </div>
+          <span class="text-[10px] text-slate-500">${escapeHtml(emp.position || '')} ${emp.phone ? '• ' + escapeHtml(emp.phone) : ''}</span>
+        </label>
       `).join('');
     }
 
-    function resolveUnmatched(idx) {
-      const empId = document.getElementById(`mapSelect_${idx}`).value;
-      if (!empId) return;
-      const emp = employees.find(e => String(e.id) === String(empId));
-      const item = unmatchedQueue[idx];
-      item.dayCols.forEach(dc => {
-        const val = String(item.row[dc.colIdx]).trim().toUpperCase();
-        if (['P', 'JPFS', '30', 'FA', 'AL', 'SL', 'AB', 'OFF'].includes(val)) {
-          const dateStr = `${item.baseYearMonth}-${String(dc.dayNum).padStart(2, '0')}`;
-          upsertDayRecord(emp, dateStr, val, emp.rig, emp.wbs, 'Manual Match');
-        }
-      });
-      unmatchedQueue.splice(idx, 1);
-      saveData();
-      renderUnmatchedQueue();
+    async function readFilesAsMeta(fileList) {
+      if (!fileList || !fileList.length) return [];
+      const arr = [];
+      for (const f of Array.from(fileList)) {
+        arr.push({
+          name: f.name,
+          sizeKb: Math.max(1, Math.round(f.size / 1024)),
+          type: f.type || 'file'
+        });
+      }
+      return arr;
+    }
+
+    async function createOperationJob() {
+      const wbs = document.getElementById('newJobWbs').value.trim();
+      const rig = document.getElementById('newJobRig').value.trim() || 'Rig';
+      const schedule = document.getElementById('newJobSchedule').value;
+      const jobCode = document.getElementById('newJobCode').value || '30';
+      const note = document.getElementById('newJobNote').value.trim();
+      const pushToTs = document.getElementById('chkPushJobToTimesheet').checked;
+      const fileInput = document.getElementById('newJobAttachments');
+
+      const checkedIds = Array.from(document.querySelectorAll('.ops-crew-chk:checked')).map(el => el.value);
+      if (!wbs) {
+        showToast('يرجى إدخال رقم الجوب / WBS');
+        return;
+      }
+      if (!checkedIds.length) {
+        showToast('اختر فرداً واحداً على الأقل للجوب');
+        return;
+      }
+
+      const attachments = await readFilesAsMeta(fileInput?.files);
+      const jobDateIso = schedule ? schedule.slice(0, 10) : (document.getElementById('entryDate')?.value || `${uiState.year || 2026}-01-01`);
+
+      const newJob = {
+        id: `JOB_${Date.now()}`,
+        wbs,
+        rig,
+        schedule: schedule || `${jobDateIso}T06:00`,
+        jobCode,
+        crewIds: checkedIds,
+        status: 'OPEN',
+        messages: note ? [{ text: note, attachments, time: new Date().toLocaleString('ar-SA') }] : (attachments.length ? [{ text: 'مرفقات الجوب', attachments, time: new Date().toLocaleString('ar-SA') }] : []),
+        createdAt: new Date().toLocaleString('ar-SA')
+      };
+
+      opsJobs.unshift(newJob);
+
+      if (pushToTs) {
+        checkedIds.forEach(empId => {
+          upsertEntry(empId, jobDateIso, jobCode, wbs, rig);
+        });
+      }
+
+      saveState();
       renderAll();
+      renderOpsJobs();
+
+      document.getElementById('newJobWbs').value = '';
+      document.getElementById('newJobNote').value = '';
+      if (fileInput) fileInput.value = '';
+      document.querySelectorAll('.ops-crew-chk:checked').forEach(c => { c.checked = false; });
+
+      showToast(`تم فتح الجوب WBS [${wbs}] وتعيين ${checkedIds.length} أفراد`);
     }
 
-    // ---------- Exports & Templates ----------
-    function downloadTemplate() {
-      const ws = XLSX.utils.json_to_sheet([
-        { ID: '1001', Name: 'Ahmed Mahmoud Ali', Phone: '966500000001', Company: 'NESR', Contract: 'Direct', Location: 'Field', Rig: 'HP-702', WBS: 'SA-TRS-702', Rotation: '28/28' },
-        { ID: '1002', Name: 'Mohamed Hassan', Phone: '966500000002', Company: 'SAPESCO', Contract: 'Consultant', Location: 'Field', Rig: 'HP-700', WBS: 'SA-TRS-700', Rotation: '42/21' }
-      ]);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Employees_Rotation');
-      XLSX.writeFile(wb, 'TRS_Employees_Rotation_Template.xlsx');
+    async function sendJobUpdate(jobId) {
+      const job = opsJobs.find(j => j.id === jobId);
+      if (!job) return;
+      const msgEl = document.getElementById(`jobMsgInput_${jobId}`);
+      const fileEl = document.getElementById(`jobFileInput_${jobId}`);
+      const text = (msgEl?.value || '').trim();
+      const newFiles = await readFilesAsMeta(fileEl?.files);
+
+      if (!text && !newFiles.length) {
+        showToast('اكتب رسالة أو أرفق ملفاً أولاً');
+        return;
+      }
+
+      job.messages.push({
+        text: text || 'مرفق جديد للجوب',
+        attachments: newFiles,
+        time: new Date().toLocaleString('ar-SA')
+      });
+
+      saveState();
+      renderOpsJobs();
+      showToast(`تم حفظ التحديث والمرفقات على الجوب WBS [${job.wbs}]`);
     }
 
-    function exportToExcel() {
-      const filtered = getFilteredEntries();
-      const ws = XLSX.utils.json_to_sheet(filtered.map(r => ({
-        ID: r.empId,
-        Name: r.empName,
-        Phone: r.phone || '',
-        Company: r.company,
-        Contract: r.contract,
-        Location: r.location,
-        Date: r.date,
-        Rig: r.rig,
-        WBS: r.wbs,
-        Day_Code: r.code,
-        Notes: r.notes
-      })));
+    function toggleJobStatus(jobId) {
+      const job = opsJobs.find(j => j.id === jobId);
+      if (!job) return;
+      job.status = job.status === 'OPEN' ? 'CLOSED' : 'OPEN';
+      saveState();
+      renderAll();
+      renderOpsJobs();
+    }
+
+    function deleteJob(jobId) {
+      opsJobs = opsJobs.filter(j => j.id !== jobId);
+      saveState();
+      renderAll();
+      renderOpsJobs();
+    }
+
+    function buildCrewMessageText(job, emp) {
+      const lastMsg = job.messages.length ? job.messages[job.messages.length - 1] : null;
+      const allAtts = job.messages.flatMap(m => m.attachments || []).map(a => a.name);
+      const attLine = allAtts.length ? `\n📎 المرفقات: ${allAtts.join(', ')}` : '';
+      const bodyLine = lastMsg && lastMsg.text ? `\n📌 التعليمات: ${lastMsg.text}` : '';
+      return `السلام عليكم ${emp.name} (${emp.id})\n🛠️ جوب رقم WBS: ${job.wbs}\n🛢️ الرج: ${job.rig}\n⏰ الميعاد: ${job.schedule.replace('T', ' ')}${bodyLine}${attLine}`;
+    }
+
+    function copyAllCrewMessage(jobId) {
+      const job = opsJobs.find(j => j.id === jobId);
+      if (!job) return;
+      const empMap = new Map(employees.map(e => [String(e.id), e]));
+      const lastMsg = job.messages.length ? job.messages[job.messages.length - 1] : null;
+      const allAtts = job.messages.flatMap(m => m.attachments || []).map(a => a.name);
+      const crewNames = job.crewIds.map(id => {
+        const e = empMap.get(String(id));
+        return e ? `${e.name} [${e.id}] (${e.phone || 'بدون رقم'})` : id;
+      }).join('\n• ');
+
+      const fullText =
+        `🛠️ WBS Job: ${job.wbs} | Rig: ${job.rig}\n` +
+        `⏰ الميعاد: ${job.schedule.replace('T', ' ')}\n` +
+        `👷 الأفراد:\n• ${crewNames}\n` +
+        (lastMsg?.text ? `📌 الرسالة: ${lastMsg.text}\n` : '') +
+        (allAtts.length ? `📎 المرفقات: ${allAtts.join(', ')}` : '');
+
+      navigator.clipboard?.writeText(fullText);
+      showToast('تم نسخ رسالة الجوب والأفراد والمرفقات للحافظة');
+    }
+
+    function renderOpsJobs() {
+      const container = document.getElementById('opsJobsContainer');
+      const badge = document.getElementById('opsJobsCountBadge');
+      if (!container) return;
+
+      const openCount = opsJobs.filter(j => j.status === 'OPEN').length;
+      if (badge) badge.textContent = `${openCount} جوب مفتوح من أصل ${opsJobs.length}`;
+
+      if (!opsJobs.length) {
+        container.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 p-8 rounded-2xl text-center text-slate-400 border dark:border-slate-800">لا توجد جوبات مسجلة حالياً. أنشئ جوب برقم WBS من الأعلى.</div>`;
+        return;
+      }
+
+      const empMap = new Map(employees.map(e => [String(e.id), e]));
+
+      container.innerHTML = opsJobs.map(job => {
+        const isOpen = job.status === 'OPEN';
+        const statusBadge = isOpen
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">مفتوح (OPEN)</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700">مغلق (CLOSED)</span>`;
+
+        const crewRows = job.crewIds.map(id => {
+          const emp = empMap.get(String(id)) || { id, name: 'Unknown', phone: '', position: '' };
+          const cleanPhone = String(emp.phone || '').replace(/[^\d]/g, '');
+          const waText = encodeURIComponent(buildCrewMessageText(job, emp));
+          const waBtn = cleanPhone
+            ? `<a href="https://wa.me/${cleanPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 إرسال</a>`
+            : `<span class="text-[10px] text-slate-400">بلا رقم</span>`;
+
+          return `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+              <div>
+                <span class="font-extrabold text-sky-700 dark:text-sky-400">[${escapeHtml(emp.id)}]</span>
+                <span class="font-bold ms-1">${escapeHtml(emp.name)}</span>
+                <div class="text-[10px] text-slate-500">${escapeHtml(emp.position || '')} ${emp.phone ? '• ' + escapeHtml(emp.phone) : ''}</div>
+              </div>
+              ${waBtn}
+            </div>
+          `;
+        }).join('');
+
+        const msgsHtml = job.messages.map(m => {
+          const atts = (m.attachments || []).map(a =>
+            `<span class="inline-block bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 px-2 py-0.5 rounded text-[10px] font-bold">📎 ${escapeHtml(a.name)} (${a.sizeKb} KB)</span>`
+          ).join(' ');
+          return `
+            <div class="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 rounded-xl p-2.5 text-xs space-y-1">
+              <div class="flex justify-between text-[10px] text-slate-500">
+                <span>🕒 ${escapeHtml(m.time)}</span>
+              </div>
+              <p class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(m.text)}</p>
+              ${atts ? `<div class="flex flex-wrap gap-1 pt-1">${atts}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border ${isOpen ? 'border-indigo-300 dark:border-indigo-800' : 'border-slate-200 dark:border-slate-800 opacity-85'} space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b dark:border-slate-800 pb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-base font-extrabold text-indigo-700 dark:text-indigo-400">WBS: ${escapeHtml(job.wbs)}</span>
+                  ${statusBadge}
+                </div>
+                <div class="text-xs text-slate-600 dark:text-slate-300 font-bold mt-1">
+                  🛢️ الرج: ${escapeHtml(job.rig)} • ⏰ الميعاد: ${escapeHtml(job.schedule.replace('T', ' '))} • كود: ${escapeHtml(job.jobCode)}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="copyAllCrewMessage('${escapeJs(job.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">📋 نسخ</button>
+                <button type="button" onclick="toggleJobStatus('${escapeJs(job.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">${isOpen ? 'إغلاق' : 'فتح'}</button>
+                <button type="button" onclick="deleteJob('${escapeJs(job.id)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">✕</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">👷 الأفراد المعينون (${job.crewIds.length}):</div>
+              <div class="space-y-1.5 max-h-44 overflow-y-auto">${crewRows}</div>
+            </div>
+
+            ${msgsHtml ? `<div class="space-y-2"><div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">📨 سجل الرسائل والمرفقات:</div>${msgsHtml}</div>` : ''}
+
+            ${isOpen ? `
+              <div class="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                <label class="block text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">إرسال رسالة جديدة أو إرفاق ملف للأفراد طالما الجوب مفتوح:</label>
+                <input type="text" id="jobMsgInput_${escapeHtml(job.id)}" placeholder="اكتب رسالة الميعاد أو التحديث..." class="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs dark:bg-slate-900" />
+                <div class="flex items-center justify-between gap-2">
+                  <input type="file" id="jobFileInput_${escapeHtml(job.id)}" multiple class="text-[11px] w-full" />
+                  <button type="button" onclick="sendJobUpdate('${escapeJs(job.id)}')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">
+                    📤 حفظ وإرفاق
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==================== IMPORT SAPESCO ANNUAL TIMESHEET + EMPLOYEES/PHONES ==================== */
+    function openModal(id) {
+      document.getElementById(id)?.classList.remove('hidden');
+      if (id === 'syncModal') {
+        document.getElementById('sharepointUrl').value = config.sharepointUrl || '';
+        document.getElementById('syncResultMsg').classList.add('hidden');
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    function parseMonthIndex(rawMonth) {
+      if (!rawMonth) return null;
+      const s = String(rawMonth).trim().toLowerCase();
+      const idx = MONTH_NAMES.indexOf(s);
+      if (idx >= 0) return idx + 1;
+      const shortMap = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+      const prefix3 = s.slice(0, 3);
+      if (shortMap[prefix3]) return shortMap[prefix3];
+      return null;
+    }
+
+    function normalizeCode(val) {
+      if (val === null || val === undefined) return '';
+      const s = String(val).trim().toUpperCase();
+      if (!s || s === 'NAN' || s === 'NONE' || s === '-') return '';
+      if (s === 'A') return 'AB';
+      if (s === 'JPFS') return 'JBFS';
+      return s;
+    }
+
+    function processUploadedFile() {
+      const fileInput = document.getElementById('importFileInput');
+      const logBox = document.getElementById('importStatusLog');
+      const file = fileInput?.files?.[0];
+      if (!file) {
+        showToast('اختر ملف Excel أو CSV أولاً');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          let logs = [];
+          let importedEntriesCount = 0;
+          let updatedEmpCount = 0;
+
+          workbook.SheetNames.forEach(sheetName => {
+            const ws = workbook.Sheets[sheetName];
+            const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            if (!matrix.length) return;
+
+            // Detect if sheet is Employees / Phones template (has ID + Phone or RotationStart)
+            const firstRowLower = (matrix[0] || []).map(c => String(c).trim().toLowerCase());
+            const isEmployeesSheet =
+              sheetName.toLowerCase().includes('employee') ||
+              (firstRowLower.includes('id') && firstRowLower.includes('name') && !matrix.some(r => String(r[8] || '').trim().toLowerCase() === 'january'));
+
+            if (isEmployeesSheet) {
+              const colIdx = (names) => {
+                for (const n of names) {
+                  const i = firstRowLower.indexOf(n.toLowerCase());
+                  if (i >= 0) return i;
+                }
+                return -1;
+              };
+              const cId = colIdx(['id', 'id number', 'empid']);
+              const cName = colIdx(['name', 'employee name']);
+              const cPhone = colIdx(['phone', 'mobile', 'whatsapp', 'tel']);
+              const cPos = colIdx(['contract', 'position', 'role']);
+              const cLoc = colIdx(['location', 'category']);
+              const cRig = colIdx(['rig']);
+              const cRot = colIdx(['rotation']);
+
+              for (let r = 1; r < matrix.length; r++) {
+                const row = matrix[r];
+                const id = cId >= 0 ? String(row[cId] || '').trim() : '';
+                if (!id) continue;
+                const name = cName >= 0 ? String(row[cName] || '').trim() : '';
+                const phone = cPhone >= 0 ? String(row[cPhone] || '').trim() : '';
+                const position = cPos >= 0 ? String(row[cPos] || '').trim() : '';
+                const category = cLoc >= 0 ? String(row[cLoc] || '').trim() : '';
+                const rotation = cRot >= 0 ? String(row[cRot] || '').trim() : '';
+
+                const idx = employees.findIndex(emp => String(emp.id) === id);
+                if (idx >= 0) {
+                  if (name) employees[idx].name = name;
+                  if (phone) employees[idx].phone = phone;
+                  if (position) employees[idx].position = position;
+                  if (category) employees[idx].category = category;
+                  if (rotation) employees[idx].rotation = rotation;
+                } else {
+                  employees.push({
+                    id,
+                    name: name || `Employee ${id}`,
+                    phone,
+                    position: position || 'Operator',
+                    category: category || 'Field',
+                    rotation: rotation || '11/1',
+                    department: 'TRS - SAPESCO',
+                    area: 'KSA',
+                    status: 'Employee'
+                  });
+                }
+                updatedEmpCount++;
+              }
+              logs.push(`• شيت [${sheetName}]: تم تحديث/إضافة ${updatedEmpCount} موظف وأرقام هواتفهم.`);
+              return;
+            }
+
+            // Detect SAPESCO Annual Timesheet structure:
+            // Row 1 (index 0) may have year like 2026 or 2025; Row 16 (index 15) has month headers; Row 17 (index 16) has day numbers 1..31
+            let sheetYear = uiState.year || 2026;
+            const yearMatch = String(matrix[0]?.[0] || sheetName).match(/\b(202\d)\b/);
+            if (yearMatch) sheetYear = Number(yearMatch[1]);
+
+            let monthRowIdx = -1;
+            let dayHeaderRowIdx = -1;
+            for (let r = 0; r < Math.min(25, matrix.length); r++) {
+              const row = matrix[r] || [];
+              if (row.some(cell => parseMonthIndex(cell) !== null)) {
+                monthRowIdx = r;
+              }
+              const dayNumsCount = row.filter(cell => typeof cell === 'number' || (/^\d{1,2}$/.test(String(cell).trim()) && Number(cell) >= 1 && Number(cell) <= 31)).length;
+              if (dayNumsCount >= 10 && dayHeaderRowIdx === -1) {
+                dayHeaderRowIdx = r;
+              }
+            }
+
+            if (dayHeaderRowIdx === -1) return;
+
+            // Map month columns
+            const monthMarkers = [];
+            if (monthRowIdx >= 0) {
+              for (let c = 0; c < (matrix[monthRowIdx] || []).length; c++) {
+                const mNum = parseMonthIndex(matrix[monthRowIdx][c]);
+                if (mNum) monthMarkers.push({ col: c, month: mNum });
+              }
+            }
+
+            // Build day columns map: { colIndex -> { month, day } }
+            const dayColsMap = new Map();
+            const dayRow = matrix[dayHeaderRowIdx] || [];
+            let currentMonth = 1;
+            for (let c = 8; c < dayRow.length; c++) {
+              const marker = monthMarkers.find(m => m.col === c);
+              if (marker) currentMonth = marker.month;
+              const rawD = dayRow[c];
+              const dNum = Number(String(rawD).trim());
+              if (rawD !== '' && !Number.isNaN(dNum) && dNum >= 1 && dNum <= 31) {
+                // Avoid summary column "30" after day 31
+                const prevCol = c - 1;
+                const prevD = Number(String(dayRow[prevCol] || '').trim());
+                if (dNum === 30 && prevD === 31) continue;
+                dayColsMap.set(c, { month: currentMonth, day: dNum });
+              }
+            }
+
+            // Scan employee pairs starting after dayHeaderRowIdx
+            let r = dayHeaderRowIdx + 1;
+            while (r < matrix.length) {
+              const rowA = matrix[r] || [];
+              const rawIdA = String(rowA[0] || '').trim();
+              const rawNameA = String(rowA[1] || '').trim();
+
+              if (!rawIdA || rawIdA.startsWith('=') || rawIdA.toLowerCase() === 'id number') {
+                r++;
+                continue;
+              }
+
+              // Ensure employee exists without overwriting phone if already present
+              const existingEmp = employees.find(emp => String(emp.id) === rawIdA);
+              if (!existingEmp) {
+                employees.push({
+                  id: rawIdA,
+                  name: rawNameA || `Employee ${rawIdA}`,
+                  phone: '',
+                  position: String(rowA[2] || '').trim() || 'Operator',
+                  category: String(rowA[3] || '').trim() || 'Field',
+                  rotation: String(rowA[4] || '').trim() || '11/1',
+                  department: String(rowA[5] || '').trim() || 'TRS - SAPESCO',
+                  area: String(rowA[6] || '').trim() || 'KSA',
+                  status: String(rowA[7] || '').trim() || 'Employee'
+                });
+              }
+
+              // Check if next row (r+1) is the sub-row containing WBS / ticket numbers
+              const rowB = matrix[r + 1] || [];
+              const rawIdB = String(rowB[0] || '').trim();
+              const hasSubWbsRow = (r + 1 < matrix.length) && (
+                rawIdB === rawIdA ||
+                rawIdB.startsWith('=') ||
+                (!rawIdB && !String(rowB[2] || '').trim())
+              );
+
+              dayColsMap.forEach((md, colIdx) => {
+                const code = normalizeCode(rowA[colIdx]);
+                const rawWbs = hasSubWbsRow ? String(rowB[colIdx] || '').trim() : '';
+                const cleanWbs = (!rawWbs || rawWbs.toUpperCase() === 'NAN' || rawWbs.startsWith('=')) ? '' : rawWbs;
+
+                if (code || cleanWbs) {
+                  const dateIso = `${sheetYear}-${String(md.month).padStart(2, '0')}-${String(md.day).padStart(2, '0')}`;
+                  upsertEntry(rawIdA, dateIso, code || (cleanWbs ? '30' : ''), cleanWbs, existingEmp?.department || 'TRS - SAPESCO');
+                  importedEntriesCount++;
+                }
+              });
+
+              r += hasSubWbsRow ? 2 : 1;
+            }
+
+            uiState.year = sheetYear;
+            logs.push(`• شيت التايم شيت [${sheetName}] (${sheetYear}): تم قراءة ${importedEntriesCount} سجل يوم + أرقام WBS من السطر السفلي.`);
+          });
+
+          saveState();
+          populateEmployeeSelect();
+          initDates();
+          renderAll();
+
+          logBox.classList.remove('hidden');
+          logBox.innerHTML = logs.join('<br/>') || 'تمت القراءة.';
+          showToast('تم استيراد بيانات التايم شيت والـ WBS بنجاح');
+        } catch (err) {
+          logBox.classList.remove('hidden');
+          logBox.innerHTML = `<span class="text-rose-600 font-bold">خطأ أثناء قراءة الملف: ${escapeHtml(err.message)}</span>`;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    /* ==================== EXPORT SAME COMPANY FORMAT (12 MONTHS + DUAL ROWS) ==================== */
+    function exportCompanyFormatExcel() {
+      const year = uiState.year || 2026;
+      const monthDays = [31, (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      const totalCols = 8 + (12 * 38);
+
+      const makeEmptyRow = () => Array(totalCols).fill('');
+
+      const rows = [];
+      const r1 = makeEmptyRow();
+      r1[0] = year;
+      r1[1] = 'PLEASE USE ONE OF THE FOLLOWING CODES TO REPORT ACTIVITY';
+      rows.push(r1);
+
+      const legend = [
+        ['P', 'PRESENT'],
+        ['AB', 'ABSENT'],
+        ['AL', 'PAID VACATION'],
+        ['SL', 'SICK LEAVE'],
+        ['UL', 'Unpaid Leave'],
+        ['EL', 'Exam Leave'],
+        ['PL', 'Paternity Leave'],
+        ['HL', 'Hajj Leave'],
+        ['MAL', 'Marriage Leave'],
+        ['JBFS', 'FIELD BONUS WITH FOOD ALLOWANCE'],
+        ['30', 'FIELD BONUS WITOUT FOOD ALLOWANCE'],
+        ['FA', 'Only Food Allowance '],
+        ['YJBFA', 'Yard Bonus with FA'],
+        ['TR', 'Training']
+      ];
+      legend.forEach(([k, v]) => {
+        const lr = makeEmptyRow();
+        lr[1] = k;
+        lr[2] = v;
+        rows.push(lr);
+      });
+
+      const monthHeaderRow = makeEmptyRow();
+      const dayHeaderRow = makeEmptyRow();
+      dayHeaderRow[0] = 'ID Number';
+      dayHeaderRow[1] = 'Name';
+      dayHeaderRow[2] = 'Position';
+      dayHeaderRow[3] = 'Category';
+      dayHeaderRow[4] = 'Rotation';
+      dayHeaderRow[5] = 'Department';
+      dayHeaderRow[6] = 'Area';
+      dayHeaderRow[7] = 'Status';
+
+      const monthColMap = []; // { month: 1..12, startCol: index }
+      for (let m = 0; m < 12; m++) {
+        const startCol = 8 + (m * 38);
+        monthColMap.push({ month: m + 1, startCol });
+        monthHeaderRow[startCol] = MONTH_NAMES[m];
+
+        for (let d = 1; d <= 31; d++) {
+          dayHeaderRow[startCol + d - 1] = d;
+        }
+        dayHeaderRow[startCol + 32] = 30;
+        dayHeaderRow[startCol + 33] = 'JBFS';
+        dayHeaderRow[startCol + 34] = 'FA';
+        dayHeaderRow[startCol + 35] = 'SL';
+        dayHeaderRow[startCol + 36] = 'V';
+      }
+
+      rows.push(monthHeaderRow);
+      rows.push(dayHeaderRow);
+
+      const entryMap = new Map();
+      entries.forEach(en => {
+        entryMap.set(`${en.empId}__${en.date}`, en);
+      });
+
+      const filteredEmp = getFilteredEmployees();
+      filteredEmp.forEach(emp => {
+        const codeRow = makeEmptyRow();
+        const wbsRow = makeEmptyRow();
+
+        codeRow[0] = emp.id;
+        codeRow[1] = emp.name;
+        codeRow[2] = emp.position || '';
+        codeRow[3] = emp.category || 'Field';
+        codeRow[4] = emp.rotation || '11/1';
+        codeRow[5] = emp.department || 'TRS - SAPESCO';
+        codeRow[6] = emp.area || 'KSA';
+        codeRow[7] = emp.status || 'Employee';
+
+        wbsRow[0] = emp.id;
+        wbsRow[1] = emp.name;
+
+        monthColMap.forEach(({ month, startCol }) => {
+          const maxD = monthDays[month - 1];
+          let c30 = 0, cJbfs = 0, cFa = 0, cSl = 0, cAl = 0;
+          for (let d = 1; d <= maxD; d++) {
+            const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const rec = entryMap.get(`${emp.id}__${iso}`);
+            if (!rec) continue;
+            const c = String(rec.code || '').trim();
+            if (c) {
+              codeRow[startCol + d - 1] = /^\d+$/.test(c) ? Number(c) : c;
+              const up = c.toUpperCase();
+              if (up === '30') c30++;
+              else if (up === 'JBFS' || up === 'JPFS') cJbfs++;
+              else if (up === 'FA') cFa++;
+              else if (up === 'SL') cSl++;
+              else if (up === 'AL') cAl++;
+            }
+            if (rec.wbs) {
+              wbsRow[startCol + d - 1] = /^\d+$/.test(rec.wbs) ? Number(rec.wbs) : rec.wbs;
+            }
+          }
+          codeRow[startCol + 32] = c30;
+          codeRow[startCol + 33] = cJbfs;
+          codeRow[startCol + 34] = cFa;
+          codeRow[startCol + 35] = cSl;
+          codeRow[startCol + 36] = cAl;
+        });
+
+        rows.push(codeRow);
+        rows.push(wbsRow);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Timesheet_Days');
-      XLSX.writeFile(wb, `TRS_Timesheet_Days_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, ws, `TRS-SAPESCO-${year} TimeSheet`);
+      XLSX.writeFile(wb, `TRS-SAPESCO-${year}-TimeSheet-Export.xlsx`);
+      showToast('تم تصدير ملف التايم شيت بنفس فورمات الشركة (12 شهر + WBS)');
     }
 
     function exportSummaryToExcel() {
-      const filtered = getFilteredEntries();
-      const visibleEmps = getVisibleEmployees();
-      const rows = visibleEmps.map(emp => {
-        const empRows = filtered.filter(r => String(r.empId) === String(emp.id));
-        const cP = empRows.filter(r => r.code === 'P').length;
-        const cJPFS = empRows.filter(r => r.code === 'JPFS').length;
-        const c30 = empRows.filter(r => r.code === '30').length;
-        const cFA = empRows.filter(r => r.code === 'FA').length;
-        const cAL = empRows.filter(r => r.code === 'AL').length;
-        const cSL = empRows.filter(r => r.code === 'SL').length;
-        const cAB = empRows.filter(r => r.code === 'AB').length;
-        const cOFF = empRows.filter(r => r.code === 'OFF').length;
-        return {
-          ID: emp.id,
-          Name: emp.name,
-          Phone: emp.phone || '',
-          Company: emp.company,
-          Rig: emp.rig || '',
-          WBS: emp.wbs || '',
-          P: cP,
-          JPFS: cJPFS,
-          '30': c30,
-          FA: cFA,
-          AL: cAL,
-          SL: cSL,
-          AB: cAB,
-          OFF: cOFF,
-          Active_Work_Days: cP + cJPFS + c30 + cFA
-        };
-      });
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Summary');
-      XLSX.writeFile(wb, `TRS_Timesheet_Summary_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      const table = document.getElementById('sumTable');
+      if (!table) return;
+      const wb = XLSX.utils.table_to_book(table, { sheet: 'Summary' });
+      XLSX.writeFile(wb, `FieldTime-TRS-Summary.xlsx`);
     }
 
     function exportToPDF() {
-      const element = activePageTab === 'summary'
-        ? document.getElementById('printableSummaryPage')
-        : document.getElementById('printableDaysReport');
+      const element = document.getElementById('printableDaysReport');
+      if (!element || typeof html2pdf === 'undefined') {
+        window.print();
+        return;
+      }
       html2pdf().set({
         margin: 8,
-        filename: `TRS_Timesheet_${activePageTab}_${new Date().toISOString().slice(0, 10)}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
+        filename: `FieldTime-TRS-WBS-Report.pdf`,
+        image: { type: 'jpeg', quality: 0.96 },
         html2canvas: { scale: 2 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
       }).from(element).save();
     }
 
     function saveSharePointConfig() {
-      const url = document.getElementById('sharepointUrl').value.trim();
-      localStorage.setItem('ft_sp_url', url);
+      config.sharepointUrl = document.getElementById('sharepointUrl').value.trim();
+      saveState();
       const msg = document.getElementById('syncResultMsg');
-      msg.textContent = '✅ Saved SharePoint URL.';
+      msg.textContent = 'تم حفظ رابط SharePoint محلياً';
       msg.classList.remove('hidden');
     }
 
     async function syncNowToSharePoint() {
-      const url = localStorage.getItem('ft_sp_url') || document.getElementById('sharepointUrl').value.trim();
-      if (!url) return alert('Enter SharePoint / Power Automate URL first.');
+      const url = document.getElementById('sharepointUrl').value.trim();
       const msg = document.getElementById('syncResultMsg');
-      msg.textContent = '⏳ Syncing...';
       msg.classList.remove('hidden');
+      if (!url) {
+        msg.textContent = 'أدخل رابط SharePoint / Power Automate Webhook أولاً';
+        return;
+      }
+      config.sharepointUrl = url;
+      saveState();
       try {
-        const res = await fetch(url, {
+        await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ syncedAt: new Date().toISOString(), entries: getFilteredEntries() })
+          body: JSON.stringify({ employees, entries, opsJobs, exportedAt: new Date().toISOString() })
         });
-        msg.textContent = res.ok ? '✅ Synced with SharePoint!' : `⚠️ Status: ${res.status}`;
-      } catch (err) {
-        msg.textContent = '❌ Connection failed.';
+        msg.textContent = 'تم إرسال البيانات بنجاح';
+      } catch {
+        msg.textContent = 'تعذر الاتصال المباشر بالرابط';
       }
     }
 
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-    // ---------- Initialization ----------
-    window.addEventListener('DOMContentLoaded', () => {
-      const now = new Date();
-      const todayStr = now.toISOString().split('T')[0];
-      const ym = todayStr.slice(0, 7);
-      const [y, m] = ym.split('-').map(Number);
-      const lastDay = new Date(y, m, 0).getDate();
+    function escapeJs(str) {
+      return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
 
-      document.getElementById('entryDate').value = todayStr;
-      document.getElementById('gridMonthPicker').value = ym;
-      document.getElementById('dateFrom').value = `${ym}-01`;
-      document.getElementById('dateTo').value = `${ym}-${String(lastDay).padStart(2, '0')}`;
-      document.getElementById('sharepointUrl').value = localStorage.getItem('ft_sp_url') || '';
+    function renderAll() {
+      const filteredEmp = getFilteredEmployees();
+      const filteredEntries = getFilteredEntries();
+      renderKPIs(filteredEmp, filteredEntries);
+      renderDualRowMatrix(filteredEmp);
+      renderEntriesTable(filteredEntries);
+      renderSummaryPage(filteredEmp, filteredEntries);
+      renderOpsJobs();
+    }
 
-      populateEmployeeDropdown();
-      updateComputedCode();
-      applyLanguage();
-    });
+    loadState();
+    applyTheme();
+    applyLanguage();
+    populateEmployeeSelect();
+    onEmployeeSelect();
+    initDates();
+    updateComputedCode();
+    switchPageTab(uiState.activeTab || 'days');
+    renderAll();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
