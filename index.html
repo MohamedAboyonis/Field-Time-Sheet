@@ -34,7 +34,6 @@
     .day-cell { cursor: pointer; user-select: none; transition: background-color 0.1s; }
     .day-cell:hover { filter: brightness(0.95); }
 
-    /* Sticky frozen columns for RTL and LTR */
     .sticky-col-1 { position: sticky; z-index: 20; right: 0; }
     .sticky-col-2 { position: sticky; z-index: 20; right: 66px; }
     .sticky-col-3 { position: sticky; z-index: 20; right: 256px; box-shadow: -3px 0 6px -2px rgba(0,0,0,0.28); }
@@ -66,7 +65,7 @@
         <div class="w-10 h-10 rounded-xl bg-sky-500 flex items-center justify-center font-extrabold text-lg">FT</div>
         <div>
           <h1 class="text-lg font-extrabold tracking-wide">FieldTime TRS Enterprise</h1>
-          <p id="appSubtitle" class="text-xs text-slate-300">مرجع التايم شيت السنوي (كود + WBS لكل يوم) + صفحة العمليات • SAPESCO | NESR | GID</p>
+          <p class="text-xs text-slate-300">مرجع التايم شيت السنوي (كود + WBS لكل يوم) + صفحة العمليات • SAPESCO | NESR | GID</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -76,14 +75,14 @@
         <button type="button" onclick="toggleLanguage()" id="langBtn" class="bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           🌐 English
         </button>
-        <button type="button" onclick="openModal('importModal')" id="btnImportTop" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
-          📥 استيراد تايم شيت / أرقام
+        <button type="button" onclick="openModal('importModal')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+          📥 استيراد شيت / أرقام
         </button>
-        <button type="button" onclick="exportCompanyFormatExcel()" id="btnExportCompanyTop" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="exportCompanyFormatExcel()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           📤 تصدير فورمات الشركة (12 شهر)
         </button>
-        <button type="button" onclick="openModal('syncModal')" id="btnSyncTop" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
-          🔗 ربط SharePoint
+        <button type="button" onclick="openModal('syncModal')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+          🔗 SharePoint Import / Export
         </button>
       </div>
     </div>
@@ -148,7 +147,7 @@
     <!-- ==================== TAB 1: TIMESHEET DAYS & DUAL-ROW MATRIX ==================== -->
     <div id="pageDaysView" class="space-y-6">
 
-      <!-- 3 Top Cards: Log Day + WBS, Add/Update Employee, Filter & Print -->
+      <!-- 3 Top Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 no-print">
 
         <!-- 1. Log Day / Range + WBS Ticket -->
@@ -341,7 +340,7 @@
 
       </div>
 
-      <!-- DUAL-ROW MATRIX GRID: Row 1 = Day Code (30/JBFS/AB/AL/P), Row 2 = WBS Ticket Number underneath -->
+      <!-- DUAL-ROW MATRIX GRID -->
       <section class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3 no-print">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b dark:border-slate-800 pb-3">
           <div>
@@ -367,7 +366,6 @@
           </div>
         </div>
 
-        <!-- Horizontal Day Navigation Controls -->
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="scrollMatrixBy(-240)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">◀ يسار / سابق</button>
@@ -386,7 +384,7 @@
         </div>
       </section>
 
-      <!-- Detailed Daily Logs Table (Code + WBS Ticket) -->
+      <!-- Detailed Daily Logs Table -->
       <section id="printableDaysReport" class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 print-area space-y-4">
         <div class="flex flex-wrap items-center justify-between border-b dark:border-slate-800 pb-3 gap-2">
           <div>
@@ -471,7 +469,6 @@
 
     <!-- ==================== TAB 3: OPERATIONS & WBS JOBS PAGE ==================== -->
     <div id="pageOpsView" class="hidden space-y-6">
-      <!-- Create New WBS Job Card -->
       <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4 no-print">
         <div class="border-b dark:border-slate-800 pb-3">
           <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">🛠️ إنشاء جوب جديد برقم WBS وتعيين الأفراد والمواعيد</h2>
@@ -531,7 +528,6 @@
         </div>
       </section>
 
-      <!-- Active / Open WBS Jobs Board -->
       <section class="space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-extrabold text-slate-900 dark:text-white">📋 الجوبات المفتوحة والمتابعة (كل جوب بأفراده ورسائله ومرفقاته)</h3>
@@ -551,8 +547,15 @@
         <button type="button" onclick="closeModal('importModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
       <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
-        <p>• <b>شيت التايم شيت السنوي (مثل TRS-SAPESCO-2026 TimeSheet):</b> يقرأ الأشهر من يناير إلى ديسمبر، ويلتقط الكود (`30`, `JBFS`, `AB`, `AL`...) من صف الموظف ورقم الـ <b>WBS / التيكت</b> من السطر الذي تحته مباشرة.</p>
+        <p>• <b>شيت التايم شيت السنوي (مثل TRS-SAPESCO-2026 TimeSheet):</b> يقرأ شيت السنة المحددة، ويلتقط الكود (`30`, `JBFS`, `AB`, `AL`...) من صف الموظف ورقم الـ <b>WBS / التيكت</b> من السطر الذي تحته مباشرة بدون حد مساحة التخزين.</p>
         <p>• <b>ملف الموظفين والأرقام:</b> يحدّث أرقام الهواتف والبيانات ويمطابقها مع التايم شيت.</p>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">نطاق القراءة من ملف التايم شيت متعدد السنوات:</label>
+        <select id="importSheetScope" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white">
+          <option value="latest_year">أحدث سنة فقط في الملف (موصى به — مثل 2026)</option>
+          <option value="all_sheets">جميع الشيتات الموجودة في الملف</option>
+        </select>
       </div>
       <div>
         <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" class="w-full border border-dashed border-slate-400 dark:border-slate-600 rounded-xl p-4 text-xs bg-slate-50 dark:bg-slate-800" />
@@ -565,34 +568,37 @@
     </div>
   </div>
 
-  <!-- SharePoint / Excel Sync Modal -->
+  <!-- SharePoint Import / Export Modal -->
   <div id="syncModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border dark:border-slate-700">
       <div class="flex justify-between items-center border-b dark:border-slate-800 pb-2">
-        <h3 class="text-base font-extrabold">🔗 الربط والمزامنة مع Excel Online / SharePoint</h3>
+        <h3 class="text-base font-extrabold">🔗 SharePoint Import / Export</h3>
         <button type="button" onclick="closeModal('syncModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">رابط SharePoint / Power Automate Webhook URL</label>
-        <input type="url" id="sharepointUrl" placeholder="https://prod-xx.westeurope.logic.azure.com:443/workflows/..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800" />
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">SharePoint / Power Automate URL</label>
+        <input type="url" id="sharepointUrl" onchange="saveSharePointConfig()" placeholder="https://prod-xx.westeurope.logic.azure.com:443/workflows/..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800" dir="ltr" />
       </div>
-      <div class="flex justify-between items-center pt-2">
-        <button type="button" onclick="saveSharePointConfig()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-bold">حفظ الإعدادات</button>
-        <button type="button" onclick="syncNowToSharePoint()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs font-bold">🚀 إرسال ومزامنة البيانات الآن</button>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button type="button" onclick="importFromSharePoint()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow">
+          📥 Import from SharePoint
+        </button>
+        <button type="button" onclick="exportToSharePoint()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow">
+          📤 Export to SharePoint
+        </button>
       </div>
-      <div id="syncResultMsg" class="text-xs font-bold text-emerald-600 hidden"></div>
+      <div id="syncResultMsg" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hidden bg-slate-100 dark:bg-slate-800 p-2.5 rounded-lg"></div>
     </div>
   </div>
 
   <script>
     const MONTH_NAMES = ['january','february','march','april','may','june','july','august','september','october','november','december'];
 
+    const IDB_NAME = 'FieldTimeTRS_Enterprise_DB';
+    const IDB_STORE = 'app_state';
     const STORAGE_KEYS = {
-      EMPLOYEES: 'ft_trs_employees_v3',
-      ENTRIES: 'ft_trs_entries_v3',
-      JOBS: 'ft_trs_ops_jobs_v1',
-      CONFIG: 'ft_trs_config_v3',
-      UI: 'ft_trs_ui_v3'
+      CONFIG: 'ft_trs_config_v4',
+      UI: 'ft_trs_ui_v4'
     };
 
     const STATUS_CYCLE = ['', '30', 'JBFS', 'P', 'FA', 'AL', 'SL', 'AB', 'OFF'];
@@ -617,6 +623,52 @@
     let config = { sharepointUrl: '' };
     let uiState = { theme: 'dark', lang: 'ar', activeTab: 'days', year: 2026 };
 
+    /* ==================== INDEXEDDB UNLIMITED STORAGE ENGINE ==================== */
+    function openAppDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await openAppDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function idbSet(key, val) {
+      try {
+        const db = await openAppDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.put(val, key);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        console.warn('IndexedDB save warning:', err);
+      }
+    }
+
     function showToast(msg) {
       const box = document.getElementById('toastBox');
       if (!box) return;
@@ -626,18 +678,25 @@
       window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
     }
 
-    function loadState() {
+    async function loadState() {
       try {
-        const e = JSON.parse(localStorage.getItem(STORAGE_KEYS.EMPLOYEES));
-        const t = JSON.parse(localStorage.getItem(STORAGE_KEYS.ENTRIES));
-        const j = JSON.parse(localStorage.getItem(STORAGE_KEYS.JOBS));
-        const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG));
-        const u = JSON.parse(localStorage.getItem(STORAGE_KEYS.UI));
-        employees = Array.isArray(e) && e.length ? e : [...defaultEmployees];
-        entries = Array.isArray(t) ? t : [...defaultEntries];
-        opsJobs = Array.isArray(j) ? j : [];
+        // Clear legacy large localStorage keys that could hit quota
+        ['ft_trs_entries_v3', 'ft_trs_employees_v3', 'ft_trs_jobs_v1', 'ft_trs_ops_jobs_v1'].forEach(k => {
+          try { localStorage.removeItem(k); } catch {}
+        });
+
+        const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG) || 'null');
+        const u = JSON.parse(localStorage.getItem(STORAGE_KEYS.UI) || 'null');
         if (c && typeof c === 'object') config = { ...config, ...c };
         if (u && typeof u === 'object') uiState = { ...uiState, ...u };
+
+        const savedEmps = await idbGet('employees');
+        const savedEntries = await idbGet('entries');
+        const savedJobs = await idbGet('opsJobs');
+
+        employees = Array.isArray(savedEmps) && savedEmps.length ? savedEmps : [...defaultEmployees];
+        entries = Array.isArray(savedEntries) ? savedEntries : [...defaultEntries];
+        opsJobs = Array.isArray(savedJobs) ? savedJobs : [];
       } catch {
         employees = [...defaultEmployees];
         entries = [...defaultEntries];
@@ -645,12 +704,14 @@
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEYS.EMPLOYEES, JSON.stringify(employees));
-      localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(entries));
-      localStorage.setItem(STORAGE_KEYS.JOBS, JSON.stringify(opsJobs));
-      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
-      localStorage.setItem(STORAGE_KEYS.UI, JSON.stringify(uiState));
+    async function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
+        localStorage.setItem(STORAGE_KEYS.UI, JSON.stringify(uiState));
+      } catch {}
+      await idbSet('employees', employees);
+      await idbSet('entries', entries);
+      await idbSet('opsJobs', opsJobs);
     }
 
     function applyTheme() {
@@ -902,7 +963,7 @@
       }
     });
 
-    function addEmployee() {
+    async function addEmployee() {
       const id = document.getElementById('empId').value.trim();
       const name = document.getElementById('empName').value.trim();
       const phone = document.getElementById('empPhone').value.trim();
@@ -927,12 +988,40 @@
         showToast(`تم إضافة الموظف [${id}]`);
       }
 
-      saveState();
+      await saveState();
       populateEmployeeSelect(id);
       renderAll();
       document.getElementById('empId').value = '';
       document.getElementById('empName').value = '';
       document.getElementById('empPhone').value = '';
+    }
+
+    function upsertEntryInMemory(entryIndexMap, empId, dateStr, code, wbs = '', rig = '') {
+      const key = `${empId}__${dateStr}`;
+      const existingIdx = entryIndexMap.get(key);
+      if (!code) {
+        if (existingIdx !== undefined) {
+          entries[existingIdx] = null;
+          entryIndexMap.delete(key);
+        }
+        return;
+      }
+      if (existingIdx !== undefined && entries[existingIdx]) {
+        entries[existingIdx].code = code;
+        if (wbs !== undefined && wbs !== null) entries[existingIdx].wbs = String(wbs).trim();
+        if (rig) entries[existingIdx].rig = rig;
+      } else {
+        const newIdx = entries.length;
+        entries.push({
+          id: `${empId}_${dateStr}`,
+          empId: String(empId),
+          date: dateStr,
+          code,
+          wbs: String(wbs || '').trim(),
+          rig: rig || ''
+        });
+        entryIndexMap.set(key, newIdx);
+      }
     }
 
     function upsertEntry(empId, dateStr, code, wbs = '', rig = '') {
@@ -947,7 +1036,7 @@
         if (rig) entries[idx].rig = rig;
       } else {
         entries.push({
-          id: `${empId}_${dateStr}_${Math.random().toString(36).slice(2, 7)}`,
+          id: `${empId}_${dateStr}`,
           empId: String(empId),
           date: dateStr,
           code,
@@ -957,7 +1046,7 @@
       }
     }
 
-    function saveTimesheetEntry() {
+    async function saveTimesheetEntry() {
       const empId = document.getElementById('entryEmpId').value;
       const startStr = document.getElementById('entryDate').value;
       const endStr = document.getElementById('entryDateEnd').value || startStr;
@@ -984,14 +1073,14 @@
         count++;
       }
 
-      saveState();
+      await saveState();
       renderAll();
       showToast(`تم حفظ (${count}) يوم بالكود [${code}] ورقم WBS [${wbs || '-'}]`);
     }
 
-    function deleteEntry(entryId) {
+    async function deleteEntry(entryId) {
       entries = entries.filter(e => e.id !== entryId);
-      saveState();
+      await saveState();
       renderAll();
     }
 
@@ -1073,7 +1162,9 @@
 
       const entryMap = new Map();
       entries.forEach(en => {
-        entryMap.set(`${en.empId}__${en.date}`, en);
+        if (en && en.date && en.date.startsWith(ym)) {
+          entryMap.set(`${en.empId}__${en.date}`, en);
+        }
       });
 
       const dayCols = [];
@@ -1108,7 +1199,6 @@
         const rowBg = idx % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/70 dark:bg-slate-900/60';
         const stickyBg = idx % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-900';
 
-        // Row A: Activity Code (30, JBFS, AB, AL, P...)
         const codeCellsHtml = dayCols.map(dc => {
           const rec = entryMap.get(`${emp.id}__${dc.dateIso}`);
           const code = rec ? rec.code : '';
@@ -1121,7 +1211,6 @@
           `;
         }).join('');
 
-        // Row B: WBS / Ticket number directly underneath each day
         const wbsCellsHtml = dayCols.map(dc => {
           const rec = entryMap.get(`${emp.id}__${dc.dateIso}`);
           const wbsVal = rec && rec.wbs ? rec.wbs : '';
@@ -1150,7 +1239,7 @@
       }).join('');
     }
 
-    function cycleMatrixCell(empId, dateIso) {
+    async function cycleMatrixCell(empId, dateIso) {
       const brushMode = document.getElementById('quickBrushCode')?.value || 'CYCLE';
       const defaultWbs = (document.getElementById('quickBrushWbs')?.value || '').trim();
       const existing = entries.find(e => String(e.empId) === String(empId) && e.date === dateIso);
@@ -1167,11 +1256,11 @@
         upsertEntry(empId, dateIso, nextCode, nextCode ? (defaultWbs || currentWbs) : '');
       }
 
-      saveState();
+      await saveState();
       renderAll();
     }
 
-    function editMatrixWbs(empId, dateIso) {
+    async function editMatrixWbs(empId, dateIso) {
       const existing = entries.find(e => String(e.empId) === String(empId) && e.date === dateIso);
       const oldWbs = existing ? (existing.wbs || '') : '';
       const inputWbs = prompt(`أدخل رقم الـ WBS / التيكت لتاريخ ${dateIso} (الموظف ${empId}):`, oldWbs);
@@ -1179,7 +1268,7 @@
       const trimmed = inputWbs.trim();
       const codeToKeep = (existing && existing.code) ? existing.code : (trimmed ? '30' : '');
       upsertEntry(empId, dateIso, codeToKeep, trimmed, existing?.rig || '');
-      saveState();
+      await saveState();
       renderAll();
       if (trimmed) showToast(`تم حفظ WBS [${trimmed}] ليوم ${dateIso}`);
     }
@@ -1244,8 +1333,15 @@
         return;
       }
 
+      const byEmp = new Map();
+      filteredEntries.forEach(en => {
+        const k = String(en.empId);
+        if (!byEmp.has(k)) byEmp.set(k, []);
+        byEmp.get(k).push(en);
+      });
+
       tbody.innerHTML = filteredEmp.map(emp => {
-        const empEntries = filteredEntries.filter(en => String(en.empId) === String(emp.id));
+        const empEntries = byEmp.get(String(emp.id)) || [];
         const c = { P: 0, JBFS: 0, '30': 0, FA: 0, AL: 0, SL: 0, AB: 0, OFF: 0 };
         let workDays = 0;
         const wbsSet = new Set();
@@ -1373,7 +1469,7 @@
         });
       }
 
-      saveState();
+      await saveState();
       renderAll();
       renderOpsJobs();
 
@@ -1404,23 +1500,23 @@
         time: new Date().toLocaleString('ar-SA')
       });
 
-      saveState();
+      await saveState();
       renderOpsJobs();
       showToast(`تم حفظ التحديث والمرفقات على الجوب WBS [${job.wbs}]`);
     }
 
-    function toggleJobStatus(jobId) {
+    async function toggleJobStatus(jobId) {
       const job = opsJobs.find(j => j.id === jobId);
       if (!job) return;
       job.status = job.status === 'OPEN' ? 'CLOSED' : 'OPEN';
-      saveState();
+      await saveState();
       renderAll();
       renderOpsJobs();
     }
 
-    function deleteJob(jobId) {
+    async function deleteJob(jobId) {
       opsJobs = opsJobs.filter(j => j.id !== jobId);
-      saveState();
+      await saveState();
       renderAll();
       renderOpsJobs();
     }
@@ -1590,33 +1686,52 @@
     function processUploadedFile() {
       const fileInput = document.getElementById('importFileInput');
       const logBox = document.getElementById('importStatusLog');
+      const scope = document.getElementById('importSheetScope')?.value || 'latest_year';
       const file = fileInput?.files?.[0];
       if (!file) {
         showToast('اختر ملف Excel أو CSV أولاً');
         return;
       }
 
+      logBox.classList.remove('hidden');
+      logBox.innerHTML = '⏳ جاري قراءة الملف ومطابقة الصفوف وأرقام الـ WBS...';
+
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = async function (e) {
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
           let logs = [];
-          let importedEntriesCount = 0;
-          let updatedEmpCount = 0;
 
-          workbook.SheetNames.forEach(sheetName => {
+          // Build fast O(1) index map for entries
+          const entryIndexMap = new Map();
+          entries.forEach((en, idx) => {
+            if (en) entryIndexMap.set(`${en.empId}__${en.date}`, idx);
+          });
+
+          // Determine which sheets to process
+          let targetSheets = [...workbook.SheetNames];
+          if (scope === 'latest_year' && targetSheets.length > 1) {
+            const tsSheets = targetSheets.filter(s => /timesheet/i.test(s));
+            if (tsSheets.length > 1) {
+              const s2026 = tsSheets.find(s => /2026/.test(s));
+              const chosen = s2026 || tsSheets[tsSheets.length - 1];
+              targetSheets = targetSheets.filter(s => !/timesheet/i.test(s) || s === chosen);
+            }
+          }
+
+          for (const sheetName of targetSheets) {
             const ws = workbook.Sheets[sheetName];
             const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-            if (!matrix.length) return;
+            if (!matrix.length) continue;
 
-            // Detect if sheet is Employees / Phones template (has ID + Phone or RotationStart)
             const firstRowLower = (matrix[0] || []).map(c => String(c).trim().toLowerCase());
             const isEmployeesSheet =
               sheetName.toLowerCase().includes('employee') ||
               (firstRowLower.includes('id') && firstRowLower.includes('name') && !matrix.some(r => String(r[8] || '').trim().toLowerCase() === 'january'));
 
             if (isEmployeesSheet) {
+              let updatedEmpCount = 0;
               const colIdx = (names) => {
                 for (const n of names) {
                   const i = firstRowLower.indexOf(n.toLowerCase());
@@ -1629,7 +1744,6 @@
               const cPhone = colIdx(['phone', 'mobile', 'whatsapp', 'tel']);
               const cPos = colIdx(['contract', 'position', 'role']);
               const cLoc = colIdx(['location', 'category']);
-              const cRig = colIdx(['rig']);
               const cRot = colIdx(['rotation']);
 
               for (let r = 1; r < matrix.length; r++) {
@@ -1665,11 +1779,9 @@
                 updatedEmpCount++;
               }
               logs.push(`• شيت [${sheetName}]: تم تحديث/إضافة ${updatedEmpCount} موظف وأرقام هواتفهم.`);
-              return;
+              continue;
             }
 
-            // Detect SAPESCO Annual Timesheet structure:
-            // Row 1 (index 0) may have year like 2026 or 2025; Row 16 (index 15) has month headers; Row 17 (index 16) has day numbers 1..31
             let sheetYear = uiState.year || 2026;
             const yearMatch = String(matrix[0]?.[0] || sheetName).match(/\b(202\d)\b/);
             if (yearMatch) sheetYear = Number(yearMatch[1]);
@@ -1687,9 +1799,8 @@
               }
             }
 
-            if (dayHeaderRowIdx === -1) return;
+            if (dayHeaderRowIdx === -1) continue;
 
-            // Map month columns
             const monthMarkers = [];
             if (monthRowIdx >= 0) {
               for (let c = 0; c < (matrix[monthRowIdx] || []).length; c++) {
@@ -1698,7 +1809,6 @@
               }
             }
 
-            // Build day columns map: { colIndex -> { month, day } }
             const dayColsMap = new Map();
             const dayRow = matrix[dayHeaderRowIdx] || [];
             let currentMonth = 1;
@@ -1708,7 +1818,6 @@
               const rawD = dayRow[c];
               const dNum = Number(String(rawD).trim());
               if (rawD !== '' && !Number.isNaN(dNum) && dNum >= 1 && dNum <= 31) {
-                // Avoid summary column "30" after day 31
                 const prevCol = c - 1;
                 const prevD = Number(String(dayRow[prevCol] || '').trim());
                 if (dNum === 30 && prevD === 31) continue;
@@ -1716,7 +1825,7 @@
               }
             }
 
-            // Scan employee pairs starting after dayHeaderRowIdx
+            let sheetEntriesCount = 0;
             let r = dayHeaderRowIdx + 1;
             while (r < matrix.length) {
               const rowA = matrix[r] || [];
@@ -1728,7 +1837,6 @@
                 continue;
               }
 
-              // Ensure employee exists without overwriting phone if already present
               const existingEmp = employees.find(emp => String(emp.id) === rawIdA);
               if (!existingEmp) {
                 employees.push({
@@ -1744,7 +1852,6 @@
                 });
               }
 
-              // Check if next row (r+1) is the sub-row containing WBS / ticket numbers
               const rowB = matrix[r + 1] || [];
               const rawIdB = String(rowB[0] || '').trim();
               const hasSubWbsRow = (r + 1 < matrix.length) && (
@@ -1760,8 +1867,8 @@
 
                 if (code || cleanWbs) {
                   const dateIso = `${sheetYear}-${String(md.month).padStart(2, '0')}-${String(md.day).padStart(2, '0')}`;
-                  upsertEntry(rawIdA, dateIso, code || (cleanWbs ? '30' : ''), cleanWbs, existingEmp?.department || 'TRS - SAPESCO');
-                  importedEntriesCount++;
+                  upsertEntryInMemory(entryIndexMap, rawIdA, dateIso, code || (cleanWbs ? '30' : ''), cleanWbs, existingEmp?.department || 'TRS - SAPESCO');
+                  sheetEntriesCount++;
                 }
               });
 
@@ -1769,19 +1876,19 @@
             }
 
             uiState.year = sheetYear;
-            logs.push(`• شيت التايم شيت [${sheetName}] (${sheetYear}): تم قراءة ${importedEntriesCount} سجل يوم + أرقام WBS من السطر السفلي.`);
-          });
+            logs.push(`• شيت [${sheetName}] (${sheetYear}): تم استيراد ${sheetEntriesCount} سجل يوم + أرقام WBS بنجاح.`);
+          }
 
-          saveState();
+          entries = entries.filter(Boolean);
+          await saveState();
           populateEmployeeSelect();
+          document.getElementById('gridMonthPicker').value = `${uiState.year || 2026}-01`;
           initDates();
           renderAll();
 
-          logBox.classList.remove('hidden');
-          logBox.innerHTML = logs.join('<br/>') || 'تمت القراءة.';
+          logBox.innerHTML = logs.join('<br/>') || 'تمت القراءة بنجاح.';
           showToast('تم استيراد بيانات التايم شيت والـ WBS بنجاح');
         } catch (err) {
-          logBox.classList.remove('hidden');
           logBox.innerHTML = `<span class="text-rose-600 font-bold">خطأ أثناء قراءة الملف: ${escapeHtml(err.message)}</span>`;
         }
       };
@@ -1836,7 +1943,7 @@
       dayHeaderRow[6] = 'Area';
       dayHeaderRow[7] = 'Status';
 
-      const monthColMap = []; // { month: 1..12, startCol: index }
+      const monthColMap = [];
       for (let m = 0; m < 12; m++) {
         const startCol = 8 + (m * 38);
         monthColMap.push({ month: m + 1, startCol });
@@ -1857,7 +1964,7 @@
 
       const entryMap = new Map();
       entries.forEach(en => {
-        entryMap.set(`${en.empId}__${en.date}`, en);
+        if (en) entryMap.set(`${en.empId}__${en.date}`, en);
       });
 
       const filteredEmp = getFilteredEmployees();
@@ -1938,33 +2045,68 @@
       }).from(element).save();
     }
 
+    /* ==================== SHAREPOINT IMPORT & EXPORT ONLY ==================== */
     function saveSharePointConfig() {
       config.sharepointUrl = document.getElementById('sharepointUrl').value.trim();
       saveState();
-      const msg = document.getElementById('syncResultMsg');
-      msg.textContent = 'تم حفظ رابط SharePoint محلياً';
-      msg.classList.remove('hidden');
     }
 
-    async function syncNowToSharePoint() {
+    async function importFromSharePoint() {
       const url = document.getElementById('sharepointUrl').value.trim();
       const msg = document.getElementById('syncResultMsg');
       msg.classList.remove('hidden');
       if (!url) {
-        msg.textContent = 'أدخل رابط SharePoint / Power Automate Webhook أولاً';
+        msg.textContent = 'يرجى إدخال رابط SharePoint URL أولاً';
         return;
       }
       config.sharepointUrl = url;
       saveState();
+      msg.textContent = '⏳ جاري الاستيراد من SharePoint...';
       try {
-        await fetch(url, {
+        const res = await fetch(url, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        if (Array.isArray(payload.employees)) employees = payload.employees;
+        if (Array.isArray(payload.entries)) entries = payload.entries;
+        if (Array.isArray(payload.opsJobs)) opsJobs = payload.opsJobs;
+        await saveState();
+        populateEmployeeSelect();
+        renderAll();
+        msg.textContent = `✅ تم استيراد البيانات من SharePoint بنجاح (${employees.length} موظف، ${entries.length} سجل)`;
+        showToast('تم الاستيراد من SharePoint بنجاح');
+      } catch (err) {
+        msg.textContent = `❌ تعذر الاستيراد من SharePoint: ${err.message}`;
+      }
+    }
+
+    async function exportToSharePoint() {
+      const url = document.getElementById('sharepointUrl').value.trim();
+      const msg = document.getElementById('syncResultMsg');
+      msg.classList.remove('hidden');
+      if (!url) {
+        msg.textContent = 'يرجى إدخال رابط SharePoint URL أولاً';
+        return;
+      }
+      config.sharepointUrl = url;
+      saveState();
+      msg.textContent = '⏳ جاري التصدير إلى SharePoint...';
+      try {
+        const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ employees, entries, opsJobs, exportedAt: new Date().toISOString() })
+          body: JSON.stringify({
+            year: uiState.year || 2026,
+            employees,
+            entries,
+            opsJobs,
+            exportedAt: new Date().toISOString()
+          })
         });
-        msg.textContent = 'تم إرسال البيانات بنجاح';
-      } catch {
-        msg.textContent = 'تعذر الاتصال المباشر بالرابط';
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        msg.textContent = `✅ تم تصدير التايم شيت والـ WBS إلى SharePoint بنجاح`;
+        showToast('تم التصدير إلى SharePoint بنجاح');
+      } catch (err) {
+        msg.textContent = `❌ تعذر التصدير إلى SharePoint: ${err.message}`;
       }
     }
 
@@ -1990,15 +2132,17 @@
       renderOpsJobs();
     }
 
-    loadState();
-    applyTheme();
-    applyLanguage();
-    populateEmployeeSelect();
-    onEmployeeSelect();
-    initDates();
-    updateComputedCode();
-    switchPageTab(uiState.activeTab || 'days');
-    renderAll();
+    (async function initApp() {
+      await loadState();
+      applyTheme();
+      applyLanguage();
+      populateEmployeeSelect();
+      onEmployeeSelect();
+      initDates();
+      updateComputedCode();
+      switchPageTab(uiState.activeTab || 'days');
+      renderAll();
+    })();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
