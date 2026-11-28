@@ -46,10 +46,13 @@
     .matrix-scroll::-webkit-scrollbar-thumb { background: #0284c7; border-radius: 8px; }
     .matrix-scroll::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
 
+    #printExecutiveSheet { display: none; }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
-      .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; background: #fff !important; color: #000 !important; }
+      #printExecutiveSheet { display: block !important; }
+      #pageDaysView, #pageSummaryView, #pageOpsView, #pagePobView { display: none !important; }
     }
   </style>
 </head>
@@ -64,8 +67,8 @@
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-sky-500 flex items-center justify-center font-extrabold text-lg">FT</div>
         <div>
-          <h1 class="text-lg font-extrabold tracking-wide">FieldTime TRS Enterprise</h1>
-          <p class="text-xs text-slate-300">مرجع التايم شيت السنوي (كود + WBS لكل يوم) + POB اليومي + العمليات • SAPESCO | NESR | GID</p>
+          <h1 id="appTitle" class="text-lg font-extrabold tracking-wide">FieldTime TRS Enterprise</h1>
+          <p id="appSubtitle" class="text-xs text-slate-300">مرجع التايم شيت السنوي (كود + WBS لكل يوم) + POB اليومي + العمليات • SAPESCO | NESR | GID</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -75,13 +78,13 @@
         <button type="button" onclick="toggleLanguage()" id="langBtn" class="bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           🌐 English
         </button>
-        <button type="button" onclick="openModal('importModal')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="openModal('importModal')" id="importBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           📥 استيراد شيت / أرقام
         </button>
-        <button type="button" onclick="exportCompanyFormatExcel()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="exportCompanyFormatExcel()" id="exportCompanyBtn" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           📤 تصدير فورمات الشركة (12 شهر)
         </button>
-        <button type="button" onclick="openModal('syncModal')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="openModal('syncModal')" id="spBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           🔗 SharePoint Import / Export
         </button>
       </div>
@@ -93,35 +96,35 @@
     <!-- KPI Cards -->
     <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 no-print">
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
-        <div class="text-xs text-slate-500 dark:text-slate-400">إجمالي الموظفين</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400" data-i18n="kpiTotalEmp">إجمالي الموظفين</div>
         <div id="kpiTotalEmp" class="text-xl font-extrabold text-slate-800 dark:text-white mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-emerald-200 dark:border-emerald-900">
-        <div class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">حضور (P)</div>
+        <div class="text-xs text-emerald-700 dark:text-emerald-400 font-bold" data-i18n="kpiP">حضور (P)</div>
         <div id="kpiP" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-cyan-200 dark:border-cyan-900">
-        <div class="text-xs text-cyan-700 dark:text-cyan-400 font-bold">بونص + أكل (JBFS)</div>
+        <div class="text-xs text-cyan-700 dark:text-cyan-400 font-bold" data-i18n="kpiJBFS">بونص + أكل (JBFS)</div>
         <div id="kpiJBFS" class="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-purple-200 dark:border-purple-900">
-        <div class="text-xs text-purple-700 dark:text-purple-400 font-bold">بونص فيلد (30)</div>
+        <div class="text-xs text-purple-700 dark:text-purple-400 font-bold" data-i18n="kpi30">بونص فيلد (30)</div>
         <div id="kpi30" class="text-xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-blue-200 dark:border-blue-900">
-        <div class="text-xs text-blue-700 dark:text-blue-400 font-bold">إجازة سنوية (AL)</div>
+        <div class="text-xs text-blue-700 dark:text-blue-400 font-bold" data-i18n="kpiAL">إجازة سنوية (AL)</div>
         <div id="kpiAL" class="text-xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-amber-200 dark:border-amber-900">
-        <div class="text-xs text-amber-700 dark:text-amber-400 font-bold">مرضية (SL)</div>
+        <div class="text-xs text-amber-700 dark:text-amber-400 font-bold" data-i18n="kpiSL">مرضية (SL)</div>
         <div id="kpiSL" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-red-200 dark:border-red-900">
-        <div class="text-xs text-red-700 dark:text-red-400 font-bold">غياب (AB)</div>
+        <div class="text-xs text-red-700 dark:text-red-400 font-bold" data-i18n="kpiAB">غياب (AB)</div>
         <div id="kpiAB" class="text-xl font-extrabold text-red-600 dark:text-red-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-indigo-200 dark:border-indigo-900">
-        <div class="text-xs text-indigo-700 dark:text-indigo-400 font-bold">جوبات مفتوحة</div>
+        <div class="text-xs text-indigo-700 dark:text-indigo-400 font-bold" data-i18n="kpiOpenJobs">جوبات مفتوحة</div>
         <div id="kpiOpenJobs" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0</div>
       </div>
     </section>
@@ -147,24 +150,84 @@
       </div>
     </section>
 
+    <!-- ==================== PRINT EXECUTIVE REPORT (SUMMARY + OPEN JOBS + MONTH RECORD OF JOBS) ==================== -->
+    <section id="printExecutiveSheet" class="bg-white text-slate-900 p-6 space-y-6">
+      <div class="border-b-2 border-slate-900 pb-3 flex items-center justify-between">
+        <div>
+          <h2 id="printMainTitle" class="text-xl font-extrabold">FieldTime TRS — Executive & Jobs Report</h2>
+          <p id="printPeriodMeta" class="text-xs text-slate-600 mt-1"></p>
+        </div>
+        <div id="printGeneratedAt" class="text-xs font-bold text-slate-500"></div>
+      </div>
+
+      <!-- Top Summary Block -->
+      <div class="space-y-2">
+        <h3 id="printSummaryHeading" class="text-sm font-extrabold bg-slate-100 px-3 py-1.5 rounded border border-slate-300">
+          1. Summary (Employees, Attendance, Bonus & Vacation)
+        </h3>
+        <div id="printSummaryCards" class="grid grid-cols-4 gap-2 text-xs"></div>
+      </div>
+
+      <!-- Open Jobs Block -->
+      <div class="space-y-2">
+        <h3 id="printOpenJobsHeading" class="text-sm font-extrabold bg-amber-50 px-3 py-1.5 rounded border border-amber-300">
+          2. Open Jobs
+        </h3>
+        <table class="w-full border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-slate-800 text-white">
+              <th class="p-1.5 border">WBS</th>
+              <th class="p-1.5 border">Rig & Client</th>
+              <th class="p-1.5 border">Size</th>
+              <th class="p-1.5 border">Schedule</th>
+              <th class="p-1.5 border">Crew</th>
+              <th class="p-1.5 border">Notes / Attachments</th>
+            </tr>
+          </thead>
+          <tbody id="printOpenJobsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Month Record of Jobs Block -->
+      <div class="space-y-2">
+        <h3 id="printMonthJobsHeading" class="text-sm font-extrabold bg-sky-50 px-3 py-1.5 rounded border border-sky-300">
+          3. Month Record of Jobs
+        </h3>
+        <table class="w-full border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-slate-800 text-white">
+              <th class="p-1.5 border">WBS</th>
+              <th class="p-1.5 border">Rig & Client</th>
+              <th class="p-1.5 border">Size</th>
+              <th class="p-1.5 border">Date / Schedule</th>
+              <th class="p-1.5 border">Status</th>
+              <th class="p-1.5 border">Crew / Entries</th>
+            </tr>
+          </thead>
+          <tbody id="printMonthJobsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- ==================== TAB 1: TIMESHEET DAYS & DUAL-ROW MATRIX ==================== -->
     <div id="pageDaysView" class="space-y-6">
 
       <!-- 3 Top Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 no-print">
 
-        <!-- 1. Log Day / Range + WBS Ticket -->
+        <!-- 1. Log Day / Range + WBS Ticket + Pipe Size -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
-          <h2 class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">📝 تسجيل يوم / فترة + رقم تيكت (WBS)</h2>
+          <h2 class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2" data-i18n="logEntryTitle">📝 تسجيل يوم / فترة + رقم تيكت (WBS)</h2>
 
           <div class="relative space-y-1.5" id="empSearchContainer">
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">بحث سريع بالرقم الوظيفي (ID) أو الاسم</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300" data-i18n="empQuickSearch">بحث سريع بالرقم الوظيفي (ID) أو الاسم</label>
             <div class="relative">
               <input
                 type="text"
                 id="empDropdownSearch"
                 oninput="filterEmployeeDropdown()"
                 onfocus="openEmpDropdown()"
+                data-placeholder="empSearchPh"
                 placeholder="🔍 اكتب ID أو اسم الموظف..."
                 autocomplete="off"
                 class="w-full border border-sky-400 dark:border-sky-700 rounded-lg px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
@@ -177,29 +240,33 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">من تاريخ</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="fromDate">من تاريخ</label>
               <input type="date" id="entryDate" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">إلى تاريخ (اختياري)</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="toDateOpt">إلى تاريخ (اختياري)</label>
               <input type="date" id="entryDateEnd" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم التيكت / WBS (السطر السفلي)</label>
-              <input type="text" id="entryWbs" oninput="syncRigFromWbsInput()" placeholder="2346" class="w-full border border-amber-400 dark:border-amber-600 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-amber-300" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="wbsLabel">رقم WBS</label>
+              <input type="text" id="entryWbs" oninput="syncRigFromWbsInput()" placeholder="2346" class="w-full border border-amber-400 dark:border-amber-600 rounded-lg px-2.5 py-2 text-xs font-bold dark:bg-slate-800 dark:text-amber-300" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">اسم الرج (Rig)</label>
-              <input type="text" id="entryRig" list="rigsDatalist" placeholder="HP-702" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="rigClientLabel">الرج / العميل</label>
+              <input type="text" id="entryRig" list="rigsDatalist" placeholder="HP-700 ARAMCO UR" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
               <datalist id="rigsDatalist"></datalist>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="pipeSizeLabel">المقاس (Size)</label>
+              <select id="entrySize" class="pipe-size-select w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white"></select>
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">كود اليوم في التايم شيت</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="dayCodeLabel">كود اليوم في التايم شيت</label>
             <select id="entryBaseStatus" onchange="updateComputedCode()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white">
               <option value="30">30 - Field Bonus without FA</option>
               <option value="JBFS">JBFS - Field Bonus with FA</option>
@@ -219,24 +286,24 @@
             <div class="flex items-center gap-3">
               <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                 <input type="checkbox" id="chkFood" onchange="updateComputedCode()" class="w-4 h-4 rounded text-sky-600" />
-                <span>أكل (FA)</span>
+                <span data-i18n="foodFA">أكل (FA)</span>
               </label>
               <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                 <input type="checkbox" id="chkBonus30" onchange="updateComputedCode()" class="w-4 h-4 rounded text-purple-600" />
-                <span>بونص (30)</span>
+                <span data-i18n="bonus30">بونص (30)</span>
               </label>
             </div>
             <span id="computedCodePreview" class="code-badge code-30">30</span>
           </div>
 
-          <button type="button" onclick="saveTimesheetEntry()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl shadow transition">
+          <button type="button" onclick="saveTimesheetEntry()" id="saveEntryBtn" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl shadow transition">
             ✅ حفظ الكود ورقم التيكت (WBS)
           </button>
         </div>
 
         <!-- 2. Add / Edit Employee, Classification & Phone Number -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
-          <h2 class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">👷 بيانات الموظف والتصنيف والهاتف</h2>
+          <h2 class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2" data-i18n="empCardTitle">👷 بيانات الموظف والتصنيف والهاتف</h2>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -244,7 +311,7 @@
               <input type="text" id="empId" placeholder="9964" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Department / الشركة</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="deptCompany">Department / الشركة</label>
               <input type="text" id="empCompany" value="TRS - SAPESCO" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
@@ -255,18 +322,18 @@
               <input type="text" id="empName" placeholder="Abdullah Essia AL-Abadi" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم الهاتف (من ملف الأرقام)</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="phoneLabel">رقم الهاتف</label>
               <input type="tel" id="empPhone" placeholder="9665xxxxxxxx" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" dir="ltr" />
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Position / المسمى</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="posLabel">Position / المسمى</label>
               <input type="text" id="empPosition" placeholder="TONG Operator." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">موقع العمل</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="workSiteLabel">موقع العمل</label>
               <select id="empWorkSite" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white">
                 <option value="FIELD">FIELD</option>
                 <option value="OFFICE">OFFICE</option>
@@ -274,7 +341,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">نوع التعاقد</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="contractTypeLabel">نوع التعاقد</label>
               <select id="empContractType" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white">
                 <option value="DIRECT EMPLOYEE">DIRECT EMPLOYEE</option>
                 <option value="CONSULTANT">CONSULTANT</option>
@@ -293,46 +360,46 @@
             </div>
           </div>
 
-          <button type="button" onclick="addEmployee()" class="w-full bg-slate-800 hover:bg-slate-700 dark:bg-sky-700 dark:hover:bg-sky-600 text-white font-bold py-2.5 rounded-xl shadow transition">
+          <button type="button" onclick="addEmployee()" id="saveEmpBtn" class="w-full bg-slate-800 hover:bg-slate-700 dark:bg-sky-700 dark:hover:bg-sky-600 text-white font-bold py-2.5 rounded-xl shadow transition">
             ➕ حفظ بيانات الموظف
           </button>
         </div>
 
         <!-- 3. Month, Classification Filters, Consultant Cycle & Export Controls -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
-          <h2 class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2">🖨️ الفلترة والطباعة والتصدير</h2>
+          <h2 class="text-base font-extrabold text-slate-800 dark:text-white border-b dark:border-slate-800 pb-2" data-i18n="filterPrintTitle">🖨️ الفلترة والطباعة والتصدير</h2>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الشهر (1 إلى 12)</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="monthLabel">الشهر (1 إلى 12)</label>
               <input type="month" id="gridMonthPicker" onchange="onGridMonthChange()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">فترة التقرير / الرواتب</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="periodPresetLabel">فترة التقرير / الرواتب</label>
               <select id="periodPreset" onchange="applyPeriodPreset()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white">
-                <option value="monthly">الشهر المحدد كاملاً</option>
-                <option value="consultant_cycle">CONSULTANT (16 السابق - 15 الحالي)</option>
-                <option value="half1">النصف الأول (1-15)</option>
-                <option value="half2">النصف الثاني (16-31)</option>
-                <option value="all_year">كل السنة المستوردة</option>
+                <option value="monthly" data-i18n="presetMonthly">الشهر المحدد كاملاً</option>
+                <option value="consultant_cycle" data-i18n="presetConsultant">CONSULTANT (16 السابق - 15 الحالي)</option>
+                <option value="half1" data-i18n="presetHalf1">النصف الأول (1-15)</option>
+                <option value="half2" data-i18n="presetHalf2">النصف الثاني (16-31)</option>
+                <option value="all_year" data-i18n="presetAllYear">كل السنة المستوردة</option>
               </select>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">تصنيف الموقع</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="siteFilterLabel">تصنيف الموقع</label>
               <select id="filterWorkSite" onchange="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white">
-                <option value="ALL">الكل (OFFICE / FIELD / WORKSHOP)</option>
+                <option value="ALL">ALL (OFFICE / FIELD / WORKSHOP)</option>
                 <option value="OFFICE">OFFICE</option>
                 <option value="FIELD">FIELD</option>
                 <option value="WORKSHOP">WORKSHOP</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">تصنيف التعاقد</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="contractFilterLabel">تصنيف التعاقد</label>
               <select id="filterContractType" onchange="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white">
-                <option value="ALL">الكل (DIRECT & CONSULTANT)</option>
+                <option value="ALL">ALL (DIRECT & CONSULTANT)</option>
                 <option value="DIRECT EMPLOYEE">DIRECT EMPLOYEE</option>
                 <option value="CONSULTANT">CONSULTANT</option>
               </select>
@@ -341,31 +408,31 @@
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">فلترة بالقسم / الشركة</label>
-              <input type="text" id="filterCompany" oninput="renderAll()" placeholder="الكل أو SAPESCO..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="deptFilterLabel">القسم / الشركة</label>
+              <input type="text" id="filterCompany" oninput="renderAll()" placeholder="SAPESCO..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">بحث بالاسم / ID / WBS</label>
-              <input type="text" id="filterSearch" oninput="renderAll()" placeholder="🔍 اسم، ID، أو WBS..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="searchFilterLabel">بحث الاسم / ID / WBS</label>
+              <input type="text" id="filterSearch" oninput="renderAll()" placeholder="🔍 ID, Name, WBS..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">من تاريخ</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="fromDate">من تاريخ</label>
               <input type="date" id="dateFrom" onchange="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">إلى تاريخ</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="toDate">إلى تاريخ</label>
               <input type="date" id="dateTo" onchange="renderAll()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-2 pt-1">
-            <button type="button" onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl">
+            <button type="button" onclick="triggerExecutivePrint()" id="printBtn" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl">
               🖨️ طباعة
             </button>
-            <button type="button" onclick="exportCompanyFormatExcel()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold py-2.5 rounded-xl">
+            <button type="button" onclick="exportCompanyFormatExcel()" id="exportSheetShortBtn" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold py-2.5 rounded-xl">
               📊 شيت الشركة
             </button>
             <button type="button" onclick="exportToPDF()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2.5 rounded-xl">
@@ -381,16 +448,16 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b dark:border-slate-800 pb-3">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📅 جدول التايم شيت (صف الحالة + صف رقم الـ WBS أسفله لكل يوم)</h2>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white" data-i18n="matrixTitle">📅 جدول التايم شيت (صف الحالة + صف رقم الـ WBS أسفله لكل يوم)</h2>
               <span id="matrixActiveMonthBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">
                 January 2026 (2026-01)
               </span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">اضغط على أي يوم لتغيير الكود • واضغط على خانة الـ WBS السفلية لتعديل رقم التيكت مباشرة</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="matrixHint">اضغط على أي يوم لتغيير الكود • واضغط على خانة الـ WBS السفلية لتعديل رقم التيكت مباشرة</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <label for="matrixQuickMonth" class="text-xs font-bold text-slate-600 dark:text-slate-300">الشهر:</label>
+            <label for="matrixQuickMonth" class="text-xs font-bold text-slate-600 dark:text-slate-300" data-i18n="monthShort">الشهر:</label>
             <select id="matrixQuickMonth" onchange="quickSelectMonth(this.value)" class="border border-sky-400 dark:border-sky-700 rounded-lg px-2.5 py-1.5 text-xs font-extrabold dark:bg-slate-800 dark:text-white">
               <option value="01">01 - January (يناير)</option>
               <option value="02">02 - February (فبراير)</option>
@@ -406,9 +473,9 @@
               <option value="12">12 - December (ديسمبر)</option>
             </select>
 
-            <span class="text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">كود الضغط السريع:</span>
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap" data-i18n="quickBrush">كود الضغط السريع:</span>
             <select id="quickBrushCode" class="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold dark:bg-slate-800 dark:text-white">
-              <option value="CYCLE">تبديل تلقائي (Cycle)</option>
+              <option value="CYCLE">CYCLE</option>
               <option value="30">30 (Field Bonus)</option>
               <option value="JBFS">JBFS (Bonus + FA)</option>
               <option value="P">P (Present)</option>
@@ -417,20 +484,20 @@
               <option value="SL">SL (Sick)</option>
               <option value="AB">AB (Absent)</option>
               <option value="OFF">OFF (Off)</option>
-              <option value="CLEAR">مسح الخلية</option>
+              <option value="CLEAR">CLEAR</option>
             </select>
-            <input type="text" id="quickBrushWbs" placeholder="WBS افتراضي للضغط..." class="w-32 border border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-bold dark:bg-slate-800 dark:text-amber-300" />
+            <input type="text" id="quickBrushWbs" placeholder="WBS..." class="w-28 border border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-bold dark:bg-slate-800 dark:text-amber-300" />
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="scrollMatrixBy(-240)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">◀ يسار / سابق</button>
-            <button type="button" onclick="scrollMatrixToDay(1)" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold">أيام 1 - 15</button>
-            <button type="button" onclick="scrollMatrixToDay(16)" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold">أيام 16 - 31</button>
-            <button type="button" onclick="scrollMatrixBy(240)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">يمين / تالي ▶</button>
+            <button type="button" onclick="scrollMatrixBy(-240)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">◀ Prev</button>
+            <button type="button" onclick="scrollMatrixToDay(1)" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold">1 - 15</button>
+            <button type="button" onclick="scrollMatrixToDay(16)" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white text-xs font-bold">16 - 31</button>
+            <button type="button" onclick="scrollMatrixBy(240)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Next ▶</button>
           </div>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">أعمدة ID والاسم والمسمى ثابتة أثناء التمرير</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold" data-i18n="stickyHint">أعمدة ID والاسم والمسمى ثابتة أثناء التمرير</span>
         </div>
 
         <div id="matrixScrollContainer" class="overflow-x-auto matrix-scroll border border-slate-200 dark:border-slate-800 rounded-xl">
@@ -442,10 +509,10 @@
       </section>
 
       <!-- Detailed Daily Logs Table -->
-      <section id="printableDaysReport" class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 print-area space-y-4">
+      <section id="printableDaysReport" class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4 no-print">
         <div class="flex flex-wrap items-center justify-between border-b dark:border-slate-800 pb-3 gap-2">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">سجل الأيام والتيـكتات (Daily Codes & WBS Tickets)</h2>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white" data-i18n="dailyLogTitle">سجل الأيام والتيـكتات (Daily Codes & WBS Tickets)</h2>
             <p id="daysReportSubtitle" class="text-xs text-slate-500 dark:text-slate-400">الفترة المحددة</p>
           </div>
           <div class="text-xs font-bold flex flex-wrap gap-1">
@@ -469,9 +536,10 @@
                 <th class="p-2 border dark:border-slate-700">Position</th>
                 <th class="p-2 border dark:border-slate-700">Date</th>
                 <th class="p-2 border dark:border-slate-700 text-center">Code</th>
-                <th class="p-2 border dark:border-slate-700 text-center">WBS / Ticket</th>
-                <th class="p-2 border dark:border-slate-700">Rig</th>
-                <th class="p-2 border dark:border-slate-700 text-center no-print">حذف</th>
+                <th class="p-2 border dark:border-slate-700 text-center">WBS</th>
+                <th class="p-2 border dark:border-slate-700">Size</th>
+                <th class="p-2 border dark:border-slate-700">Rig & Client</th>
+                <th class="p-2 border dark:border-slate-700 text-center" data-i18n="deleteCol">حذف</th>
               </tr>
             </thead>
             <tbody id="timesheetTableBody"></tbody>
@@ -482,17 +550,17 @@
 
     <!-- ==================== TAB 2: SEPARATE SUMMARY PAGE ==================== -->
     <div id="pageSummaryView" class="hidden space-y-6">
-      <section id="printableSummaryPage" class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 print-area space-y-4">
+      <section id="printableSummaryPage" class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4 no-print">
         <div class="flex flex-wrap items-center justify-between border-b dark:border-slate-800 pb-4 gap-3">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">📊 صفحة الملخص المنفصلة — ملخص الأيام لكل موظف وإرسال واتساب</h2>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white" data-i18n="summaryTitle">📊 صفحة الملخص المنفصلة — ملخص الأيام لكل موظف وإرسال واتساب</h2>
             <p id="summaryReportSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">الفترة المحددة</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <button type="button" onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
-              🖨️ طباعة الملخص
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="triggerExecutivePrint()" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="printSummaryBtn">
+              🖨️ طباعة التقرير الشامل
             </button>
-            <button type="button" onclick="exportSummaryToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+            <button type="button" onclick="exportSummaryToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="exportSummaryBtn">
               📊 تصدير الملخص Excel
             </button>
           </div>
@@ -515,8 +583,8 @@
                 <th class="p-2.5 border border-slate-700 text-center">SL</th>
                 <th class="p-2.5 border border-slate-700 text-center">AB</th>
                 <th class="p-2.5 border border-slate-700 text-center">OFF</th>
-                <th class="p-2.5 border border-slate-700 text-center bg-sky-900">أيام العمل</th>
-                <th class="p-2.5 border border-slate-700 text-center no-print">WhatsApp</th>
+                <th class="p-2.5 border border-slate-700 text-center bg-sky-900" data-i18n="workDaysCol">أيام العمل</th>
+                <th class="p-2.5 border border-slate-700 text-center">WhatsApp</th>
               </tr>
             </thead>
             <tbody id="summaryTableBody"></tbody>
@@ -528,26 +596,35 @@
     <!-- ==================== TAB 3: OPERATIONS & WBS JOBS PAGE ==================== -->
     <div id="pageOpsView" class="hidden space-y-6">
       <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4 no-print">
-        <div class="border-b dark:border-slate-800 pb-3">
-          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">🛠️ إنشاء جوب جديد برقم WBS وتعيين الأفراد والمواعيد</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">أنشئ الجوب برقم WBS، حدد الميعاد والأفراد، ويمكنك إرسال رسائل ومرفقات لهم طالما الجوب مفتوح</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b dark:border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white" data-i18n="opsCreateTitle">🛠️ إنشاء جوب جديد برقم WBS وتعيين الأفراد والمواعيد</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="opsCreateSub">حدد المقاس والرج والعميل والميعاد والأفراد، ويمكنك الطباعة أو إرسال رسائل ومرفقات طالما الجوب مفتوح</p>
+          </div>
+          <button type="button" onclick="triggerExecutivePrint()" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="printJobsBtn">
+            🖨️ طباعة الجوبات والملخص
+          </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم الجوب / WBS *</label>
-            <input type="text" id="newJobWbs" placeholder="2420 أو WBS-702" class="w-full border border-sky-400 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white" />
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="jobWbsReq">رقم الجوب / WBS *</label>
+            <input type="text" id="newJobWbs" placeholder="2420 / WBS-702" class="w-full border border-sky-400 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الرج (Rig) / الموقع</label>
-            <input type="text" id="newJobRig" list="rigsDatalist" placeholder="HP-702 / Jafurah" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="rigClientLabel">الرج والعميل (Rig & Client)</label>
+            <input type="text" id="newJobRig" list="rigsDatalist" placeholder="HP-700 ARAMCO UR" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ميعاد بداية الجوب *</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="pipeSizeLabel">مقاس المواسير (Size)</label>
+            <select id="newJobSize" class="pipe-size-select w-full border border-amber-400 rounded-lg px-2.5 py-2 text-xs font-bold dark:bg-slate-800 dark:text-amber-300"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="jobStartReq">ميعاد بداية الجوب *</label>
             <input type="datetime-local" id="newJobSchedule" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">كود التايم شيت عند الترحيل</label>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="jobCodePush">كود التايم شيت عند الترحيل</label>
             <select id="newJobCode" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white">
               <option value="30">30 - Field Bonus</option>
               <option value="JBFS">JBFS - Bonus + FA</option>
@@ -558,18 +635,18 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="space-y-2">
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">بحث واختيار الأفراد المشاركين في الجوب (بالـ ID أو الاسم)</label>
-            <input type="text" id="opsCrewSearch" oninput="renderOpsCrewChecklist()" placeholder="🔍 ابحث عن موظف بالـ ID أو الاسم..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800 dark:text-white" />
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300" data-i18n="selectCrewLabel">بحث واختيار الأفراد المشاركين في الجوب (بالـ ID أو الاسم)</label>
+            <input type="text" id="opsCrewSearch" oninput="renderOpsCrewChecklist()" placeholder="🔍 ID / Name..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800 dark:text-white" />
             <div id="opsCrewChecklist" class="max-h-48 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl p-2 space-y-1 bg-slate-50 dark:bg-slate-800/50"></div>
           </div>
 
           <div class="space-y-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رسالة الميعاد / التعليمات الأولية للأفراد</label>
-              <textarea id="newJobNote" rows="3" placeholder="مثال: تحرك الطاقم الساعة 05:00 صباحاً إلى Rig HP-702، يرجى الالتزام بمعدات السلامة..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800 dark:text-white"></textarea>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="jobNoteLabel">رسالة الميعاد / التعليمات الأولية للأفراد</label>
+              <textarea id="newJobNote" rows="3" placeholder="Rig HP-700 ARAMCO UR - 7 in. / 13 3/8 in. casing..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800 dark:text-white"></textarea>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">إرفاق ملفات للجوب (Attachments: PDF / صور / برامج)</label>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="jobAttachLabel">إرفاق ملفات للجوب (Attachments: PDF / صور / برامج)</label>
               <input type="file" id="newJobAttachments" multiple class="w-full border border-dashed border-slate-400 rounded-lg p-2 text-xs dark:bg-slate-800" />
             </div>
           </div>
@@ -578,52 +655,80 @@
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
           <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
             <input type="checkbox" id="chkPushJobToTimesheet" checked class="w-4 h-4 rounded text-sky-600" />
-            <span>ترحيل يوم الجوب ورقم الـ WBS تلقائياً إلى التايم شيت للأفراد المختارين</span>
+            <span data-i18n="pushJobChk">ترحيل يوم الجوب ورقم الـ WBS والمقاس تلقائياً إلى التايم شيت للأفراد المختارين</span>
           </label>
-          <button type="button" onclick="createOperationJob()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-5 py-2.5 rounded-xl shadow transition">
+          <button type="button" onclick="createOperationJob()" id="openJobBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-5 py-2.5 rounded-xl shadow transition">
             ➕ فتح الجوب وتعيين الأفراد
           </button>
         </div>
       </section>
 
-      <section class="space-y-4">
+      <section class="space-y-4 no-print">
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">📋 الجوبات المفتوحة والمتابعة (كل جوب بأفراده ورسائله ومرفقاته)</h3>
-          <span id="opsJobsCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">0 جوب</span>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white" data-i18n="openJobsListTitle">📋 الجوبات المفتوحة والمتابعة (كل جوب بأفراده ورسائله ومرفقاته)</h3>
+          <span id="opsJobsCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">0</span>
         </div>
         <div id="opsJobsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- Month Record of Jobs Table -->
+      <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4 no-print">
+        <div class="flex flex-wrap items-center justify-between border-b dark:border-slate-800 pb-3 gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white" data-i18n="monthJobsRecordTitle">🗂️ سجل جوبات الشهر (Month Record of Jobs)</h3>
+            <p id="monthJobsRecordSub" class="text-xs text-slate-500 dark:text-slate-400"></p>
+          </div>
+          <button type="button" onclick="exportMonthJobsExcel()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl" data-i18n="exportMonthJobsBtn">
+            📊 تصدير سجل جوبات الشهر Excel
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="p-2 border border-slate-700">WBS</th>
+                <th class="p-2 border border-slate-700" data-i18n="rigClientCol">Rig & Client</th>
+                <th class="p-2 border border-slate-700" data-i18n="sizeCol">Size</th>
+                <th class="p-2 border border-slate-700" data-i18n="dateSchedCol">Date / Schedule</th>
+                <th class="p-2 border border-slate-700 text-center" data-i18n="statusCol">Status</th>
+                <th class="p-2 border border-slate-700" data-i18n="crewEntriesCol">Crew / Entries</th>
+              </tr>
+            </thead>
+            <tbody id="monthJobsRecordBody"></tbody>
+          </table>
+        </div>
       </section>
     </div>
 
     <!-- ==================== TAB 4: DAILY POB & RIGS REGISTRY ==================== -->
     <div id="pagePobView" class="hidden space-y-6">
 
-      <!-- Rigs Registry & WBS Mapping Card -->
+      <!-- Rigs Registry & Client/WBS Mapping Card -->
       <section class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4 no-print">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b dark:border-slate-800 pb-3">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">🛢️ قائمة الرجات (Rigs List) وربط أرقام الـ WBS</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">أضف أسماء الرجات الجديدة واربط كل رقم WBS باسم الرج ليظهر تلقائياً في POB اليومي والتصدير</p>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white" data-i18n="rigsTitle">🛢️ قائمة الرجات والعملاء (Rigs & Clients) وربط أرقام الـ WBS</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="rigsSub">أضف رجاً مرتبطاً بالعميل مثل (AD-30 KHAFJI ، HP-700 ARAMCO UR) واربطه برقم WBS</p>
           </div>
-          <span id="rigsCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">0 رج</span>
+          <span id="rigsCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">0</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">اسم الرج الجديد *</label>
-            <input type="text" id="newRigName" placeholder="مثال: HP-704 أو Rig-22" class="w-full border border-sky-400 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white" />
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="newRigNameLabel">اسم الرج *</label>
+            <input type="text" id="newRigName" placeholder="AD-30 / HP-700" class="w-full border border-sky-400 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">رقم WBS المرتبط بالرج (اختياري)</label>
-            <input type="text" id="newRigWbs" placeholder="مثال: 2346" class="w-full border border-amber-400 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-amber-300" />
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="clientLabel">العميل / المنطقة (Client)</label>
+            <input type="text" id="newRigClient" placeholder="KHAFJI / ARAMCO UR" class="w-full border border-emerald-400 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-emerald-300" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">المنطقة / الحقل</label>
-            <input type="text" id="newRigArea" placeholder="Jafurah / Haradh / KSA" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800 dark:text-white" />
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="newRigWbsLabel">رقم WBS المرتبط (اختياري)</label>
+            <input type="text" id="newRigWbs" placeholder="2346" class="w-full border border-amber-400 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-amber-300" />
           </div>
           <div class="flex items-end">
-            <button type="button" onclick="addRigToList()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold py-2 px-4 rounded-xl text-xs shadow transition">
-              ➕ إضافة رج للقائمة
+            <button type="button" onclick="addRigToList()" id="addRigBtn" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold py-2 px-4 rounded-xl text-xs shadow transition">
+              ➕ إضافة رج
             </button>
           </div>
         </div>
@@ -632,21 +737,21 @@
       </section>
 
       <!-- Daily POB Report Card -->
-      <section id="printablePobReport" class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 print-area space-y-4">
+      <section id="printablePobReport" class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4 no-print">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b dark:border-slate-800 pb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">📍 كشف POB اليومي (حالة الموظف: داخل رج حسب WBS والبونص أم دمام)</h2>
-            <p id="pobReportSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">التاريخ المحدد: -</p>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white" data-i18n="pobTitle">📍 كشف POB اليومي (حالة الموظف: داخل رج حسب WBS والبونص أم دمام)</h2>
+            <p id="pobReportSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">-</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <label for="pobDatePicker" class="text-xs font-bold text-slate-600 dark:text-slate-300">تاريخ POB:</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="pobDatePicker" class="text-xs font-bold text-slate-600 dark:text-slate-300" data-i18n="pobDateLabel">تاريخ POB:</label>
             <input type="date" id="pobDatePicker" onchange="renderPobReport()" class="border border-sky-400 rounded-lg px-2.5 py-1.5 text-xs font-bold dark:bg-slate-800 dark:text-white" />
-            <button type="button" onclick="setPobToday()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">اليوم</button>
-            <button type="button" onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">
-              🖨️ طباعة POB اليوم
+            <button type="button" onclick="setPobToday()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold" data-i18n="todayBtn">اليوم</button>
+            <button type="button" onclick="triggerExecutivePrint()" class="bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl" data-i18n="printPobBtn">
+              🖨️ طباعة POB
             </button>
-            <button type="button" onclick="exportPobExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">
+            <button type="button" onclick="exportPobExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl" data-i18n="exportPobBtn">
               📊 تصدير POB Excel
             </button>
           </div>
@@ -654,19 +759,19 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
-            <div class="text-[11px] text-slate-500">إجمالي الموظفين في الكشف</div>
+            <div class="text-[11px] text-slate-500" data-i18n="pobTotalLbl">إجمالي الموظفين في الكشف</div>
             <div id="pobTotalCount" class="text-lg font-extrabold">0</div>
           </div>
           <div class="bg-purple-50 dark:bg-purple-950/30 p-3 rounded-xl border border-purple-200 dark:border-purple-900">
-            <div class="text-[11px] text-purple-700 dark:text-purple-300 font-bold">في رج (بونص 30 / JBFS)</div>
+            <div class="text-[11px] text-purple-700 dark:text-purple-300 font-bold" data-i18n="pobOnRigLbl">في رج (بونص 30 / JBFS)</div>
             <div id="pobOnRigCount" class="text-lg font-extrabold text-purple-700 dark:text-purple-300">0</div>
           </div>
           <div class="bg-sky-50 dark:bg-sky-950/30 p-3 rounded-xl border border-sky-200 dark:border-sky-900">
-            <div class="text-[11px] text-sky-700 dark:text-sky-300 font-bold">في دمام (غير موجود في رج)</div>
+            <div class="text-[11px] text-sky-700 dark:text-sky-300 font-bold" data-i18n="pobDammamLbl">في دمام (غير موجود في رج)</div>
             <div id="pobDammamCount" class="text-lg font-extrabold text-sky-700 dark:text-sky-300">0</div>
           </div>
           <div class="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200 dark:border-amber-900">
-            <div class="text-[11px] text-amber-700 dark:text-amber-300 font-bold">أرقام WBS النشطة اليوم</div>
+            <div class="text-[11px] text-amber-700 dark:text-amber-300 font-bold" data-i18n="pobWbsLbl">أرقام WBS النشطة اليوم</div>
             <div id="pobActiveWbsCount" class="text-lg font-extrabold text-amber-700 dark:text-amber-300">0</div>
           </div>
         </div>
@@ -681,7 +786,7 @@
                 <th class="p-2.5 border border-slate-700">Site / Type</th>
                 <th class="p-2.5 border border-slate-700 text-center">Code</th>
                 <th class="p-2.5 border border-slate-700 text-center">WBS</th>
-                <th class="p-2.5 border border-slate-700 text-center">POB / الموقع الحالي</th>
+                <th class="p-2.5 border border-slate-700 text-center" data-i18n="pobCol">POB / الموقع الحالي</th>
               </tr>
             </thead>
             <tbody id="pobTableBody"></tbody>
@@ -696,18 +801,14 @@
   <div id="importModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border dark:border-slate-700">
       <div class="flex justify-between items-center border-b dark:border-slate-800 pb-2">
-        <h3 class="text-base font-extrabold">📥 استيراد شيت التايم شيت السنوي أو ملف الأرقام</h3>
+        <h3 class="text-base font-extrabold" data-i18n="importModalTitle">📥 استيراد شيت التايم شيت السنوي أو ملف الأرقام</h3>
         <button type="button" onclick="closeModal('importModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
-      <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
-        <p>• <b>شيت التايم شيت السنوي (مثل TRS-SAPESCO-2026 TimeSheet):</b> يقرأ شيت السنة المحددة، ويلتقط الكود (`30`, `JBFS`, `AB`, `AL`...) من صف الموظف ورقم الـ <b>WBS / التيكت</b> من السطر الذي تحته مباشرة بدون حد مساحة التخزين[cite: 4].</p>
-        <p>• <b>ملف الموظفين والأرقام:</b> يحدّث أرقام الهواتف والتصنيفات ويطابقها مع التايم شيت[cite: 4, 6].</p>
-      </div>
       <div>
-        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">نطاق القراءة من ملف التايم شيت متعدد السنوات:</label>
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" data-i18n="importScopeLbl">نطاق القراءة من ملف التايم شيت:</label>
         <select id="importSheetScope" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white">
-          <option value="latest_year">أحدث سنة فقط في الملف (موصى به — مثل 2026)</option>
-          <option value="all_sheets">جميع الشيتات الموجودة في الملف</option>
+          <option value="latest_year" data-i18n="scopeLatest">أحدث سنة فقط في الملف (موصى به — مثل 2026)</option>
+          <option value="all_sheets" data-i18n="scopeAll">جميع الشيتات الموجودة في الملف</option>
         </select>
       </div>
       <div>
@@ -715,8 +816,8 @@
       </div>
       <div id="importStatusLog" class="text-xs text-slate-600 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 p-3 rounded-lg hidden max-h-40 overflow-y-auto"></div>
       <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeModal('importModal')" class="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300">إغلاق</button>
-        <button type="button" onclick="processUploadedFile()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold">بدء القراءة والمطابقة</button>
+        <button type="button" onclick="closeModal('importModal')" class="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300" data-i18n="closeBtn">إغلاق</button>
+        <button type="button" onclick="processUploadedFile()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-xs font-bold" data-i18n="startImportBtn">بدء القراءة والمطابقة</button>
       </div>
     </div>
   </div>
@@ -746,6 +847,7 @@
 
   <script>
     const MONTH_NAMES = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+    const PIPE_SIZES = ['2 3/8', '2 7/8', '3.5', '4.5', '5.5', '7', '7 5/8', '10 3/4', '13 3/8', '18 5/8', '24', '30'];
 
     const IDB_NAME = 'FieldTimeTRS_Enterprise_DB';
     const IDB_STORE = 'app_state';
@@ -758,11 +860,240 @@
     const WORK_CODES = new Set(['P', 'JBFS', 'JPFS', '30', 'FA', 'YJBFA', 'TR']);
     const RIG_BONUS_CODES = new Set(['30', 'JBFS', 'JPFS', 'YJBFA']);
 
+    const I18N = {
+      ar: {
+        appSubtitle: 'مرجع التايم شيت السنوي (كود + WBS لكل يوم) + POB اليومي + العمليات • SAPESCO | NESR | GID',
+        themeLight: '☀️ وضع مضيء',
+        themeDark: '🌙 وضع داكن',
+        langSwitch: '🌐 English',
+        importBtn: '📥 استيراد شيت / أرقام',
+        exportCompanyBtn: '📤 تصدير فورمات الشركة (12 شهر)',
+        kpiTotalEmp: 'إجمالي الموظفين',
+        kpiP: 'حضور (P)',
+        kpiJBFS: 'بونص + أكل (JBFS)',
+        kpi30: 'بونص فيلد (30)',
+        kpiAL: 'إجازة سنوية (AL)',
+        kpiSL: 'مرضية (SL)',
+        kpiAB: 'غياب (AB)',
+        kpiOpenJobs: 'جوبات مفتوحة',
+        tabDays: '📅 1. التايم شيت والأيام (كود + WBS)',
+        tabSummary: '📊 2. صفحة الملخص المنفصلة (Summary)',
+        tabOps: '🛠️ 3. صفحة العمليات (WBS Jobs & Crew)',
+        tabPob: '🛢️ 4. POB اليومي (الرجات / دمام)',
+        badgeDays: 'الوضع الحالي: التايم شيت والأيام',
+        badgeSummary: 'الوضع الحالي: صفحة الملخص المنفصلة',
+        badgeOps: 'الوضع الحالي: صفحة العمليات والجوبات (WBS)',
+        badgePob: 'الوضع الحالي: POB اليومي والرجات',
+        logEntryTitle: '📝 تسجيل يوم / فترة + رقم تيكت (WBS)',
+        empQuickSearch: 'بحث سريع بالرقم الوظيفي (ID) أو الاسم',
+        empSearchPh: '🔍 اكتب ID أو اسم الموظف...',
+        fromDate: 'من تاريخ',
+        toDateOpt: 'إلى تاريخ (اختياري)',
+        toDate: 'إلى تاريخ',
+        wbsLabel: 'رقم WBS',
+        rigClientLabel: 'الرج والعميل (Rig & Client)',
+        pipeSizeLabel: 'المقاس (Size)',
+        dayCodeLabel: 'كود اليوم في التايم شيت',
+        foodFA: 'أكل (FA)',
+        bonus30: 'بونص (30)',
+        saveEntryBtn: '✅ حفظ الكود ورقم التيكت (WBS)',
+        empCardTitle: '👷 بيانات الموظف والتصنيف والهاتف',
+        deptCompany: 'Department / الشركة',
+        phoneLabel: 'رقم الهاتف',
+        posLabel: 'Position / المسمى',
+        workSiteLabel: 'موقع العمل',
+        contractTypeLabel: 'نوع التعاقد',
+        saveEmpBtn: '➕ حفظ بيانات الموظف',
+        filterPrintTitle: '🖨️ الفلترة والطباعة والتصدير',
+        monthLabel: 'الشهر (1 إلى 12)',
+        periodPresetLabel: 'فترة التقرير / الرواتب',
+        presetMonthly: 'الشهر المحدد كاملاً',
+        presetConsultant: 'CONSULTANT (16 السابق - 15 الحالي)',
+        presetHalf1: 'النصف الأول (1-15)',
+        presetHalf2: 'النصف الثاني (16-31)',
+        presetAllYear: 'كل السنة المستوردة',
+        siteFilterLabel: 'تصنيف الموقع',
+        contractFilterLabel: 'تصنيف التعاقد',
+        deptFilterLabel: 'القسم / الشركة',
+        searchFilterLabel: 'بحث الاسم / ID / WBS',
+        printBtn: '🖨️ طباعة',
+        exportSheetShortBtn: '📊 شيت الشركة',
+        matrixTitle: '📅 جدول التايم شيت (صف الحالة + صف رقم الـ WBS أسفله لكل يوم)',
+        matrixHint: 'اضغط على أي يوم لتغيير الكود • واضغط على خانة الـ WBS السفلية لتعديل رقم التيكت مباشرة',
+        monthShort: 'الشهر:',
+        quickBrush: 'كود الضغط السريع:',
+        stickyHint: 'أعمدة ID والاسم والمسمى ثابتة أثناء التمرير',
+        dailyLogTitle: 'سجل الأيام والتيـكتات (Daily Codes & WBS Tickets)',
+        deleteCol: 'حذف',
+        summaryTitle: '📊 صفحة الملخص المنفصلة — ملخص الأيام لكل موظف وإرسال واتساب',
+        printSummaryBtn: '🖨️ طباعة التقرير الشامل',
+        exportSummaryBtn: '📊 تصدير الملخص Excel',
+        workDaysCol: 'أيام العمل',
+        opsCreateTitle: '🛠️ إنشاء جوب جديد برقم WBS وتعيين الأفراد والمواعيد',
+        opsCreateSub: 'حدد المقاس والرج والعميل والميعاد والأفراد، ويمكنك الطباعة أو إرسال رسائل ومرفقات طالما الجوب مفتوح',
+        printJobsBtn: '🖨️ طباعة الجوبات والملخص',
+        jobWbsReq: 'رقم الجوب / WBS *',
+        jobStartReq: 'ميعاد بداية الجوب *',
+        jobCodePush: 'كود التايم شيت عند الترحيل',
+        selectCrewLabel: 'بحث واختيار الأفراد المشاركين في الجوب (بالـ ID أو الاسم)',
+        jobNoteLabel: 'رسالة الميعاد / التعليمات الأولية للأفراد',
+        jobAttachLabel: 'إرفاق ملفات للجوب (Attachments: PDF / صور / برامج)',
+        pushJobChk: 'ترحيل يوم الجوب ورقم الـ WBS والمقاس تلقائياً إلى التايم شيت للأفراد المختارين',
+        openJobsBtn: '➕ فتح الجوب وتعيين الأفراد',
+        openJobsListTitle: '📋 الجوبات المفتوحة والمتابعة (كل جوب بأفراده ورسائله ومرفقاته)',
+        monthJobsRecordTitle: '🗂️ سجل جوبات الشهر (Month Record of Jobs)',
+        exportMonthJobsBtn: '📊 تصدير سجل جوبات الشهر Excel',
+        rigClientCol: 'الرج والعميل',
+        sizeCol: 'المقاس',
+        dateSchedCol: 'التاريخ / الميعاد',
+        statusCol: 'الحالة',
+        crewEntriesCol: 'الأفراد / السجلات',
+        rigsTitle: '🛢️ قائمة الرجات والعملاء (Rigs & Clients) وربط أرقام الـ WBS',
+        rigsSub: 'أضف رجاً مرتبطاً بالعميل مثل (AD-30 KHAFJI ، HP-700 ARAMCO UR) واربطه برقم WBS',
+        newRigNameLabel: 'اسم الرج *',
+        clientLabel: 'العميل / المنطقة (Client)',
+        newRigWbsLabel: 'رقم WBS المرتبط (اختياري)',
+        addRigBtn: '➕ إضافة رج',
+        pobTitle: '📍 كشف POB اليومي (حالة الموظف: داخل رج حسب WBS والبونص أم دمام)',
+        pobDateLabel: 'تاريخ POB:',
+        todayBtn: 'اليوم',
+        printPobBtn: '🖨️ طباعة POB',
+        exportPobBtn: '📊 تصدير POB Excel',
+        pobTotalLbl: 'إجمالي الموظفين في الكشف',
+        pobOnRigLbl: 'في رج (بونص 30 / JBFS)',
+        pobDammamLbl: 'في دمام (غير موجود في رج)',
+        pobWbsLbl: 'أرقام WBS النشطة اليوم',
+        pobCol: 'POB / الموقع الحالي',
+        importModalTitle: '📥 استيراد شيت التايم شيت السنوي أو ملف الأرقام',
+        importScopeLbl: 'نطاق القراءة من ملف التايم شيت:',
+        scopeLatest: 'أحدث سنة فقط في الملف (موصى به — مثل 2026)',
+        scopeAll: 'جميع الشيتات الموجودة في الملف',
+        closeBtn: 'إغلاق',
+        startImportBtn: 'بدء القراءة والمطابقة',
+        dammamLabel: 'دمام (Dammam)',
+        openBadge: 'مفتوح (OPEN)',
+        closedBadge: 'مغلق (CLOSED)'
+      },
+      en: {
+        appSubtitle: 'Annual Timesheet Reference (Code + WBS per Day) + Daily POB + Operations • SAPESCO | NESR | GID',
+        themeLight: '☀️ Light Mode',
+        themeDark: '🌙 Dark Mode',
+        langSwitch: '🌐 العربية',
+        importBtn: '📥 Import Sheet / Contacts',
+        exportCompanyBtn: '📤 Export Company Format (12M)',
+        kpiTotalEmp: 'Total Employees',
+        kpiP: 'Present (P)',
+        kpiJBFS: 'Bonus + FA (JBFS)',
+        kpi30: 'Field Bonus (30)',
+        kpiAL: 'Vacation (AL)',
+        kpiSL: 'Sick Leave (SL)',
+        kpiAB: 'Absent (AB)',
+        kpiOpenJobs: 'Open Jobs',
+        tabDays: '📅 1. Timesheet & Days (Code + WBS)',
+        tabSummary: '📊 2. Summary Page',
+        tabOps: '🛠️ 3. Operations (WBS Jobs & Crew)',
+        tabPob: '🛢️ 4. Daily POB (Rigs / Dammam)',
+        badgeDays: 'Current View: Timesheet & Days',
+        badgeSummary: 'Current View: Summary Page',
+        badgeOps: 'Current View: Operations & WBS Jobs',
+        badgePob: 'Current View: Daily POB & Rigs',
+        logEntryTitle: '📝 Log Day / Range + WBS & Size',
+        empQuickSearch: 'Quick Search by ID or Name',
+        empSearchPh: '🔍 Type ID or Employee Name...',
+        fromDate: 'From Date',
+        toDateOpt: 'To Date (Optional)',
+        toDate: 'To Date',
+        wbsLabel: 'WBS Ticket',
+        rigClientLabel: 'Rig & Client',
+        pipeSizeLabel: 'Size',
+        dayCodeLabel: 'Timesheet Day Code',
+        foodFA: 'Food (FA)',
+        bonus30: 'Bonus (30)',
+        saveEntryBtn: '✅ Save Code, WBS & Size',
+        empCardTitle: '👷 Employee Details, Classification & Phone',
+        deptCompany: 'Department / Company',
+        phoneLabel: 'Phone Number',
+        posLabel: 'Position',
+        workSiteLabel: 'Work Location',
+        contractTypeLabel: 'Contract Type',
+        saveEmpBtn: '➕ Save Employee',
+        filterPrintTitle: '🖨️ Filters, Print & Export',
+        monthLabel: 'Month (1 to 12)',
+        periodPresetLabel: 'Report / Payroll Period',
+        presetMonthly: 'Full Selected Month',
+        presetConsultant: 'CONSULTANT (16 Prev - 15 Curr)',
+        presetHalf1: 'First Half (1-15)',
+        presetHalf2: 'Second Half (16-31)',
+        presetAllYear: 'Full Imported Year',
+        siteFilterLabel: 'Work Location',
+        contractFilterLabel: 'Contract Type',
+        deptFilterLabel: 'Department / Company',
+        searchFilterLabel: 'Search ID / Name / WBS',
+        printBtn: '🖨️ Print',
+        exportSheetShortBtn: '📊 Company Sheet',
+        matrixTitle: '📅 Timesheet Matrix (Status Row + WBS Row Below Each Day)',
+        matrixHint: 'Click any day to cycle code • Click the WBS cell underneath to edit ticket directly',
+        monthShort: 'Month:',
+        quickBrush: 'Quick Code:',
+        stickyHint: 'ID, Name, and Position stay frozen while scrolling',
+        dailyLogTitle: 'Daily Codes & WBS Tickets Log',
+        deleteCol: 'Delete',
+        summaryTitle: '📊 Summary Page — Employee Day Counts & WhatsApp',
+        printSummaryBtn: '🖨️ Print Full Report',
+        exportSummaryBtn: '📊 Export Summary Excel',
+        workDaysCol: 'Work Days',
+        opsCreateTitle: '🛠️ Create WBS Job, Size, Rig & Client, Schedule & Crew',
+        opsCreateSub: 'Set pipe size, rig & client, schedule, and crew; print or send updates & attachments while open',
+        printJobsBtn: '🖨️ Print Jobs & Summary',
+        jobWbsReq: 'Job / WBS Number *',
+        jobStartReq: 'Job Start Schedule *',
+        jobCodePush: 'Timesheet Code on Push',
+        selectCrewLabel: 'Search & Select Crew Members (by ID or Name)',
+        jobNoteLabel: 'Schedule Message / Initial Instructions',
+        jobAttachLabel: 'Attach Files (Attachments: PDF / Images / Programs)',
+        pushJobChk: 'Push job date, WBS, and pipe size to timesheet for selected crew',
+        openJobsBtn: '➕ Open Job & Assign Crew',
+        openJobsListTitle: '📋 Open Jobs & Follow-Up (Crew, Messages & Attachments)',
+        monthJobsRecordTitle: '🗂️ Month Record of Jobs',
+        exportMonthJobsBtn: '📊 Export Month Jobs Excel',
+        rigClientCol: 'Rig & Client',
+        sizeCol: 'Size',
+        dateSchedCol: 'Date / Schedule',
+        statusCol: 'Status',
+        crewEntriesCol: 'Crew / Entries',
+        rigsTitle: '🛢️ Rigs & Clients Directory + WBS Mapping',
+        rigsSub: 'Add client-linked rigs such as (AD-30 KHAFJI, HP-700 ARAMCO UR) and link WBS numbers',
+        newRigNameLabel: 'Rig Name *',
+        clientLabel: 'Client / Area',
+        newRigWbsLabel: 'Linked WBS (Optional)',
+        addRigBtn: '➕ Add Rig',
+        pobTitle: '📍 Daily POB Report (On Rig by WBS & Bonus vs. Dammam)',
+        pobDateLabel: 'POB Date:',
+        todayBtn: 'Today',
+        printPobBtn: '🖨️ Print POB',
+        exportPobBtn: '📊 Export POB Excel',
+        pobTotalLbl: 'Total Employees',
+        pobOnRigLbl: 'On Rig (Bonus 30 / JBFS)',
+        pobDammamLbl: 'In Dammam (Not on Rig)',
+        pobWbsLbl: 'Active WBS Today',
+        pobCol: 'POB / Current Location',
+        importModalTitle: '📥 Import Annual Timesheet or Employee Contacts',
+        importScopeLbl: 'Sheet reading scope:',
+        scopeLatest: 'Latest year only (Recommended — e.g. 2026)',
+        scopeAll: 'All sheets in workbook',
+        closeBtn: 'Close',
+        startImportBtn: 'Start Import & Match',
+        dammamLabel: 'Dammam',
+        openBadge: 'OPEN',
+        closedBadge: 'CLOSED'
+      }
+    };
+
     const defaultRigs = [
-      { id: 'r1', name: 'SAPESCO-01', wbs: '2346', area: 'KSA' },
-      { id: 'r2', name: 'HP-700', wbs: '2356', area: 'Jafurah' },
-      { id: 'r3', name: 'HP-702', wbs: '2360', area: 'Jafurah' },
-      { id: 'r4', name: 'HP-703', wbs: '2375', area: 'Jafurah' }
+      { id: 'r1', name: 'AD-30', client: 'KHAFJI', wbs: '2346' },
+      { id: 'r2', name: 'HP-700', client: 'ARAMCO UR', wbs: '2356' },
+      { id: 'r3', name: 'HP-702', client: 'ARAMCO JAFURAH', wbs: '2360' },
+      { id: 'r4', name: 'HP-703', client: 'ARAMCO JAFURAH', wbs: '2375' }
     ];
 
     const defaultEmployees = [
@@ -772,10 +1103,10 @@
     ];
 
     const defaultEntries = [
-      { id: 'e1', empId: '9964', date: '2026-01-01', code: '30', wbs: '2346', rig: 'SAPESCO-01' },
-      { id: 'e2', empId: '9964', date: '2026-01-03', code: '30', wbs: '2356', rig: 'HP-700' },
-      { id: 'e3', empId: '9964', date: '2026-01-06', code: 'JBFS', wbs: '2360', rig: 'HP-702' },
-      { id: 'e4', empId: '9932', date: '2026-01-03', code: 'JBFS', wbs: '2356', rig: 'HP-700' }
+      { id: 'e1', empId: '9964', date: '2026-01-01', code: '30', wbs: '2346', size: '7', rig: 'AD-30 KHAFJI' },
+      { id: 'e2', empId: '9964', date: '2026-01-03', code: '30', wbs: '2356', size: '13 3/8', rig: 'HP-700 ARAMCO UR' },
+      { id: 'e3', empId: '9964', date: '2026-01-06', code: 'JBFS', wbs: '2360', size: '9 5/8', rig: 'HP-702 ARAMCO JAFURAH' },
+      { id: 'e4', empId: '9932', date: '2026-01-03', code: 'JBFS', wbs: '2356', size: '13 3/8', rig: 'HP-700 ARAMCO UR' }
     ];
 
     let employees = [];
@@ -784,6 +1115,68 @@
     let rigsList = [];
     let config = { sharepointUrl: '' };
     let uiState = { theme: 'dark', lang: 'ar', activeTab: 'days', year: 2026 };
+
+    function t(key) {
+      const lang = uiState.lang === 'en' ? 'en' : 'ar';
+      return (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key;
+    }
+
+    function formatRigWithClient(rigObjOrName, clientOverride = '') {
+      if (typeof rigObjOrName === 'object' && rigObjOrName) {
+        const name = String(rigObjOrName.name || '').trim();
+        const client = String(rigObjOrName.client || clientOverride || '').trim();
+        if (client && !name.toUpperCase().includes(client.toUpperCase())) {
+          return `${name} ${client}`.trim();
+        }
+        return name || client || 'Rig';
+      }
+      const raw = String(rigObjOrName || '').trim();
+      const cl = String(clientOverride || '').trim();
+      if (raw && cl && !raw.toUpperCase().includes(cl.toUpperCase())) return `${raw} ${cl}`;
+      return raw || cl || 'Rig';
+    }
+
+    function populateSizeSelects() {
+      const opts = [`<option value="">— Size —</option>`].concat(
+        PIPE_SIZES.map(sz => `<option value="${escapeHtml(sz)}">${escapeHtml(sz)}"</option>`)
+      ).join('');
+      document.querySelectorAll('.pipe-size-select').forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = opts;
+        if (prev) sel.value = prev;
+      });
+    }
+
+    function applyTranslations() {
+      const root = document.getElementById('htmlRoot');
+      const isEn = uiState.lang === 'en';
+      root.lang = isEn ? 'en' : 'ar';
+      root.dir = isEn ? 'ltr' : 'rtl';
+
+      document.getElementById('langBtn').textContent = t('langSwitch');
+      document.getElementById('appSubtitle').textContent = t('appSubtitle');
+      document.getElementById('importBtn').textContent = t('importBtn');
+      document.getElementById('exportCompanyBtn').textContent = t('exportCompanyBtn');
+      document.getElementById('saveEntryBtn').textContent = t('saveEntryBtn');
+      document.getElementById('saveEmpBtn').textContent = t('saveEmpBtn');
+      document.getElementById('printBtn').textContent = t('printBtn');
+      document.getElementById('exportSheetShortBtn').textContent = t('exportSheetShortBtn');
+      document.getElementById('openJobBtn').textContent = t('openJobsBtn');
+      document.getElementById('addRigBtn').textContent = t('addRigBtn');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (k) el.textContent = t(k);
+      });
+
+      document.querySelectorAll('[data-placeholder]').forEach(el => {
+        const k = el.getAttribute('data-placeholder');
+        if (k) el.placeholder = t(k);
+      });
+
+      applyTheme();
+      switchPageTab(uiState.activeTab || 'days');
+    }
 
     /* ==================== INDEXEDDB UNLIMITED STORAGE ENGINE ==================== */
     function openAppDB() {
@@ -878,7 +1271,9 @@
           : [...defaultEmployees];
         entries = Array.isArray(savedEntries) ? savedEntries : [...defaultEntries];
         opsJobs = Array.isArray(savedJobs) ? savedJobs : [];
-        rigsList = Array.isArray(savedRigs) && savedRigs.length ? savedRigs : [...defaultRigs];
+        rigsList = Array.isArray(savedRigs) && savedRigs.length
+          ? savedRigs.map(r => ({ ...r, name: formatRigWithClient(r.name, r.client) }))
+          : [...defaultRigs];
       } catch {
         employees = [...defaultEmployees];
         entries = [...defaultEntries];
@@ -903,10 +1298,10 @@
       const btn = document.getElementById('themeBtn');
       if (uiState.theme === 'dark') {
         root.classList.add('dark');
-        if (btn) btn.textContent = '☀️ وضع مضيء';
+        if (btn) btn.textContent = t('themeLight');
       } else {
         root.classList.remove('dark');
-        if (btn) btn.textContent = '🌙 وضع داكن';
+        if (btn) btn.textContent = t('themeDark');
       }
     }
 
@@ -917,24 +1312,10 @@
       renderAll();
     }
 
-    function applyLanguage() {
-      const root = document.getElementById('htmlRoot');
-      const langBtn = document.getElementById('langBtn');
-      if (uiState.lang === 'en') {
-        root.lang = 'en';
-        root.dir = 'ltr';
-        if (langBtn) langBtn.textContent = '🌐 العربية';
-      } else {
-        root.lang = 'ar';
-        root.dir = 'rtl';
-        if (langBtn) langBtn.textContent = '🌐 English';
-      }
-    }
-
     function toggleLanguage() {
       uiState.lang = uiState.lang === 'ar' ? 'en' : 'ar';
-      applyLanguage();
       saveState();
+      applyTranslations();
       renderAll();
     }
 
@@ -965,26 +1346,32 @@
       tabOpsBtn.className = inactiveClass;
       tabPobBtn.className = inactiveClass;
 
+      tabDaysBtn.textContent = t('tabDays');
+      tabSummaryBtn.textContent = t('tabSummary');
+      tabOpsBtn.textContent = t('tabOps');
+      tabPobBtn.textContent = t('tabPob');
+
       if (tabName === 'summary') {
         sumView.classList.remove('hidden');
         tabSummaryBtn.className = activeClass;
-        if (badge) badge.textContent = 'الوضع الحالي: صفحة الملخص المنفصلة';
+        if (badge) badge.textContent = t('badgeSummary');
       } else if (tabName === 'operations') {
         opsView.classList.remove('hidden');
         tabOpsBtn.className = activeClass;
-        if (badge) badge.textContent = 'الوضع الحالي: صفحة العمليات والجوبات (WBS)';
+        if (badge) badge.textContent = t('badgeOps');
         renderOpsCrewChecklist();
         renderOpsJobs();
+        renderMonthJobsRecord();
       } else if (tabName === 'pob') {
         pobView.classList.remove('hidden');
         tabPobBtn.className = activeClass;
-        if (badge) badge.textContent = 'الوضع الحالي: POB اليومي والرجات';
+        if (badge) badge.textContent = t('badgePob');
         renderRigsRegistry();
         renderPobReport();
       } else {
         daysView.classList.remove('hidden');
         tabDaysBtn.className = activeClass;
-        if (badge) badge.textContent = 'الوضع الحالي: التايم شيت والأيام';
+        if (badge) badge.textContent = t('badgeDays');
       }
     }
 
@@ -1088,16 +1475,16 @@
       renderAll();
     }
 
-    /* ==================== RIGS LIST & WBS MAPPING ==================== */
+    /* ==================== RIGS, CLIENTS & WBS MAPPING ==================== */
     function resolveRigName(wbs, explicitRig = '') {
       const cleanWbs = String(wbs || '').trim();
       const cleanRig = String(explicitRig || '').trim();
       if (cleanWbs) {
         const matched = rigsList.find(r => String(r.wbs || '').trim() === cleanWbs);
-        if (matched && matched.name) return matched.name;
+        if (matched && matched.name) return formatRigWithClient(matched.name, matched.client);
       }
       if (cleanRig) return cleanRig;
-      return cleanWbs ? `WBS-${cleanWbs} (غير مربوط برَج)` : 'Rig (غير محدد)';
+      return cleanWbs ? `WBS-${cleanWbs}` : 'Rig';
     }
 
     function syncRigFromWbsInput() {
@@ -1106,38 +1493,42 @@
       if (!wbsVal || !rigEl) return;
       const found = rigsList.find(r => String(r.wbs || '').trim() === wbsVal);
       if (found && !rigEl.value.trim()) {
-        rigEl.value = found.name;
+        rigEl.value = formatRigWithClient(found.name, found.client);
       }
     }
 
     function refreshRigsDatalist() {
       const dl = document.getElementById('rigsDatalist');
       if (!dl) return;
-      dl.innerHTML = rigsList.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)}${r.wbs ? ' (WBS ' + escapeHtml(r.wbs) + ')' : ''}</option>`).join('');
+      dl.innerHTML = rigsList.map(r => {
+        const fullLabel = formatRigWithClient(r.name, r.client);
+        return `<option value="${escapeHtml(fullLabel)}">${escapeHtml(fullLabel)}${r.wbs ? ' (WBS ' + escapeHtml(r.wbs) + ')' : ''}</option>`;
+      }).join('');
     }
 
     async function addRigToList() {
-      const name = (document.getElementById('newRigName')?.value || '').trim();
+      const rawName = (document.getElementById('newRigName')?.value || '').trim();
+      const client = (document.getElementById('newRigClient')?.value || '').trim();
       const wbs = (document.getElementById('newRigWbs')?.value || '').trim();
-      const area = (document.getElementById('newRigArea')?.value || '').trim() || 'KSA';
-      if (!name) {
-        showToast('أدخل اسم الرج أولاً');
+      if (!rawName && !client) {
+        showToast(uiState.lang === 'en' ? 'Enter Rig name or Client first' : 'أدخل اسم الرج أو العميل أولاً');
         return;
       }
-      const existingIdx = rigsList.findIndex(r => r.name.toLowerCase() === name.toLowerCase());
+      const fullName = formatRigWithClient(rawName, client);
+      const existingIdx = rigsList.findIndex(r => formatRigWithClient(r.name, r.client).toLowerCase() === fullName.toLowerCase());
       if (existingIdx >= 0) {
-        rigsList[existingIdx] = { ...rigsList[existingIdx], name, wbs: wbs || rigsList[existingIdx].wbs, area };
-        showToast(`تم تحديث بيانات الرج [${name}]`);
+        rigsList[existingIdx] = { ...rigsList[existingIdx], name: fullName, client: client || rigsList[existingIdx].client, wbs: wbs || rigsList[existingIdx].wbs };
       } else {
-        rigsList.push({ id: `RIG_${Date.now()}`, name, wbs, area });
-        showToast(`تمت إضافة الرج [${name}] إلى القائمة`);
+        rigsList.push({ id: `RIG_${Date.now()}`, name: fullName, client, wbs });
       }
       await saveState();
       refreshRigsDatalist();
       renderRigsRegistry();
       renderPobReport();
       document.getElementById('newRigName').value = '';
+      document.getElementById('newRigClient').value = '';
       document.getElementById('newRigWbs').value = '';
+      showToast(uiState.lang === 'en' ? `Rig [${fullName}] saved` : `تم حفظ الرج [${fullName}]`);
     }
 
     async function deleteRigFromList(rigId) {
@@ -1152,30 +1543,31 @@
       refreshRigsDatalist();
       const container = document.getElementById('rigsListChips');
       const badge = document.getElementById('rigsCountBadge');
-      if (badge) badge.textContent = `${rigsList.length} رج`;
+      if (badge) badge.textContent = `${rigsList.length}`;
       if (!container) return;
 
       if (!rigsList.length) {
-        container.innerHTML = `<span class="text-xs text-slate-400">لا توجد رجات مضافة بعد.</span>`;
+        container.innerHTML = `<span class="text-xs text-slate-400">-</span>`;
         return;
       }
 
-      container.innerHTML = rigsList.map(r => `
-        <div class="inline-flex items-center gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs">
-          <span class="font-extrabold text-sky-700 dark:text-sky-400">🛢️ ${escapeHtml(r.name)}</span>
-          ${r.wbs ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">WBS: ${escapeHtml(r.wbs)}</span>` : ''}
-          <span class="text-[10px] text-slate-500">${escapeHtml(r.area || '')}</span>
-          <button type="button" onclick="deleteRigFromList('${escapeJs(r.id)}')" class="text-rose-600 hover:text-rose-800 font-bold">✕</button>
-        </div>
-      `).join('');
+      container.innerHTML = rigsList.map(r => {
+        const label = formatRigWithClient(r.name, r.client);
+        return `
+          <div class="inline-flex items-center gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs">
+            <span class="font-extrabold text-sky-700 dark:text-sky-400">🛢️ ${escapeHtml(label)}</span>
+            ${r.wbs ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">WBS: ${escapeHtml(r.wbs)}</span>` : ''}
+            <button type="button" onclick="deleteRigFromList('${escapeJs(r.id)}')" class="text-rose-600 hover:text-rose-800 font-bold">✕</button>
+          </div>
+        `;
+      }).join('');
     }
 
     /* ==================== DAILY POB REPORT ==================== */
     function setPobToday() {
       const picker = document.getElementById('pobDatePicker');
       if (!picker) return;
-      const todayIso = new Date().toISOString().slice(0, 10);
-      picker.value = todayIso;
+      picker.value = new Date().toISOString().slice(0, 10);
       renderPobReport();
     }
 
@@ -1187,12 +1579,13 @@
 
       if (isBonusOnRig) {
         const rigName = resolveRigName(wbs, rec?.rig || '');
+        const sizeTxt = rec?.size ? ` [${rec.size}"]` : '';
         return {
           code: code || '-',
           wbs: wbs || '-',
           isOnRig: true,
-          pobLocation: `رج: ${rigName}`,
-          pobPlain: `RIG: ${rigName}`
+          pobLocation: `${rigName}${sizeTxt}`,
+          pobPlain: `${rigName}${sizeTxt}`
         };
       }
 
@@ -1200,7 +1593,7 @@
         code: code || '-',
         wbs: wbs || '-',
         isOnRig: false,
-        pobLocation: 'دمام (Dammam)',
+        pobLocation: t('dammamLabel'),
         pobPlain: 'Dammam'
       };
     }
@@ -1212,7 +1605,7 @@
       const filteredEmp = getFilteredEmployees();
 
       if (sub) {
-        sub.textContent = `تاريخ الكشف اليومي: ${dateIso} • عدد الموظفين: ${filteredEmp.length} (البونص 30 / JBFS = في رج حسب WBS، وغير ذلك = دمام)`;
+        sub.textContent = `${uiState.lang === 'en' ? 'Date' : 'التاريخ'}: ${dateIso} • ${filteredEmp.length}`;
       }
 
       const entryMap = new Map();
@@ -1227,7 +1620,7 @@
       const activeWbsSet = new Set();
 
       if (!filteredEmp.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">لا توجد بيانات موظفين مطابقة للفلتر</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">-</td></tr>`;
       } else {
         tbody.innerHTML = filteredEmp.map(emp => {
           const pob = getEmployeeDayPob(emp, dateIso, entryMap);
@@ -1290,7 +1683,6 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, `POB_${dateIso}`);
       XLSX.writeFile(wb, `POB-Report-${dateIso}.xlsx`);
-      showToast(`تم تصدير كشف POB ليوم ${dateIso}`);
     }
 
     function computeCodeFromControls() {
@@ -1353,7 +1745,7 @@
       ).slice(0, 40);
 
       if (!matches.length) {
-        listEl.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">لا توجد نتائج مطابقة</div>`;
+        listEl.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">-</div>`;
       } else {
         listEl.innerHTML = matches.map(emp => `
           <button type="button" onclick="selectEmployeeFromDropdown('${escapeJs(emp.id)}')"
@@ -1414,7 +1806,7 @@
       const area = document.getElementById('empArea').value.trim() || 'KSA';
 
       if (!id || !name) {
-        showToast('يرجى إدخال ID Number واسم الموظف');
+        showToast(uiState.lang === 'en' ? 'Enter ID and Name' : 'يرجى إدخال ID Number واسم الموظف');
         return;
       }
 
@@ -1434,10 +1826,8 @@
       };
       if (existingIdx >= 0) {
         employees[existingIdx] = { ...employees[existingIdx], ...empObj };
-        showToast(`تم تحديث بيانات الموظف [${id}]`);
       } else {
         employees.push(empObj);
-        showToast(`تم إضافة الموظف [${id}]`);
       }
 
       await saveState();
@@ -1446,9 +1836,10 @@
       document.getElementById('empId').value = '';
       document.getElementById('empName').value = '';
       document.getElementById('empPhone').value = '';
+      showToast(uiState.lang === 'en' ? `Employee [${id}] saved` : `تم حفظ الموظف [${id}]`);
     }
 
-    function upsertEntryInMemory(entryIndexMap, empId, dateStr, code, wbs = '', rig = '') {
+    function upsertEntryInMemory(entryIndexMap, empId, dateStr, code, wbs = '', rig = '', size = '') {
       const key = `${empId}__${dateStr}`;
       const existingIdx = entryIndexMap.get(key);
       if (!code) {
@@ -1462,6 +1853,7 @@
         entries[existingIdx].code = code;
         if (wbs !== undefined && wbs !== null) entries[existingIdx].wbs = String(wbs).trim();
         if (rig) entries[existingIdx].rig = rig;
+        if (size) entries[existingIdx].size = size;
       } else {
         const newIdx = entries.length;
         entries.push({
@@ -1470,13 +1862,14 @@
           date: dateStr,
           code,
           wbs: String(wbs || '').trim(),
+          size: size || '',
           rig: rig || ''
         });
         entryIndexMap.set(key, newIdx);
       }
     }
 
-    function upsertEntry(empId, dateStr, code, wbs = '', rig = '') {
+    function upsertEntry(empId, dateStr, code, wbs = '', rig = '', size = '') {
       const idx = entries.findIndex(x => String(x.empId) === String(empId) && x.date === dateStr);
       if (!code) {
         if (idx >= 0) entries.splice(idx, 1);
@@ -1486,6 +1879,7 @@
         entries[idx].code = code;
         if (wbs !== undefined && wbs !== null) entries[idx].wbs = String(wbs).trim();
         if (rig) entries[idx].rig = rig;
+        if (size) entries[idx].size = size;
       } else {
         entries.push({
           id: `${empId}_${dateStr}`,
@@ -1493,6 +1887,7 @@
           date: dateStr,
           code,
           wbs: String(wbs || '').trim(),
+          size: size || '',
           rig: rig || ''
         });
       }
@@ -1504,30 +1899,29 @@
       const endStr = document.getElementById('entryDateEnd').value || startStr;
       const wbs = document.getElementById('entryWbs').value.trim();
       const rig = document.getElementById('entryRig').value.trim();
+      const size = document.getElementById('entrySize').value;
       const code = computeCodeFromControls();
 
-      if (!empId || !startStr) {
-        showToast('اختر الموظف والتاريخ أولاً');
-        return;
-      }
+      if (!empId || !startStr) return;
 
       const start = new Date(`${startStr}T00:00:00`);
       const end = new Date(`${endStr}T00:00:00`);
-      if (end < start) {
-        showToast('تاريخ النهاية أقل من تاريخ البداية');
-        return;
+      if (end < start) return;
+
+      if (rig && !rigsList.some(r => formatRigWithClient(r.name, r.client).toLowerCase() === rig.toLowerCase())) {
+        rigsList.push({ id: `RIG_${Date.now()}`, name: rig, client: '', wbs });
       }
 
       let count = 0;
       for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
         const iso = d.toISOString().slice(0, 10);
-        upsertEntry(empId, iso, code, wbs, rig);
+        upsertEntry(empId, iso, code, wbs, rig, size);
         count++;
       }
 
       await saveState();
       renderAll();
-      showToast(`تم حفظ (${count}) يوم بالكود [${code}] ورقم WBS [${wbs || '-'}]`);
+      showToast(uiState.lang === 'en' ? `Saved ${count} day(s) [${code}]` : `تم حفظ (${count}) يوم بالكود [${code}]`);
     }
 
     async function deleteEntry(entryId) {
@@ -1568,7 +1962,7 @@
           String(en.empId) === String(emp.id) &&
           (!from || en.date >= from) &&
           (!to || en.date <= to) &&
-          String(en.wbs || '').toLowerCase().includes(q)
+          (String(en.wbs || '').toLowerCase().includes(q) || String(en.size || '').toLowerCase().includes(q))
         );
       });
     }
@@ -1587,7 +1981,7 @@
           if (to && en.date > to) return false;
           if (q) {
             const emp = employees.find(e => String(e.id) === String(en.empId));
-            const hay = `${en.empId} ${emp?.name || ''} ${emp?.position || ''} ${en.wbs || ''} ${en.code || ''} ${en.rig || ''}`.toLowerCase();
+            const hay = `${en.empId} ${emp?.name || ''} ${emp?.position || ''} ${en.wbs || ''} ${en.size || ''} ${en.code || ''} ${en.rig || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1611,6 +2005,7 @@
       document.getElementById('kpiSL').textContent = counts.SL;
       document.getElementById('kpiAB').textContent = counts.AB;
       document.getElementById('kpiOpenJobs').textContent = opsJobs.filter(j => j.status === 'OPEN').length;
+      return counts;
     }
 
     function renderDualRowMatrix(filteredEmp) {
@@ -1656,7 +2051,7 @@
       `;
 
       if (!filteredEmp.length) {
-        tbody.innerHTML = `<tr><td colspan="${3 + daysInMonth}" class="p-6 text-center text-slate-400">لا توجد بيانات مطابقة للفلتر الحالي</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${3 + daysInMonth}" class="p-6 text-center text-slate-400">-</td></tr>`;
         return;
       }
 
@@ -1669,7 +2064,6 @@
           const code = rec ? rec.code : '';
           return `
             <td data-day="${dc.d}" onclick="cycleMatrixCell('${escapeJs(emp.id)}', '${dc.dateIso}')"
-                title="تغيير كود اليوم ${dc.dateIso}"
                 class="p-1 border border-slate-200 dark:border-slate-800 text-center day-cell ${rowBg}">
               <span class="code-badge ${getBadgeClass(code)}">${code || '·'}</span>
             </td>
@@ -1681,7 +2075,6 @@
           const wbsVal = rec && rec.wbs ? rec.wbs : '';
           return `
             <td data-day="${dc.d}" onclick="editMatrixWbs('${escapeJs(emp.id)}', '${dc.dateIso}')"
-                title="اضغط لإدخال/تعديل رقم الـ WBS ليوم ${dc.dateIso}"
                 class="px-1 py-0.5 border border-slate-200 dark:border-slate-800 text-center cursor-pointer hover:bg-amber-50 dark:hover:bg-amber-950/30 ${rowBg}">
               <span class="text-[10px] font-extrabold ${wbsVal ? 'text-amber-700 dark:text-amber-300' : 'text-slate-300 dark:text-slate-700'}">
                 ${wbsVal ? escapeHtml(wbsVal) : 'WBS'}
@@ -1710,15 +2103,16 @@
       const existing = entries.find(e => e && String(e.empId) === String(empId) && e.date === dateIso);
       const currentCode = existing ? existing.code : '';
       const currentWbs = existing ? (existing.wbs || '') : '';
+      const currentSize = existing ? (existing.size || '') : '';
 
       if (brushMode === 'CLEAR') {
-        upsertEntry(empId, dateIso, '', '', '');
+        upsertEntry(empId, dateIso, '', '', '', '');
       } else if (brushMode !== 'CYCLE') {
-        upsertEntry(empId, dateIso, brushMode, defaultWbs || currentWbs);
+        upsertEntry(empId, dateIso, brushMode, defaultWbs || currentWbs, '', currentSize);
       } else {
         const idx = STATUS_CYCLE.indexOf(currentCode);
         const nextCode = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
-        upsertEntry(empId, dateIso, nextCode, nextCode ? (defaultWbs || currentWbs) : '');
+        upsertEntry(empId, dateIso, nextCode, nextCode ? (defaultWbs || currentWbs) : '', '', currentSize);
       }
 
       await saveState();
@@ -1728,21 +2122,18 @@
     async function editMatrixWbs(empId, dateIso) {
       const existing = entries.find(e => e && String(e.empId) === String(empId) && e.date === dateIso);
       const oldWbs = existing ? (existing.wbs || '') : '';
-      const inputWbs = prompt(`أدخل رقم الـ WBS / التيكت لتاريخ ${dateIso} (الموظف ${empId}):`, oldWbs);
+      const inputWbs = prompt(uiState.lang === 'en' ? `WBS for ${dateIso} (${empId}):` : `أدخل رقم الـ WBS لتاريخ ${dateIso} (${empId}):`, oldWbs);
       if (inputWbs === null) return;
       const trimmed = inputWbs.trim();
       const codeToKeep = (existing && existing.code) ? existing.code : (trimmed ? '30' : '');
       const mappedRig = resolveRigName(trimmed, existing?.rig || '');
-      upsertEntry(empId, dateIso, codeToKeep, trimmed, mappedRig.includes('غير') ? '' : mappedRig);
+      upsertEntry(empId, dateIso, codeToKeep, trimmed, mappedRig, existing?.size || '');
       await saveState();
       renderAll();
-      if (trimmed) showToast(`تم حفظ WBS [${trimmed}] ليوم ${dateIso}`);
     }
 
     function scrollMatrixBy(deltaX) {
-      const container = document.getElementById('matrixScrollContainer');
-      if (!container) return;
-      container.scrollBy({ left: deltaX, behavior: 'smooth' });
+      document.getElementById('matrixScrollContainer')?.scrollBy({ left: deltaX, behavior: 'smooth' });
     }
 
     function scrollMatrixToDay(dayNum) {
@@ -1750,9 +2141,7 @@
       if (!container) return;
       const targetTh = container.querySelector(`thead th[data-day="${dayNum}"]`);
       if (!targetTh) return;
-      const frozenWidth = 386;
-      const targetLeft = Math.max(0, targetTh.offsetLeft - frozenWidth);
-      container.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      container.scrollTo({ left: Math.max(0, targetTh.offsetLeft - 386), behavior: 'smooth' });
     }
 
     function renderEntriesTable(filteredEntries) {
@@ -1760,10 +2149,10 @@
       const sub = document.getElementById('daysReportSubtitle');
       const from = document.getElementById('dateFrom')?.value || '-';
       const to = document.getElementById('dateTo')?.value || '-';
-      if (sub) sub.textContent = `الفترة: ${from} إلى ${to} • إجمالي السجلات: ${filteredEntries.length}`;
+      if (sub) sub.textContent = `${from} → ${to} • ${filteredEntries.length}`;
 
       if (!filteredEntries.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">لا توجد سجلات أيام مطابقة للفترة المختارة</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">-</td></tr>`;
         return;
       }
 
@@ -1772,7 +2161,7 @@
         const emp = empMap.get(String(en.empId)) || { name: 'Unknown', position: '-' };
         const displayRig = RIG_BONUS_CODES.has(String(en.code || '').toUpperCase().trim())
           ? resolveRigName(en.wbs, en.rig)
-          : 'دمام (Dammam)';
+          : t('dammamLabel');
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 border-b dark:border-slate-800">
             <td class="p-2 border dark:border-slate-800 font-bold">${escapeHtml(en.empId)}</td>
@@ -1781,8 +2170,9 @@
             <td class="p-2 border dark:border-slate-800 font-mono">${escapeHtml(en.date)}</td>
             <td class="p-2 border dark:border-slate-800 text-center"><span class="code-badge ${getBadgeClass(en.code)}">${escapeHtml(en.code)}</span></td>
             <td class="p-2 border dark:border-slate-800 text-center font-extrabold text-amber-700 dark:text-amber-300">${en.wbs ? escapeHtml(en.wbs) : '-'}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold">${en.size ? escapeHtml(en.size) + '"' : '-'}</td>
             <td class="p-2 border dark:border-slate-800">${escapeHtml(displayRig)}</td>
-            <td class="p-2 border dark:border-slate-800 text-center no-print">
+            <td class="p-2 border dark:border-slate-800 text-center">
               <button type="button" onclick="deleteEntry('${escapeJs(en.id)}')" class="text-rose-600 hover:text-rose-800 font-bold">✕</button>
             </td>
           </tr>
@@ -1795,10 +2185,10 @@
       const sub = document.getElementById('summaryReportSubtitle');
       const from = document.getElementById('dateFrom')?.value || '-';
       const to = document.getElementById('dateTo')?.value || '-';
-      if (sub) sub.textContent = `الفترة: ${from} إلى ${to} • عدد الموظفين: ${filteredEmp.length}`;
+      if (sub) sub.textContent = `${from} → ${to} • ${filteredEmp.length}`;
 
       if (!filteredEmp.length) {
-        tbody.innerHTML = `<tr><td colspan="15" class="p-6 text-center text-slate-400">لا توجد بيانات</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="15" class="p-6 text-center text-slate-400">-</td></tr>`;
         return;
       }
 
@@ -1828,12 +2218,12 @@
         const siteLabel = normalizeWorkSite(emp.workSite || emp.category);
         const typeLabel = normalizeContractType(emp.contractType, emp.status);
         const waMsg = encodeURIComponent(
-          `مرحباً ${emp.name} (${emp.id})\nملخص التايم شيت (${from} إلى ${to}):\n• التصنيف: ${siteLabel} | ${typeLabel}\n• أيام العمل: ${workDays} (30: ${c['30']} | JBFS: ${c.JBFS} | P: ${c.P} | FA: ${c.FA})\n• إجازة AL: ${c.AL} | مرضية SL: ${c.SL} | غياب AB: ${c.AB}\n• أرقام WBS: ${wbsText}`
+          `${emp.name} (${emp.id})\n${from} -> ${to}\n${siteLabel} | ${typeLabel}\nWork Days: ${workDays} (30: ${c['30']}, JBFS: ${c.JBFS}, P: ${c.P}, FA: ${c.FA})\nAL: ${c.AL} | SL: ${c.SL} | AB: ${c.AB}\nWBS: ${wbsText}`
         );
         const cleanPhone = String(emp.phone || '').replace(/[^\d]/g, '');
         const waLink = cleanPhone
-          ? `<a href="https://wa.me/${cleanPhone}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 واتساب</a>`
-          : `<span class="text-[11px] text-slate-400">لا يوجد رقم</span>`;
+          ? `<a href="https://wa.me/${cleanPhone}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 WhatsApp</a>`
+          : `<span class="text-[11px] text-slate-400">-</span>`;
 
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 border-b dark:border-slate-800">
@@ -1853,7 +2243,7 @@
             <td class="p-2 border dark:border-slate-800 text-center font-bold text-red-600">${c.AB}</td>
             <td class="p-2 border dark:border-slate-800 text-center font-bold text-slate-500">${c.OFF}</td>
             <td class="p-2 border dark:border-slate-800 text-center font-extrabold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">${workDays}</td>
-            <td class="p-2 border dark:border-slate-800 text-center no-print">${waLink}</td>
+            <td class="p-2 border dark:border-slate-800 text-center">${waLink}</td>
           </tr>
         `;
       }).join('');
@@ -1872,7 +2262,7 @@
       );
 
       if (!filtered.length) {
-        box.innerHTML = `<div class="p-2 text-xs text-slate-400 text-center">لا يوجد أفراد مطابقون</div>`;
+        box.innerHTML = `<div class="p-2 text-xs text-slate-400 text-center">-</div>`;
         return;
       }
 
@@ -1890,20 +2280,17 @@
 
     async function readFilesAsMeta(fileList) {
       if (!fileList || !fileList.length) return [];
-      const arr = [];
-      for (const f of Array.from(fileList)) {
-        arr.push({
-          name: f.name,
-          sizeKb: Math.max(1, Math.round(f.size / 1024)),
-          type: f.type || 'file'
-        });
-      }
-      return arr;
+      return Array.from(fileList).map(f => ({
+        name: f.name,
+        sizeKb: Math.max(1, Math.round(f.size / 1024)),
+        type: f.type || 'file'
+      }));
     }
 
     async function createOperationJob() {
       const wbs = document.getElementById('newJobWbs').value.trim();
       const rig = document.getElementById('newJobRig').value.trim() || 'Rig';
+      const size = document.getElementById('newJobSize').value || '';
       const schedule = document.getElementById('newJobSchedule').value;
       const jobCode = document.getElementById('newJobCode').value || '30';
       const note = document.getElementById('newJobNote').value.trim();
@@ -1911,17 +2298,13 @@
       const fileInput = document.getElementById('newJobAttachments');
 
       const checkedIds = Array.from(document.querySelectorAll('.ops-crew-chk:checked')).map(el => el.value);
-      if (!wbs) {
-        showToast('يرجى إدخال رقم الجوب / WBS');
-        return;
-      }
-      if (!checkedIds.length) {
-        showToast('اختر فرداً واحداً على الأقل للجوب');
+      if (!wbs || !checkedIds.length) {
+        showToast(uiState.lang === 'en' ? 'Enter WBS and select crew' : 'أدخل رقم WBS واختر فرداً واحداً على الأقل');
         return;
       }
 
-      if (rig && rig !== 'Rig' && !rigsList.some(r => r.name.toLowerCase() === rig.toLowerCase())) {
-        rigsList.push({ id: `RIG_${Date.now()}`, name: rig, wbs, area: 'KSA' });
+      if (rig && rig !== 'Rig' && !rigsList.some(r => formatRigWithClient(r.name, r.client).toLowerCase() === rig.toLowerCase())) {
+        rigsList.push({ id: `RIG_${Date.now()}`, name: rig, client: '', wbs });
       }
 
       const attachments = await readFilesAsMeta(fileInput?.files);
@@ -1931,32 +2314,32 @@
         id: `JOB_${Date.now()}`,
         wbs,
         rig,
+        size,
         schedule: schedule || `${jobDateIso}T06:00`,
         jobCode,
         crewIds: checkedIds,
         status: 'OPEN',
-        messages: note ? [{ text: note, attachments, time: new Date().toLocaleString('ar-SA') }] : (attachments.length ? [{ text: 'مرفقات الجوب', attachments, time: new Date().toLocaleString('ar-SA') }] : []),
-        createdAt: new Date().toLocaleString('ar-SA')
+        messages: note || attachments.length
+          ? [{ text: note || (uiState.lang === 'en' ? 'Job Attachments' : 'مرفقات الجوب'), attachments, time: new Date().toLocaleString() }]
+          : [],
+        createdAt: new Date().toLocaleString()
       };
 
       opsJobs.unshift(newJob);
 
       if (pushToTs) {
         checkedIds.forEach(empId => {
-          upsertEntry(empId, jobDateIso, jobCode, wbs, rig);
+          upsertEntry(empId, jobDateIso, jobCode, wbs, rig, size);
         });
       }
 
       await saveState();
       renderAll();
-      renderOpsJobs();
-
       document.getElementById('newJobWbs').value = '';
       document.getElementById('newJobNote').value = '';
       if (fileInput) fileInput.value = '';
       document.querySelectorAll('.ops-crew-chk:checked').forEach(c => { c.checked = false; });
-
-      showToast(`تم فتح الجوب WBS [${wbs}] وتعيين ${checkedIds.length} أفراد`);
+      showToast(uiState.lang === 'en' ? `Job WBS [${wbs}] opened` : `تم فتح الجوب WBS [${wbs}]`);
     }
 
     async function sendJobUpdate(jobId) {
@@ -1967,20 +2350,16 @@
       const text = (msgEl?.value || '').trim();
       const newFiles = await readFilesAsMeta(fileEl?.files);
 
-      if (!text && !newFiles.length) {
-        showToast('اكتب رسالة أو أرفق ملفاً أولاً');
-        return;
-      }
+      if (!text && !newFiles.length) return;
 
       job.messages.push({
-        text: text || 'مرفق جديد للجوب',
+        text: text || (uiState.lang === 'en' ? 'New Attachment' : 'مرفق جديد'),
         attachments: newFiles,
-        time: new Date().toLocaleString('ar-SA')
+        time: new Date().toLocaleString()
       });
 
       await saveState();
       renderOpsJobs();
-      showToast(`تم حفظ التحديث والمرفقات على الجوب WBS [${job.wbs}]`);
     }
 
     async function toggleJobStatus(jobId) {
@@ -1989,44 +2368,21 @@
       job.status = job.status === 'OPEN' ? 'CLOSED' : 'OPEN';
       await saveState();
       renderAll();
-      renderOpsJobs();
     }
 
     async function deleteJob(jobId) {
       opsJobs = opsJobs.filter(j => j.id !== jobId);
       await saveState();
       renderAll();
-      renderOpsJobs();
     }
 
     function buildCrewMessageText(job, emp) {
       const lastMsg = job.messages.length ? job.messages[job.messages.length - 1] : null;
       const allAtts = job.messages.flatMap(m => m.attachments || []).map(a => a.name);
-      const attLine = allAtts.length ? `\n📎 المرفقات: ${allAtts.join(', ')}` : '';
-      const bodyLine = lastMsg && lastMsg.text ? `\n📌 التعليمات: ${lastMsg.text}` : '';
-      return `السلام عليكم ${emp.name} (${emp.id})\n🛠️ جوب رقم WBS: ${job.wbs}\n🛢️ الرج: ${job.rig}\n⏰ الميعاد: ${job.schedule.replace('T', ' ')}${bodyLine}${attLine}`;
-    }
-
-    function copyAllCrewMessage(jobId) {
-      const job = opsJobs.find(j => j.id === jobId);
-      if (!job) return;
-      const empMap = new Map(employees.map(e => [String(e.id), e]));
-      const lastMsg = job.messages.length ? job.messages[job.messages.length - 1] : null;
-      const allAtts = job.messages.flatMap(m => m.attachments || []).map(a => a.name);
-      const crewNames = job.crewIds.map(id => {
-        const e = empMap.get(String(id));
-        return e ? `${e.name} [${e.id}] (${e.phone || 'بدون رقم'})` : id;
-      }).join('\n• ');
-
-      const fullText =
-        `🛠️ WBS Job: ${job.wbs} | Rig: ${job.rig}\n` +
-        `⏰ الميعاد: ${job.schedule.replace('T', ' ')}\n` +
-        `👷 الأفراد:\n• ${crewNames}\n` +
-        (lastMsg?.text ? `📌 الرسالة: ${lastMsg.text}\n` : '') +
-        (allAtts.length ? `📎 المرفقات: ${allAtts.join(', ')}` : '');
-
-      navigator.clipboard?.writeText(fullText);
-      showToast('تم نسخ رسالة الجوب والأفراد والمرفقات للحافظة');
+      const attLine = allAtts.length ? `\n📎 ${allAtts.join(', ')}` : '';
+      const sizeLine = job.size ? `\n📏 Size: ${job.size}"` : '';
+      const bodyLine = lastMsg && lastMsg.text ? `\n📌 ${lastMsg.text}` : '';
+      return `${emp.name} (${emp.id})\n🛠️ WBS: ${job.wbs} | ${job.rig}${sizeLine}\n⏰ ${job.schedule.replace('T', ' ')}${bodyLine}${attLine}`;
     }
 
     function renderOpsJobs() {
@@ -2035,10 +2391,10 @@
       if (!container) return;
 
       const openCount = opsJobs.filter(j => j.status === 'OPEN').length;
-      if (badge) badge.textContent = `${openCount} جوب مفتوح من أصل ${opsJobs.length}`;
+      if (badge) badge.textContent = `${openCount} / ${opsJobs.length}`;
 
       if (!opsJobs.length) {
-        container.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 p-8 rounded-2xl text-center text-slate-400 border dark:border-slate-800">لا توجد جوبات مسجلة حالياً. أنشئ جوب برقم WBS من الأعلى.</div>`;
+        container.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 p-8 rounded-2xl text-center text-slate-400 border dark:border-slate-800">-</div>`;
         return;
       }
 
@@ -2047,16 +2403,16 @@
       container.innerHTML = opsJobs.map(job => {
         const isOpen = job.status === 'OPEN';
         const statusBadge = isOpen
-          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">مفتوح (OPEN)</span>`
-          : `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700">مغلق (CLOSED)</span>`;
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">${escapeHtml(t('openBadge'))}</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700">${escapeHtml(t('closedBadge'))}</span>`;
 
         const crewRows = job.crewIds.map(id => {
           const emp = empMap.get(String(id)) || { id, name: 'Unknown', phone: '', position: '' };
           const cleanPhone = String(emp.phone || '').replace(/[^\d]/g, '');
           const waText = encodeURIComponent(buildCrewMessageText(job, emp));
           const waBtn = cleanPhone
-            ? `<a href="https://wa.me/${cleanPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 إرسال</a>`
-            : `<span class="text-[10px] text-slate-400">بلا رقم</span>`;
+            ? `<a href="https://wa.me/${cleanPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="wa-btn">💬 WhatsApp</a>`
+            : `<span class="text-[10px] text-slate-400">-</span>`;
 
           return `
             <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
@@ -2076,9 +2432,7 @@
           ).join(' ');
           return `
             <div class="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 rounded-xl p-2.5 text-xs space-y-1">
-              <div class="flex justify-between text-[10px] text-slate-500">
-                <span>🕒 ${escapeHtml(m.time)}</span>
-              </div>
+              <div class="text-[10px] text-slate-500">🕒 ${escapeHtml(m.time)}</div>
               <p class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(m.text)}</p>
               ${atts ? `<div class="flex flex-wrap gap-1 pt-1">${atts}</div>` : ''}
             </div>
@@ -2089,36 +2443,34 @@
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border ${isOpen ? 'border-indigo-300 dark:border-indigo-800' : 'border-slate-200 dark:border-slate-800 opacity-85'} space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-2 border-b dark:border-slate-800 pb-3">
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="text-base font-extrabold text-indigo-700 dark:text-indigo-400">WBS: ${escapeHtml(job.wbs)}</span>
+                  ${job.size ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-extrabold">${escapeHtml(job.size)}"</span>` : ''}
                   ${statusBadge}
                 </div>
                 <div class="text-xs text-slate-600 dark:text-slate-300 font-bold mt-1">
-                  🛢️ الرج: ${escapeHtml(job.rig)} • ⏰ الميعاد: ${escapeHtml(job.schedule.replace('T', ' '))} • كود: ${escapeHtml(job.jobCode)}
+                  🛢️ ${escapeHtml(job.rig)} • ⏰ ${escapeHtml(job.schedule.replace('T', ' '))} • ${escapeHtml(job.jobCode)}
                 </div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="copyAllCrewMessage('${escapeJs(job.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">📋 نسخ</button>
-                <button type="button" onclick="toggleJobStatus('${escapeJs(job.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">${isOpen ? 'إغلاق' : 'فتح'}</button>
+                <button type="button" onclick="toggleJobStatus('${escapeJs(job.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">${isOpen ? (uiState.lang === 'en' ? 'Close' : 'إغلاق') : (uiState.lang === 'en' ? 'Reopen' : 'فتح')}</button>
                 <button type="button" onclick="deleteJob('${escapeJs(job.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">✕</button>
               </div>
             </div>
 
             <div class="space-y-1.5">
-              <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">👷 الأفراد المعينون (${job.crewIds.length}):</div>
               <div class="space-y-1.5 max-h-44 overflow-y-auto">${crewRows}</div>
             </div>
 
-            ${msgsHtml ? `<div class="space-y-2"><div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">📨 سجل الرسائل والمرفقات:</div>${msgsHtml}</div>` : ''}
+            ${msgsHtml ? `<div class="space-y-2">${msgsHtml}</div>` : ''}
 
             ${isOpen ? `
               <div class="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
-                <label class="block text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">إرسال رسالة جديدة أو إرفاق ملف للأفراد طالما الجوب مفتوح:</label>
-                <input type="text" id="jobMsgInput_${escapeHtml(job.id)}" placeholder="اكتب رسالة الميعاد أو التحديث..." class="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs dark:bg-slate-900" />
+                <input type="text" id="jobMsgInput_${escapeHtml(job.id)}" placeholder="${uiState.lang === 'en' ? 'Update message...' : 'رسالة تحديث أو ميعاد...'}" class="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs dark:bg-slate-900" />
                 <div class="flex items-center justify-between gap-2">
                   <input type="file" id="jobFileInput_${escapeHtml(job.id)}" multiple class="text-[11px] w-full" />
                   <button type="button" onclick="sendJobUpdate('${escapeJs(job.id)}')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">
-                    📤 حفظ وإرفاق
+                    📤 ${uiState.lang === 'en' ? 'Send' : 'إرسال'}
                   </button>
                 </div>
               </div>
@@ -2126,6 +2478,161 @@
           </div>
         `;
       }).join('');
+    }
+
+    function getMonthJobsRecords() {
+      const ym = document.getElementById('gridMonthPicker')?.value || `${uiState.year || 2026}-01`;
+      const records = [];
+
+      opsJobs.forEach(j => {
+        const dt = (j.schedule || '').slice(0, 10);
+        if (!dt || dt.startsWith(ym)) {
+          records.push({
+            wbs: j.wbs,
+            rig: j.rig,
+            size: j.size || '-',
+            dateSched: j.schedule.replace('T', ' '),
+            status: j.status,
+            crewInfo: `${j.crewIds.length} crew`
+          });
+        }
+      });
+
+      const groupedTs = new Map();
+      entries.forEach(en => {
+        if (!en || !en.wbs || !en.date || !en.date.startsWith(ym)) return;
+        const key = `${en.wbs}__${en.date}__${en.size || ''}`;
+        if (!groupedTs.has(key)) {
+          groupedTs.set(key, {
+            wbs: en.wbs,
+            rig: resolveRigName(en.wbs, en.rig),
+            size: en.size || '-',
+            dateSched: en.date,
+            status: 'LOGGED',
+            emps: new Set([en.empId])
+          });
+        } else {
+          groupedTs.get(key).emps.add(en.empId);
+        }
+      });
+
+      groupedTs.forEach(g => {
+        records.push({
+          wbs: g.wbs,
+          rig: g.rig,
+          size: g.size,
+          dateSched: g.dateSched,
+          status: g.status,
+          crewInfo: `${g.emps.size} emp`
+        });
+      });
+
+      return records.sort((a, b) => a.dateSched.localeCompare(b.dateSched) || String(a.wbs).localeCompare(String(b.wbs)));
+    }
+
+    function renderMonthJobsRecord() {
+      const tbody = document.getElementById('monthJobsRecordBody');
+      const sub = document.getElementById('monthJobsRecordSub');
+      if (!tbody) return;
+      const ym = document.getElementById('gridMonthPicker')?.value || `${uiState.year || 2026}-01`;
+      const recs = getMonthJobsRecords();
+      if (sub) sub.textContent = `${ym} • ${recs.length}`;
+
+      if (!recs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">-</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = recs.map(r => `
+        <tr class="border-b dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="p-2 border dark:border-slate-800 font-extrabold text-amber-700 dark:text-amber-300">${escapeHtml(r.wbs)}</td>
+          <td class="p-2 border dark:border-slate-800 font-bold">${escapeHtml(r.rig)}</td>
+          <td class="p-2 border dark:border-slate-800 text-center font-bold">${r.size !== '-' ? escapeHtml(r.size) + '"' : '-'}</td>
+          <td class="p-2 border dark:border-slate-800 font-mono">${escapeHtml(r.dateSched)}</td>
+          <td class="p-2 border dark:border-slate-800 text-center font-bold">${escapeHtml(r.status)}</td>
+          <td class="p-2 border dark:border-slate-800">${escapeHtml(r.crewInfo)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportMonthJobsExcel() {
+      const ym = document.getElementById('gridMonthPicker')?.value || `${uiState.year || 2026}-01`;
+      const recs = getMonthJobsRecords();
+      const ws = XLSX.utils.json_to_sheet(recs);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, `Jobs_${ym}`);
+      XLSX.writeFile(wb, `Month-Jobs-Record-${ym}.xlsx`);
+    }
+
+    /* ==================== EXECUTIVE PRINT PREPARER ==================== */
+    function triggerExecutivePrint() {
+      const filteredEmp = getFilteredEmployees();
+      const filteredEntries = getFilteredEntries();
+      const counts = renderKPIs(filteredEmp, filteredEntries);
+      const from = document.getElementById('dateFrom')?.value || '-';
+      const to = document.getElementById('dateTo')?.value || '-';
+      const openJobs = opsJobs.filter(j => j.status === 'OPEN');
+      const monthJobs = getMonthJobsRecords();
+      const empMap = new Map(employees.map(e => [String(e.id), e]));
+
+      document.getElementById('printPeriodMeta').textContent = `${from} → ${to}`;
+      document.getElementById('printGeneratedAt').textContent = new Date().toLocaleString();
+
+      const summaryItems = [
+        [t('kpiTotalEmp'), filteredEmp.length],
+        [t('kpiP'), counts.P],
+        [t('kpiJBFS'), counts.JBFS],
+        [t('kpi30'), counts['30']],
+        [t('kpiAL'), counts.AL],
+        [t('kpiSL'), counts.SL],
+        [t('kpiAB'), counts.AB],
+        [t('kpiOpenJobs'), openJobs.length]
+      ];
+
+      document.getElementById('printSummaryCards').innerHTML = summaryItems.map(([lbl, val]) => `
+        <div class="border border-slate-300 rounded p-2 bg-slate-50">
+          <div class="text-[10px] font-bold text-slate-600">${escapeHtml(lbl)}</div>
+          <div class="text-sm font-extrabold text-slate-900">${escapeHtml(val)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('printOpenJobsBody').innerHTML = openJobs.length
+        ? openJobs.map(j => {
+            const crewStr = j.crewIds.map(id => {
+              const e = empMap.get(String(id));
+              return e ? `[${e.id}] ${e.name}` : id;
+            }).join(', ');
+            const notesStr = j.messages.map(m => {
+              const atts = (m.attachments || []).map(a => a.name).join(', ');
+              return `${m.text}${atts ? ' (' + atts + ')' : ''}`;
+            }).join(' | ') || '-';
+            return `
+              <tr>
+                <td class="p-1.5 border font-bold">${escapeHtml(j.wbs)}</td>
+                <td class="p-1.5 border font-bold">${escapeHtml(j.rig)}</td>
+                <td class="p-1.5 border text-center">${j.size ? escapeHtml(j.size) + '"' : '-'}</td>
+                <td class="p-1.5 border">${escapeHtml(j.schedule.replace('T', ' '))}</td>
+                <td class="p-1.5 border">${escapeHtml(crewStr)}</td>
+                <td class="p-1.5 border">${escapeHtml(notesStr)}</td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="6" class="p-3 border text-center text-slate-500">-</td></tr>`;
+
+      document.getElementById('printMonthJobsBody').innerHTML = monthJobs.length
+        ? monthJobs.map(r => `
+            <tr>
+              <td class="p-1.5 border font-bold">${escapeHtml(r.wbs)}</td>
+              <td class="p-1.5 border font-bold">${escapeHtml(r.rig)}</td>
+              <td class="p-1.5 border text-center">${r.size !== '-' ? escapeHtml(r.size) + '"' : '-'}</td>
+              <td class="p-1.5 border">${escapeHtml(r.dateSched)}</td>
+              <td class="p-1.5 border text-center">${escapeHtml(r.status)}</td>
+              <td class="p-1.5 border">${escapeHtml(r.crewInfo)}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="6" class="p-3 border text-center text-slate-500">-</td></tr>`;
+
+      window.print();
     }
 
     /* ==================== IMPORT SAPESCO ANNUAL TIMESHEET + EMPLOYEES/PHONES ==================== */
@@ -2147,9 +2654,7 @@
       const idx = MONTH_NAMES.indexOf(s);
       if (idx >= 0) return idx + 1;
       const shortMap = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
-      const prefix3 = s.slice(0, 3);
-      if (shortMap[prefix3]) return shortMap[prefix3];
-      return null;
+      return shortMap[s.slice(0, 3)] || null;
     }
 
     function normalizeCode(val) {
@@ -2166,13 +2671,10 @@
       const logBox = document.getElementById('importStatusLog');
       const scope = document.getElementById('importSheetScope')?.value || 'latest_year';
       const file = fileInput?.files?.[0];
-      if (!file) {
-        showToast('اختر ملف Excel أو CSV أولاً');
-        return;
-      }
+      if (!file) return;
 
       logBox.classList.remove('hidden');
-      logBox.innerHTML = '⏳ جاري قراءة الملف ومطابقة الصفوف وأرقام الـ WBS...';
+      logBox.innerHTML = '⏳ ...';
 
       const reader = new FileReader();
       reader.onload = async function (e) {
@@ -2264,7 +2766,7 @@
                 }
                 updatedEmpCount++;
               }
-              logs.push(`• شيت [${sheetName}]: تم تحديث/إضافة ${updatedEmpCount} موظف وأرقام هواتفهم وتصنيفاتهم.`);
+              logs.push(`• [${sheetName}]: ${updatedEmpCount} employees`);
               continue;
             }
 
@@ -2276,15 +2778,10 @@
             let dayHeaderRowIdx = -1;
             for (let r = 0; r < Math.min(25, matrix.length); r++) {
               const row = matrix[r] || [];
-              if (row.some(cell => parseMonthIndex(cell) !== null)) {
-                monthRowIdx = r;
-              }
+              if (row.some(cell => parseMonthIndex(cell) !== null)) monthRowIdx = r;
               const dayNumsCount = row.filter(cell => typeof cell === 'number' || (/^\d{1,2}$/.test(String(cell).trim()) && Number(cell) >= 1 && Number(cell) <= 31)).length;
-              if (dayNumsCount >= 10 && dayHeaderRowIdx === -1) {
-                dayHeaderRowIdx = r;
-              }
+              if (dayNumsCount >= 10 && dayHeaderRowIdx === -1) dayHeaderRowIdx = r;
             }
-
             if (dayHeaderRowIdx === -1) continue;
 
             const monthMarkers = [];
@@ -2304,8 +2801,7 @@
               const rawD = dayRow[c];
               const dNum = Number(String(rawD).trim());
               if (rawD !== '' && !Number.isNaN(dNum) && dNum >= 1 && dNum <= 31) {
-                const prevCol = c - 1;
-                const prevD = Number(String(dayRow[prevCol] || '').trim());
+                const prevD = Number(String(dayRow[c - 1] || '').trim());
                 if (dNum === 30 && prevD === 31) continue;
                 dayColsMap.set(c, { month: currentMonth, day: dNum });
               }
@@ -2358,8 +2854,7 @@
                 if (code || cleanWbs) {
                   const dateIso = `${sheetYear}-${String(md.month).padStart(2, '0')}-${String(md.day).padStart(2, '0')}`;
                   const mappedRig = cleanWbs ? resolveRigName(cleanWbs, '') : '';
-                  const cleanRigVal = mappedRig && !mappedRig.includes('غير') ? mappedRig : '';
-                  upsertEntryInMemory(entryIndexMap, rawIdA, dateIso, code || (cleanWbs ? '30' : ''), cleanWbs, cleanRigVal);
+                  upsertEntryInMemory(entryIndexMap, rawIdA, dateIso, code || (cleanWbs ? '30' : ''), cleanWbs, mappedRig, '');
                   sheetEntriesCount++;
                 }
               });
@@ -2368,7 +2863,7 @@
             }
 
             uiState.year = sheetYear;
-            logs.push(`• شيت [${sheetName}] (${sheetYear}): تم استيراد ${sheetEntriesCount} سجل يوم + أرقام WBS بنجاح.`);
+            logs.push(`• [${sheetName}] (${sheetYear}): ${sheetEntriesCount} entries`);
           }
 
           entries = entries.filter(Boolean);
@@ -2378,21 +2873,19 @@
           initDates();
           renderAll();
 
-          logBox.innerHTML = logs.join('<br/>') || 'تمت القراءة بنجاح.';
-          showToast('تم استيراد بيانات التايم شيت والـ WBS بنجاح');
+          logBox.innerHTML = logs.join('<br/>') || 'OK';
+          showToast('OK');
         } catch (err) {
-          logBox.innerHTML = `<span class="text-rose-600 font-bold">خطأ أثناء قراءة الملف: ${escapeHtml(err.message)}</span>`;
+          logBox.innerHTML = `<span class="text-rose-600 font-bold">${escapeHtml(err.message)}</span>`;
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
-    /* ==================== EXPORT SAME COMPANY FORMAT (12 MONTHS + DUAL ROWS) ==================== */
     function exportCompanyFormatExcel() {
       const year = uiState.year || 2026;
       const monthDays = [31, (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
       const totalCols = 8 + (12 * 38);
-
       const makeEmptyRow = () => Array(totalCols).fill('');
 
       const rows = [];
@@ -2400,29 +2893,6 @@
       r1[0] = year;
       r1[1] = 'PLEASE USE ONE OF THE FOLLOWING CODES TO REPORT ACTIVITY';
       rows.push(r1);
-
-      const legend = [
-        ['P', 'PRESENT'],
-        ['AB', 'ABSENT'],
-        ['AL', 'PAID VACATION'],
-        ['SL', 'SICK LEAVE'],
-        ['UL', 'Unpaid Leave'],
-        ['EL', 'Exam Leave'],
-        ['PL', 'Paternity Leave'],
-        ['HL', 'Hajj Leave'],
-        ['MAL', 'Marriage Leave'],
-        ['JBFS', 'FIELD BONUS WITH FOOD ALLOWANCE'],
-        ['30', 'FIELD BONUS WITOUT FOOD ALLOWANCE'],
-        ['FA', 'Only Food Allowance '],
-        ['YJBFA', 'Yard Bonus with FA'],
-        ['TR', 'Training']
-      ];
-      legend.forEach(([k, v]) => {
-        const lr = makeEmptyRow();
-        lr[1] = k;
-        lr[2] = v;
-        rows.push(lr);
-      });
 
       const monthHeaderRow = makeEmptyRow();
       const dayHeaderRow = makeEmptyRow();
@@ -2440,10 +2910,7 @@
         const startCol = 8 + (m * 38);
         monthColMap.push({ month: m + 1, startCol });
         monthHeaderRow[startCol] = MONTH_NAMES[m];
-
-        for (let d = 1; d <= 31; d++) {
-          dayHeaderRow[startCol + d - 1] = d;
-        }
+        for (let d = 1; d <= 31; d++) dayHeaderRow[startCol + d - 1] = d;
         dayHeaderRow[startCol + 32] = 30;
         dayHeaderRow[startCol + 33] = 'JBFS';
         dayHeaderRow[startCol + 34] = 'FA';
@@ -2459,11 +2926,9 @@
         if (en) entryMap.set(`${en.empId}__${en.date}`, en);
       });
 
-      const filteredEmp = getFilteredEmployees();
-      filteredEmp.forEach(emp => {
+      getFilteredEmployees().forEach(emp => {
         const codeRow = makeEmptyRow();
         const wbsRow = makeEmptyRow();
-
         codeRow[0] = emp.id;
         codeRow[1] = emp.name;
         codeRow[2] = emp.position || '';
@@ -2472,7 +2937,6 @@
         codeRow[5] = emp.department || 'TRS - SAPESCO';
         codeRow[6] = emp.area || 'KSA';
         codeRow[7] = normalizeContractType(emp.contractType, emp.status);
-
         wbsRow[0] = emp.id;
         wbsRow[1] = emp.name;
 
@@ -2493,9 +2957,7 @@
               else if (up === 'SL') cSl++;
               else if (up === 'AL') cAl++;
             }
-            if (rec.wbs) {
-              wbsRow[startCol + d - 1] = /^\d+$/.test(rec.wbs) ? Number(rec.wbs) : rec.wbs;
-            }
+            if (rec.wbs) wbsRow[startCol + d - 1] = /^\d+$/.test(rec.wbs) ? Number(rec.wbs) : rec.wbs;
           }
           codeRow[startCol + 32] = c30;
           codeRow[startCol + 33] = cJbfs;
@@ -2512,7 +2974,6 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, `TRS-SAPESCO-${year} TimeSheet`);
       XLSX.writeFile(wb, `TRS-SAPESCO-${year}-TimeSheet-Export.xlsx`);
-      showToast('تم تصدير ملف التايم شيت بنفس فورمات الشركة (12 شهر + WBS)');
     }
 
     function exportSummaryToExcel() {
@@ -2525,7 +2986,7 @@
     function exportToPDF() {
       const element = document.getElementById('printableDaysReport');
       if (!element || typeof html2pdf === 'undefined') {
-        window.print();
+        triggerExecutivePrint();
         return;
       }
       html2pdf().set({
@@ -2537,7 +2998,6 @@
       }).from(element).save();
     }
 
-    /* ==================== SHAREPOINT IMPORT & EXPORT ONLY ==================== */
     function saveSharePointConfig() {
       config.sharepointUrl = document.getElementById('sharepointUrl').value.trim();
       saveState();
@@ -2547,13 +3007,9 @@
       const url = document.getElementById('sharepointUrl').value.trim();
       const msg = document.getElementById('syncResultMsg');
       msg.classList.remove('hidden');
-      if (!url) {
-        msg.textContent = 'يرجى إدخال رابط SharePoint URL أولاً';
-        return;
-      }
+      if (!url) return;
       config.sharepointUrl = url;
       saveState();
-      msg.textContent = '⏳ جاري الاستيراد من SharePoint...';
       try {
         const res = await fetch(url, { method: 'GET' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -2565,10 +3021,9 @@
         await saveState();
         populateEmployeeSelect();
         renderAll();
-        msg.textContent = `✅ تم استيراد البيانات من SharePoint بنجاح (${employees.length} موظف، ${entries.length} سجل)`;
-        showToast('تم الاستيراد من SharePoint بنجاح');
+        msg.textContent = `✅ Imported (${employees.length} employees, ${entries.length} entries)`;
       } catch (err) {
-        msg.textContent = `❌ تعذر الاستيراد من SharePoint: ${err.message}`;
+        msg.textContent = `❌ ${err.message}`;
       }
     }
 
@@ -2576,13 +3031,9 @@
       const url = document.getElementById('sharepointUrl').value.trim();
       const msg = document.getElementById('syncResultMsg');
       msg.classList.remove('hidden');
-      if (!url) {
-        msg.textContent = 'يرجى إدخال رابط SharePoint URL أولاً';
-        return;
-      }
+      if (!url) return;
       config.sharepointUrl = url;
       saveState();
-      msg.textContent = '⏳ جاري التصدير إلى SharePoint...';
       try {
         const res = await fetch(url, {
           method: 'POST',
@@ -2597,10 +3048,9 @@
           })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        msg.textContent = `✅ تم تصدير التايم شيت والـ WBS إلى SharePoint بنجاح`;
-        showToast('تم التصدير إلى SharePoint بنجاح');
+        msg.textContent = `✅ Exported to SharePoint`;
       } catch (err) {
-        msg.textContent = `❌ تعذر التصدير إلى SharePoint: ${err.message}`;
+        msg.textContent = `❌ ${err.message}`;
       }
     }
 
@@ -2624,19 +3074,19 @@
       renderEntriesTable(filteredEntries);
       renderSummaryPage(filteredEmp, filteredEntries);
       renderOpsJobs();
+      renderMonthJobsRecord();
       renderRigsRegistry();
       renderPobReport();
     }
 
     (async function initApp() {
       await loadState();
-      applyTheme();
-      applyLanguage();
+      populateSizeSelects();
+      applyTranslations();
       populateEmployeeSelect();
       onEmployeeSelect();
       initDates();
       updateComputedCode();
-      switchPageTab(uiState.activeTab || 'days');
       renderAll();
     })();
 
