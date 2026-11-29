@@ -1,143 +1,1238 @@
-// Copy and paste into your <script> block to enable In Country / Outside Country on AL / UL / VACATION in POB
-const RIG_BONUS_CODES = new Set(['30', 'JBFS', 'JPFS', 'YJBFA']);
-const VACATION_CODES = new Set(['AL', 'UL', 'VAC', 'VACATION']);
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1322" />
+  <title>FieldTime TRS Enterprise — Operations, Timesheet &amp; POB Dispatch</title>
+  <style>
+    :root {
+      --bg-main: #070d18;
+      --bg-panel: #0e1726;
+      --bg-card: #131f33;
+      --bg-input: #0a1220;
+      --border: #23344d;
+      --text: #e6eef8;
+      --muted: #8fa3bd;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
 
-function getEmployeeDayPob(emp, dateIso, entryMap) {
-  const rec = entryMap.get(`${emp.id}__${dateIso}`);
-  const code = rec ? String(rec.code || '').toUpperCase().trim() : '';
-  const wbs = rec ? String(rec.wbs || '').trim() : '';
-  const isBonusOnRig = RIG_BONUS_CODES.has(code);
-  const isVacation = VACATION_CODES.has(code);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-  if (isBonusOnRig) {
-    const rigName = typeof resolveRigName === 'function' ? resolveRigName(wbs, rec?.rig || '') : (rec?.rig || wbs || 'Rig');
-    const sizeTxt = rec?.size ? ` [${rec.size}"]` : '';
-    return {
-      code: code || '-',
-      wbs: wbs || '-',
-      isOnRig: true,
-      isVacation: false,
-      vacLocation: '',
-      pobLocation: `${rigName}${sizeTxt}`,
-      pobPlain: `${rigName}${sizeTxt}`
-    };
-  }
+    body {
+      background: var(--bg-main);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-  if (isVacation) {
-    const vacLoc = rec?.vacLocation === 'OUTSIDE' ? 'OUTSIDE' : 'IN';
-    const label = vacLoc === 'OUTSIDE' ? 'Outside Country' : 'In Country';
-    return {
-      code,
-      wbs: wbs || '-',
-      isOnRig: false,
-      isVacation: true,
-      vacLocation: vacLoc,
-      pobLocation: label,
-      pobPlain: label
-    };
-  }
+    /* Top Header */
+    header {
+      background: linear-gradient(90deg, #0b1322 0%, #13233d 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
 
-  return {
-    code: code || '-',
-    wbs: wbs || '-',
-    isOnRig: false,
-    isVacation: false,
-    vacLocation: '',
-    pobLocation: 'Dammam',
-    pobPlain: 'Dammam'
-  };
-}
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-async function updatePobVacationLocation(empId, dateIso, vacLoc) {
-  const normalizedLoc = vacLoc === 'OUTSIDE' ? 'OUTSIDE' : 'IN';
-  const idx = entries.findIndex(x => x && String(x.empId) === String(empId) && x.date === dateIso);
-  if (idx >= 0) {
-    entries[idx].vacLocation = normalizedLoc;
-  } else {
-    entries.push({
-      id: `${empId}_${dateIso}`,
-      empId: String(empId),
-      date: dateIso,
-      code: 'AL',
-      wbs: '',
-      size: '',
-      rig: '',
-      revenue: '',
-      vacLocation: normalizedLoc
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 15px;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-pill {
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    .sync-pill.offline {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    /* Navigation Tabs */
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px 0;
+      background: #0a111e;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 8px 8px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-panel);
+      color: var(--accent);
+      border-color: var(--border);
+    }
+
+    /* Main Container */
+    main {
+      padding: 16px 20px;
+      flex: 1;
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Panels & Toolbars */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input, select, textarea {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button.btn {
+      background: #172742;
+      color: var(--text);
+      border: 1px solid #2d4670;
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    button.btn:hover {
+      background: #1f3559;
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    button.btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.btn-success {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--green);
+      color: #86efac;
+    }
+
+    button.btn-success:hover {
+      background: rgba(34, 197, 94, 0.28);
+    }
+
+    button.btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 920px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #111d30;
+      color: #cbd5e1;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    tr:hover td {
+      background: rgba(56, 189, 248, 0.04);
+    }
+
+    /* Company & Status Badges */
+    .badge {
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .comp-NESR { background: rgba(14, 165, 233, 0.16); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.4); }
+    .comp-SAPESCO { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .comp-GID { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
+
+    .st-RIG { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .st-WORKSHOP { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .st-STANDBY { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .st-OFF { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .st-LEAVE { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+
+    /* Semi-Monthly Matrix Grid */
+    .matrix-table {
+      min-width: 1180px;
+      font-size: 11.5px;
+    }
+
+    .matrix-table th, .matrix-table td {
+      padding: 6px 5px;
+      text-align: center;
+    }
+
+    .matrix-table td.sticky-col, .matrix-table th.sticky-col {
+      position: sticky;
+      left: 0;
+      background: #0f1a2c;
+      text-align: left;
+      padding-left: 10px;
+      z-index: 6;
+      border-right: 1px solid var(--border);
+    }
+
+    .day-cell {
+      cursor: pointer;
+      user-select: none;
+      font-weight: 700;
+      border-radius: 4px;
+      min-width: 28px;
+      display: inline-block;
+      padding: 3px 0;
+    }
+
+    .code-R { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .code-W { background: rgba(14, 165, 233, 0.22); color: #7dd3fc; }
+    .code-S { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .code-O { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+    .code-L { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+    /* Dispatch & Sync Split Layout */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .split-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    textarea.whatsapp-preview {
+      width: 100%;
+      min-height: 290px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #13233d;
+      border: 1px solid var(--accent);
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 99;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">FT</div>
+      <div>
+        <h1>FieldTime TRS Enterprise</h1>
+        <p>NESR &bull; SAPESCO &bull; GID Operations, Semi-Monthly Timesheet &amp; Daily POB Roster</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="sync-status-pill" class="sync-pill offline">Local Storage Mode (Ready to Sync)</span>
+      <button class="btn" id="btn-export-csv">Export Excel / CSV</button>
+      <button class="btn btn-primary" id="btn-sync-now">Sync Cloud / Sheet</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="tab-pob">Daily POB &amp; Rig Roster</button>
+    <button class="tab-btn" data-tab="tab-timesheet">Semi-Monthly Timesheet (1–15 / 16–31)</button>
+    <button class="tab-btn" data-tab="tab-dispatch">WhatsApp Crew Dispatch</button>
+    <button class="tab-btn" data-tab="tab-settings">Personnel, WBS &amp; Sync Setup</button>
+  </nav>
+
+  <main>
+    <!-- KPI BAR -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Crew Roster</div>
+        <div class="kpi-val" id="kpi-total">0</div>
+        <div class="kpi-sub" id="kpi-comp-split">NESR: 0 | SAPESCO: 0 | GID: 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active on Rig (POB)</div>
+        <div class="kpi-val" id="kpi-rig" style="color:#86efac;">0</div>
+        <div class="kpi-sub">Deployed across active rigs</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dammam Workshop / Yard</div>
+        <div class="kpi-val" id="kpi-workshop" style="color:#7dd3fc;">0</div>
+        <div class="kpi-sub">Tool prep, CRT &amp; Tong maintenance</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Standby / Ready Pool</div>
+        <div class="kpi-val" id="kpi-standby" style="color:#fcd34d;">0</div>
+        <div class="kpi-sub">Available for immediate callout</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Rotation Off / Leave</div>
+        <div class="kpi-val" id="kpi-off" style="color:#cbd5e1;">0</div>
+        <div class="kpi-sub">Scheduled rest / vacation</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: DAILY POB & RIG ROSTER -->
+    <section id="tab-pob" class="tab-pane active">
+      <div class="panel">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label style="font-size:12px;color:var(--muted);font-weight:600;">Operation Date:</label>
+            <input type="date" id="op-date" />
+            <select id="filter-company">
+              <option value="ALL">All Companies (NESR / SAPESCO / GID)</option>
+              <option value="NESR">NESR</option>
+              <option value="SAPESCO">SAPESCO</option>
+              <option value="GID">GID</option>
+            </select>
+            <select id="filter-rig">
+              <option value="ALL">All Rigs &amp; Locations</option>
+            </select>
+            <input type="text" id="filter-search" placeholder="Search name, ID, role, WBS..." />
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-success" id="btn-mark-all-rig">Set Filtered to RIG</button>
+            <button class="btn btn-primary" id="btn-save-pob">Save Daily Roster</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Emp ID</th>
+                <th>Full Name</th>
+                <th>Company</th>
+                <th>Role / Position</th>
+                <th>Assigned Rig / Location</th>
+                <th>WBS / Cost Code</th>
+                <th>Shift</th>
+                <th>Daily Status</th>
+                <th>Remarks / Job Ticket</th>
+              </tr>
+            </thead>
+            <tbody id="pob-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SEMI-MONTHLY TIMESHEET MATRIX -->
+    <section id="tab-timesheet" class="tab-pane">
+      <div class="panel">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label style="font-size:12px;color:var(--muted);font-weight:600;">Month:</label>
+            <input type="month" id="ts-month" />
+            <select id="ts-period">
+              <option value="P1">Period 1 (Day 1 – 15)</option>
+              <option value="P2">Period 2 (Day 16 – End of Month)</option>
+            </select>
+            <span style="font-size:11.5px;color:var(--muted);">
+              Click any day cell to cycle:
+              <strong style="color:#86efac;">R</strong>=Rig,
+              <strong style="color:#7dd3fc;">W</strong>=Workshop,
+              <strong style="color:#fcd34d;">S</strong>=Standby,
+              <strong style="color:#94a3b8;">O</strong>=Off,
+              <strong style="color:#fca5a5;">L</strong>=Leave
+            </span>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn" id="btn-autofill-period">Sync Current POB to Today's Column</button>
+            <button class="btn btn-primary" id="btn-export-ts-csv">Export Period Timesheet CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="matrix-table">
+            <thead id="matrix-thead"></thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WHATSAPP CREW DISPATCH -->
+    <section id="tab-dispatch" class="tab-pane">
+      <div class="split-2">
+        <div class="panel">
+          <h3 style="font-size:14px;">Dispatch Message Builder</h3>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Target Rig / Job</label>
+              <select id="dispatch-rig"></select>
+            </div>
+            <div class="form-field">
+              <label>Operation / Casing Size</label>
+              <input type="text" id="dispatch-job" value='13 3/8" & 9 5/8" Casing Running (CRT + Power Tong)' />
+            </div>
+            <div class="form-field">
+              <label>Departure / Gathering Time</label>
+              <input type="text" id="dispatch-time" value="05:30 AM from Dammam Base" />
+            </div>
+            <div class="form-field">
+              <label>Supervisor Contact</label>
+              <input type="text" id="dispatch-sup" value="Mohamed Aboyonis (Senior TRS Ops Supervisor)" />
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-primary" id="btn-generate-wa">Generate Dispatch Summary</button>
+            <button class="btn btn-success" id="btn-copy-wa">Copy Message</button>
+            <button class="btn" id="btn-open-wa">Open WhatsApp Web / App</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:14px;">WhatsApp Ready Dispatch Text</h3>
+          <textarea id="wa-output" class="whatsapp-preview"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PERSONNEL, WBS & SYNC SETTINGS -->
+    <section id="tab-settings" class="tab-pane">
+      <div class="split-2">
+        <div class="panel">
+          <h3 style="font-size:14px;">Add New Crew Member</h3>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Employee ID / Badge</label>
+              <input type="text" id="new-id" placeholder="e.g., NESR-109" />
+            </div>
+            <div class="form-field">
+              <label>Full Name</label>
+              <input type="text" id="new-name" placeholder="Full Name" />
+            </div>
+            <div class="form-field">
+              <label>Company</label>
+              <select id="new-company">
+                <option value="NESR">NESR</option>
+                <option value="SAPESCO">SAPESCO</option>
+                <option value="GID">GID</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Position / Role</label>
+              <input type="text" id="new-role" placeholder="e.g., TRS Specialist / Tong Operator" />
+            </div>
+            <div class="form-field">
+              <label>Default Rig / Location</label>
+              <input type="text" id="new-rig" value="AD-30 Khafji" />
+            </div>
+            <div class="form-field">
+              <label>Default WBS Code</label>
+              <input type="text" id="new-wbs" value="WBS-KJO-AD30" />
+            </div>
+          </div>
+          <div>
+            <button class="btn btn-primary" id="btn-add-emp">Add to Master Roster</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:14px;">Google Apps Script &amp; SharePoint / Excel Integration</h3>
+          <div class="form-field">
+            <label>Google Apps Script Web App Endpoint URL (for live Google Sheets sync)</label>
+            <input type="url" id="gas-url" placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" />
+          </div>
+          <div class="form-field">
+            <label>SharePoint / OneDrive Workbook Reference URL</label>
+            <input type="url" id="sp-url" placeholder="https://company.sharepoint.com/sites/TRS/Shared%20Documents/..." />
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-primary" id="btn-save-endpoints">Save Endpoints</button>
+            <button class="btn btn-danger" id="btn-reset-demo">Reset Default Sample Crew</button>
+          </div>
+          <p style="font-size:11.5px;color:var(--muted);line-height:1.5;">
+            Note: All roster edits, daily POB logs, and semi-monthly attendance matrices are saved automatically in browser/desktop local storage and pushed as JSON payloads whenever you click <strong>Sync Cloud / Sheet</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT MASTER DATA (NESR, SAPESCO, GID + RIGS & WBS)
+    // =========================================================================
+    const RIG_LIST = [
+      { name: 'AD-30 Khafji', wbs: 'WBS-KJO-AD30' },
+      { name: 'HP-700 Aramco UR', wbs: 'WBS-UR-HP700' },
+      { name: 'HP-702 Jafurah', wbs: 'WBS-JAF-HP702' },
+      { name: 'HP-703 Jafurah', wbs: 'WBS-JAF-HP703' },
+      { name: 'H&P FlexRig-4', wbs: 'WBS-ARAMCO-FLX4' },
+      { name: 'Dammam TRS Workshop', wbs: 'WBS-BASE-DMM' },
+      { name: 'Standby / Rotation Off', wbs: 'WBS-STBY-00' }
+    ];
+
+    const DEFAULT_EMPLOYEES = [
+      { id: 'NESR-001', name: 'Mohamed Aboyonis', company: 'NESR', role: 'Senior TRS Ops Supervisor', rig: 'Dammam TRS Workshop', wbs: 'WBS-BASE-DMM', shift: 'Day', status: 'WORKSHOP', remarks: 'Office & Rig Dispatch Supervision' },
+      { id: 'NESR-014', name: 'Ahmed Al-Qahtani', company: 'NESR', role: 'TRS Field Supervisor', rig: 'AD-30 Khafji', wbs: 'WBS-KJO-AD30', shift: 'Day', status: 'RIG', remarks: '13 3/8" Casing Job' },
+      { id: 'NESR-022', name: 'Mahmoud Hassan', company: 'NESR', role: 'CRT / Torque-Turn Specialist', rig: 'HP-700 Aramco UR', wbs: 'WBS-UR-HP700', shift: 'Day', status: 'RIG', remarks: 'ConTech CT-3000 & CRT' },
+      { id: 'SAP-103', name: 'Tariq Al-Otaibi', company: 'SAPESCO', role: 'Lead Hydraulic Tong Operator', rig: 'AD-30 Khafji', wbs: 'WBS-KJO-AD30', shift: 'Night', status: 'RIG', remarks: '18 5/8" Buttress Makeup' },
+      { id: 'SAP-108', name: 'Karim Abdelrahman', company: 'SAPESCO', role: 'TRS Technician / Stabber', rig: 'HP-700 Aramco UR', wbs: 'WBS-UR-HP700', shift: 'Day', status: 'RIG', remarks: 'Running Crew A' },
+      { id: 'SAP-115', name: 'Faisal Al-Harbi', company: 'SAPESCO', role: 'Floorman / Rig Hand', rig: 'HP-702 Jafurah', wbs: 'WBS-JAF-HP702', shift: 'Day', status: 'RIG', remarks: 'Batch Drilling Support' },
+      { id: 'GID-204', name: 'Rami Mansour', company: 'GID', role: 'TRS Specialist', rig: 'H&P FlexRig-4', wbs: 'WBS-ARAMCO-FLX4', shift: 'Day', status: 'RIG', remarks: 'TDS Casing Drive System' },
+      { id: 'GID-211', name: 'Saeed Al-Ghamdi', company: 'GID', role: 'Tong & HPU Mechanic', rig: 'Dammam TRS Workshop', wbs: 'WBS-BASE-DMM', shift: 'Day', status: 'WORKSHOP', remarks: 'HPU & Load Cell Calibration' },
+      { id: 'NESR-031', name: 'Omar Farouk', company: 'NESR', role: 'TRS Operator', rig: 'Standby / Rotation Off', wbs: 'WBS-STBY-00', shift: 'Day', status: 'STANDBY', remarks: 'Ready for HP-703 callout' },
+      { id: 'SAP-121', name: 'Nasser Al-Dosari', company: 'SAPESCO', role: 'TRS Crewman', rig: 'Standby / Rotation Off', wbs: 'WBS-STBY-00', shift: 'Day', status: 'OFF', remarks: 'Scheduled 28/14 Rotation Off' }
+    ];
+
+    const STATUS_CODES = ['R', 'W', 'S', 'O', 'L'];
+    const STORAGE_KEY = 'fieldtime_trs_enterprise_v2';
+
+    let appData = loadState();
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function currentMonthISO() {
+      return new Date().toISOString().slice(0, 7);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('Storage load fallback:', e);
+      }
+      return {
+        employees: JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES)),
+        matrix: {}, // key: `${month}_${empId}_${day}` -> 'R'|'W'|'S'|'O'|'L'
+        gasUrl: '',
+        spUrl: ''
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 2. INITIALIZE CONTROLS & TABS
+    // =========================================================================
+    const opDateInput = document.getElementById('op-date');
+    const tsMonthInput = document.getElementById('ts-month');
+    const tsPeriodSelect = document.getElementById('ts-period');
+    const filterCompany = document.getElementById('filter-company');
+    const filterRig = document.getElementById('filter-rig');
+    const filterSearch = document.getElementById('filter-search');
+
+    opDateInput.value = todayISO();
+    tsMonthInput.value = currentMonthISO();
+    tsPeriodSelect.value = new Date().getDate() <= 15 ? 'P1' : 'P2';
+    document.getElementById('gas-url').value = appData.gasUrl || '';
+    document.getElementById('sp-url').value = appData.spUrl || '';
+
+    function updateSyncPill() {
+      const pill = document.getElementById('sync-status-pill');
+      if (appData.gasUrl) {
+        pill.textContent = 'Google Sheet Endpoint Configured';
+        pill.classList.remove('offline');
+      } else {
+        pill.textContent = 'Local Storage Mode (Ready to Sync)';
+        pill.classList.add('offline');
+      }
+    }
+
+    function populateRigSelectors() {
+      const rigNames = RIG_LIST.map((r) => r.name);
+      filterRig.innerHTML = '<option value="ALL">All Rigs &amp; Locations</option>' +
+        rigNames.map((r) => `<option value="${r}">${r}</option>`).join('');
+
+      const dispatchRig = document.getElementById('dispatch-rig');
+      dispatchRig.innerHTML = rigNames
+        .filter((r) => r !== 'Standby / Rotation Off')
+        .map((r) => `<option value="${r}">${r}</option>`)
+        .join('');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'tab-timesheet') renderMatrix();
+        if (btn.dataset.tab === 'tab-dispatch') generateWhatsAppText();
+      });
     });
-  }
-  await saveState();
-  renderAll();
-  if (typeof showToast === 'function') {
-    showToast(normalizedLoc === 'OUTSIDE' ? 'Set to Outside Country' : 'Set to In Country');
-  }
-}
 
-function renderPobReport() {
-  const tbody = document.getElementById('pobTableBody');
-  const dateIso = document.getElementById('pobDatePicker')?.value || new Date().toISOString().slice(0, 10);
-  const filteredEmp = typeof getFilteredEmployees === 'function' ? getFilteredEmployees() : employees;
+    // =========================================================================
+    // 3. KPI & DAILY POB ROSTER RENDERING
+    // =========================================================================
+    function updateKPIs() {
+      const emps = appData.employees;
+      const nesr = emps.filter((e) => e.company === 'NESR').length;
+      const sapesco = emps.filter((e) => e.company === 'SAPESCO').length;
+      const gid = emps.filter((e) => e.company === 'GID').length;
 
-  const entryMap = new Map();
-  entries.forEach(en => {
-    if (en && en.date === dateIso) {
-      entryMap.set(`${en.empId}__${en.date}`, en);
+      const onRig = emps.filter((e) => e.status === 'RIG').length;
+      const ws = emps.filter((e) => e.status === 'WORKSHOP').length;
+      const stby = emps.filter((e) => e.status === 'STANDBY').length;
+      const off = emps.filter((e) => e.status === 'OFF' || e.status === 'LEAVE').length;
+
+      document.getElementById('kpi-total').textContent = emps.length;
+      document.getElementById('kpi-comp-split').textContent = `NESR: ${nesr} | SAPESCO: ${sapesco} | GID: ${gid}`;
+      document.getElementById('kpi-rig').textContent = onRig;
+      document.getElementById('kpi-workshop').textContent = ws;
+      document.getElementById('kpi-standby').textContent = stby;
+      document.getElementById('kpi-off').textContent = off;
     }
-  });
 
-  let onRigCount = 0;
-  let dammamCount = 0;
-  let inCountryCount = 0;
-  let outsideCountryCount = 0;
-  const activeWbsSet = new Set();
+    function getFilteredEmployees() {
+      const comp = filterCompany.value;
+      const rig = filterRig.value;
+      const q = filterSearch.value.trim().toLowerCase();
 
-  tbody.innerHTML = filteredEmp.map(emp => {
-    const pob = getEmployeeDayPob(emp, dateIso, entryMap);
-    if (pob.isOnRig) {
-      onRigCount++;
-    } else if (pob.isVacation) {
-      if (pob.vacLocation === 'OUTSIDE') outsideCountryCount++;
-      else inCountryCount++;
-    } else {
-      dammamCount++;
+      return appData.employees.filter((emp) => {
+        if (comp !== 'ALL' && emp.company !== comp) return false;
+        if (rig !== 'ALL' && emp.rig !== rig) return false;
+        if (q) {
+          const hay = `${emp.id} ${emp.name} ${emp.role} ${emp.rig} ${emp.wbs}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
     }
-    if (pob.wbs !== '-') activeWbsSet.add(pob.wbs);
 
-    let badgeHtml = '';
-    if (pob.isOnRig) {
-      badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-full font-extrabold text-[11px] bg-purple-100 text-purple-800">🛢️ ${escapeHtml(pob.pobLocation)}</span>`;
-    } else if (pob.isVacation) {
-      const isOutside = pob.vacLocation === 'OUTSIDE';
-      badgeHtml = `
-        <select onchange="updatePobVacationLocation('${escapeJs(emp.id)}', '${dateIso}', this.value)"
-          class="px-2.5 py-1 rounded-full font-extrabold text-[11px] border cursor-pointer ${
-            isOutside ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-amber-100 text-amber-800 border-amber-300'
-          }">
-          <option value="IN" ${!isOutside ? 'selected' : ''}>🇸🇦 In Country</option>
-          <option value="OUTSIDE" ${isOutside ? 'selected' : ''}>✈️ Outside Country</option>
-        </select>
+    function renderPOBTable() {
+      updateKPIs();
+      const tbody = document.getElementById('pob-tbody');
+      const filtered = getFilteredEmployees();
+
+      tbody.innerHTML = filtered
+        .map((emp) => {
+          const rigOptions = RIG_LIST.map(
+            (r) => `<option value="${r.name}" ${emp.rig === r.name ? 'selected' : ''}>${r.name}</option>`
+          ).join('');
+
+          return `
+            <tr data-id="${emp.id}">
+              <td><strong>${emp.id}</strong></td>
+              <td>${emp.name}</td>
+              <td><span class="badge comp-${emp.company}">${emp.company}</span></td>
+              <td>${emp.role}</td>
+              <td>
+                <select class="row-rig" data-id="${emp.id}">
+                  ${rigOptions}
+                </select>
+              </td>
+              <td><input type="text" class="row-wbs" data-id="${emp.id}" value="${emp.wbs}" style="width:135px;" /></td>
+              <td>
+                <select class="row-shift" data-id="${emp.id}">
+                  <option value="Day" ${emp.shift === 'Day' ? 'selected' : ''}>Day</option>
+                  <option value="Night" ${emp.shift === 'Night' ? 'selected' : ''}>Night</option>
+                </select>
+              </td>
+              <td>
+                <select class="row-status st-${emp.status}" data-id="${emp.id}">
+                  <option value="RIG" ${emp.status === 'RIG' ? 'selected' : ''}>RIG (Active POB)</option>
+                  <option value="WORKSHOP" ${emp.status === 'WORKSHOP' ? 'selected' : ''}>WORKSHOP</option>
+                  <option value="STANDBY" ${emp.status === 'STANDBY' ? 'selected' : ''}>STANDBY</option>
+                  <option value="OFF" ${emp.status === 'OFF' ? 'selected' : ''}>ROTATION OFF</option>
+                  <option value="LEAVE" ${emp.status === 'LEAVE' ? 'selected' : ''}>LEAVE</option>
+                </select>
+              </td>
+              <td><input type="text" class="row-remarks" data-id="${emp.id}" value="${emp.remarks || ''}" style="width:190px;" /></td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      // Attach inline listeners
+      tbody.querySelectorAll('.row-rig').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const emp = appData.employees.find((x) => x.id === e.target.dataset.id);
+          if (!emp) return;
+          emp.rig = e.target.value;
+          const foundRig = RIG_LIST.find((r) => r.name === emp.rig);
+          if (foundRig) emp.wbs = foundRig.wbs;
+          if (emp.rig === 'Dammam TRS Workshop') emp.status = 'WORKSHOP';
+          else if (emp.rig === 'Standby / Rotation Off') emp.status = 'STANDBY';
+          else emp.status = 'RIG';
+          saveState();
+          renderPOBTable();
+        });
+      });
+
+      tbody.querySelectorAll('.row-wbs').forEach((inp) => {
+        inp.addEventListener('change', (e) => {
+          const emp = appData.employees.find((x) => x.id === e.target.dataset.id);
+          if (emp) {
+            emp.wbs = e.target.value;
+            saveState();
+          }
+        });
+      });
+
+      tbody.querySelectorAll('.row-shift').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const emp = appData.employees.find((x) => x.id === e.target.dataset.id);
+          if (emp) {
+            emp.shift = e.target.value;
+            saveState();
+          }
+        });
+      });
+
+      tbody.querySelectorAll('.row-status').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const emp = appData.employees.find((x) => x.id === e.target.dataset.id);
+          if (emp) {
+            emp.status = e.target.value;
+            saveState();
+            renderPOBTable();
+          }
+        });
+      });
+
+      tbody.querySelectorAll('.row-remarks').forEach((inp) => {
+        inp.addEventListener('change', (e) => {
+          const emp = appData.employees.find((x) => x.id === e.target.dataset.id);
+          if (emp) {
+            emp.remarks = e.target.value;
+            saveState();
+          }
+        });
+      });
+    }
+
+    filterCompany.addEventListener('change', renderPOBTable);
+    filterRig.addEventListener('change', renderPOBTable);
+    filterSearch.addEventListener('input', renderPOBTable);
+
+    document.getElementById('btn-mark-all-rig').addEventListener('click', () => {
+      const filtered = getFilteredEmployees();
+      filtered.forEach((emp) => {
+        emp.status = 'RIG';
+      });
+      saveState();
+      renderPOBTable();
+      showToast(`Updated ${filtered.length} crew members to RIG status.`);
+    });
+
+    document.getElementById('btn-save-pob').addEventListener('click', () => {
+      saveState();
+      showToast(`Daily POB Roster saved for ${opDateInput.value}.`);
+    });
+
+    // =========================================================================
+    // 4. SEMI-MONTHLY TIMESHEET MATRIX (1-15 / 16-31)
+    // =========================================================================
+    function getDaysInPeriod(monthStr, period) {
+      const [y, m] = monthStr.split('-').map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      const start = period === 'P1' ? 1 : 16;
+      const end = period === 'P1' ? 15 : lastDay;
+      const days = [];
+      for (let d = start; d <= end; d++) days.push(d);
+      return days;
+    }
+
+    function defaultCodeForEmp(emp) {
+      if (emp.status === 'RIG') return 'R';
+      if (emp.status === 'WORKSHOP') return 'W';
+      if (emp.status === 'STANDBY') return 'S';
+      if (emp.status === 'LEAVE') return 'L';
+      return 'O';
+    }
+
+    function renderMatrix() {
+      const monthStr = tsMonthInput.value || currentMonthISO();
+      const period = tsPeriodSelect.value;
+      const days = getDaysInPeriod(monthStr, period);
+
+      const thead = document.getElementById('matrix-thead');
+      const tbody = document.getElementById('matrix-tbody');
+
+      thead.innerHTML = `
+        <tr>
+          <th class="sticky-col">Employee / Company</th>
+          <th>WBS</th>
+          ${days.map((d) => `<th>${String(d).padStart(2, '0')}</th>`).join('')}
+          <th>Rig Days</th>
+          <th>Total Paid</th>
+        </tr>
       `;
-    } else {
-      badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-full font-extrabold text-[11px] bg-sky-100 text-sky-800">🏢 ${escapeHtml(pob.pobLocation)}</span>`;
+
+      tbody.innerHTML = appData.employees
+        .map((emp) => {
+          let rigDays = 0;
+          let paidDays = 0;
+          const cells = days
+            .map((d) => {
+              const key = `${monthStr}_${emp.id}_${d}`;
+              const code = appData.matrix[key] || defaultCodeForEmp(emp);
+              if (code === 'R') rigDays++;
+              if (code === 'R' || code === 'W' || code === 'S') paidDays++;
+              return `
+                <td>
+                  <span class="day-cell code-${code}" data-key="${key}" data-code="${code}">${code}</span>
+                </td>
+              `;
+            })
+            .join('');
+
+          return `
+            <tr>
+              <td class="sticky-col">
+                <strong>${emp.name}</strong>
+                <span class="badge comp-${emp.company}" style="margin-left:5px;">${emp.company}</span>
+              </td>
+              <td>${emp.wbs}</td>
+              ${cells}
+              <td><strong style="color:#86efac;">${rigDays}</strong></td>
+              <td><strong>${paidDays}</strong></td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      tbody.querySelectorAll('.day-cell').forEach((cell) => {
+        cell.addEventListener('click', () => {
+          const cur = cell.dataset.code;
+          const next = STATUS_CODES[(STATUS_CODES.indexOf(cur) + 1) % STATUS_CODES.length];
+          appData.matrix[cell.dataset.key] = next;
+          saveState();
+          renderMatrix();
+        });
+      });
     }
 
-    return `
-      <tr class="border-b dark:border-slate-800">
-        <td class="p-2 border font-bold">${escapeHtml(emp.id)}</td>
-        <td class="p-2 border font-bold">${escapeHtml(emp.name)}</td>
-        <td class="p-2 border">${escapeHtml(emp.position || '-')}</td>
-        <td class="p-2 border text-[11px]">${escapeHtml(emp.workSite || 'FIELD')} • ${escapeHtml(emp.contractType || 'DIRECT EMPLOYEE')}</td>
-        <td class="p-2 border text-center font-bold">${escapeHtml(pob.code)}</td>
-        <td class="p-2 border text-center font-bold">${escapeHtml(pob.wbs)}</td>
-        <td class="p-2 border text-center">${badgeHtml}</td>
-      </tr>
-    `;
-  }).join('');
+    tsMonthInput.addEventListener('change', renderMatrix);
+    tsPeriodSelect.addEventListener('change', renderMatrix);
 
-  if (document.getElementById('pobTotalCount')) document.getElementById('pobTotalCount').textContent = filteredEmp.length;
-  if (document.getElementById('pobOnRigCount')) document.getElementById('pobOnRigCount').textContent = onRigCount;
-  if (document.getElementById('pobDammamCount')) document.getElementById('pobDammamCount').textContent = dammamCount;
-  if (document.getElementById('pobInCountryCount')) document.getElementById('pobInCountryCount').textContent = inCountryCount;
-  if (document.getElementById('pobOutsideCountryCount')) document.getElementById('pobOutsideCountryCount').textContent = outsideCountryCount;
-  if (document.getElementById('pobActiveWbsCount')) document.getElementById('pobActiveWbsCount').textContent = activeWbsSet.size;
-}
+    document.getElementById('btn-autofill-period').addEventListener('click', () => {
+      const dateVal = opDateInput.value || todayISO();
+      const monthStr = dateVal.slice(0, 7);
+      const dayNum = Number(dateVal.slice(8, 10));
+      appData.employees.forEach((emp) => {
+        appData.matrix[`${monthStr}_${emp.id}_${dayNum}`] = defaultCodeForEmp(emp);
+      });
+      saveState();
+      renderMatrix();
+      showToast(`Synced current POB statuses into day ${dayNum} of ${monthStr}.`);
+    });
+
+    // =========================================================================
+    // 5. WHATSAPP CREW DISPATCH GENERATOR
+    // =========================================================================
+    function generateWhatsAppText() {
+      const rig = document.getElementById('dispatch-rig').value;
+      const job = document.getElementById('dispatch-job').value;
+      const depTime = document.getElementById('dispatch-time').value;
+      const sup = document.getElementById('dispatch-sup').value;
+      const dateStr = opDateInput.value || todayISO();
+
+      const crew = appData.employees.filter((e) => e.rig === rig && e.status === 'RIG');
+      const rigObj = RIG_LIST.find((r) => r.name === rig);
+      const wbs = rigObj ? rigObj.wbs : 'N/A';
+
+      const lines = [
+        `*TRS RIG CREW DISPATCH — ${rig.toUpperCase()}*`,
+        `Date: ${dateStr}`,
+        `WBS Code: ${wbs}`,
+        `Operation: ${job}`,
+        `Mobilization: ${depTime}`,
+        ``,
+        `*Assigned POB Crew (${crew.length}):*`
+      ];
+
+      if (crew.length === 0) {
+        lines.push(`- No crew currently marked as RIG for ${rig}.`);
+      } else {
+        crew.forEach((c, idx) => {
+          lines.push(`${idx + 1}. ${c.name} [${c.company}] — ${c.role} (${c.shift} Shift)`);
+        });
+      }
+
+      lines.push(``);
+      lines.push(`*HSE & Readiness Checklist:*`);
+      lines.push(`- Full PPE, H2S monitors, & JSA reviewed prior to rig floor entry`);
+      lines.push(`- Load cell calibration cert & dump valve function verified`);
+      lines.push(`- Supervisor: ${sup}`);
+
+      document.getElementById('wa-output').value = lines.join('\n');
+    }
+
+    document.getElementById('btn-generate-wa').addEventListener('click', generateWhatsAppText);
+    document.getElementById('dispatch-rig').addEventListener('change', generateWhatsAppText);
+
+    document.getElementById('btn-copy-wa').addEventListener('click', async () => {
+      const text = document.getElementById('wa-output').value;
+      await navigator.clipboard.writeText(text);
+      showToast('WhatsApp dispatch message copied to clipboard.');
+    });
+
+    document.getElementById('btn-open-wa').addEventListener('click', () => {
+      const text = encodeURIComponent(document.getElementById('wa-output').value);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    });
+
+    // =========================================================================
+    // 6. EXCEL / CSV EXPORT & CLOUD SYNC
+    // =========================================================================
+    function downloadCSV(filename, rows) {
+      const csvContent = rows
+        .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const dateStr = opDateInput.value || todayISO();
+      const rows = [
+        ['Date', 'Emp ID', 'Full Name', 'Company', 'Role', 'Rig / Location', 'WBS', 'Shift', 'Status', 'Remarks'],
+        ...appData.employees.map((e) => [dateStr, e.id, e.name, e.company, e.role, e.rig, e.wbs, e.shift, e.status, e.remarks])
+      ];
+      downloadCSV(`FieldTime_POB_Roster_${dateStr}.csv`, rows);
+      showToast('Exported Daily POB Roster CSV for Excel.');
+    });
+
+    document.getElementById('btn-export-ts-csv').addEventListener('click', () => {
+      const monthStr = tsMonthInput.value || currentMonthISO();
+      const period = tsPeriodSelect.value;
+      const days = getDaysInPeriod(monthStr, period);
+      const header = ['Emp ID', 'Name', 'Company', 'WBS', ...days.map((d) => `Day_${d}`), 'Rig_Days', 'Total_Paid'];
+      const rows = [header];
+
+      appData.employees.forEach((emp) => {
+        let rigDays = 0;
+        let paidDays = 0;
+        const dayCodes = days.map((d) => {
+          const code = appData.matrix[`${monthStr}_${emp.id}_${d}`] || defaultCodeForEmp(emp);
+          if (code === 'R') rigDays++;
+          if (code === 'R' || code === 'W' || code === 'S') paidDays++;
+          return code;
+        });
+        rows.push([emp.id, emp.name, emp.company, emp.wbs, ...dayCodes, rigDays, paidDays]);
+      });
+
+      downloadCSV(`FieldTime_Timesheet_${monthStr}_${period}.csv`, rows);
+      showToast(`Exported ${monthStr} (${period}) Timesheet CSV.`);
+    });
+
+    document.getElementById('btn-sync-now').addEventListener('click', async () => {
+      saveState();
+      if (!appData.gasUrl) {
+        showToast('Saved locally. Add a Google Apps Script Web App URL in Settings to push to Google Sheets.');
+        return;
+      }
+      try {
+        const res = await fetch(appData.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncFieldTime',
+            date: opDateInput.value,
+            employees: appData.employees,
+            matrix: appData.matrix
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast('Successfully synced FieldTime POB & Timesheet to Google Sheets.');
+      } catch (err) {
+        showToast(`Saved locally. Cloud sync error: ${err.message}`);
+      }
+    });
+
+    // =========================================================================
+    // 7. PERSONNEL & SETTINGS HANDLERS
+    // =========================================================================
+    document.getElementById('btn-add-emp').addEventListener('click', () => {
+      const id = document.getElementById('new-id').value.trim();
+      const name = document.getElementById('new-name').value.trim();
+      const company = document.getElementById('new-company').value;
+      const role = document.getElementById('new-role').value.trim() || 'TRS Specialist';
+      const rig = document.getElementById('new-rig').value.trim() || 'AD-30 Khafji';
+      const wbs = document.getElementById('new-wbs').value.trim() || 'WBS-KJO-AD30';
+
+      if (!id || !name) {
+        showToast('Please enter both Employee ID and Full Name.');
+        return;
+      }
+
+      appData.employees.push({
+        id,
+        name,
+        company,
+        role,
+        rig,
+        wbs,
+        shift: 'Day',
+        status: rig === 'Dammam TRS Workshop' ? 'WORKSHOP' : 'RIG',
+        remarks: 'Added via FieldTime Enterprise'
+      });
+      saveState();
+      renderPOBTable();
+      document.getElementById('new-id').value = '';
+      document.getElementById('new-name').value = '';
+      showToast(`Added ${name} (${company}) to master roster.`);
+    });
+
+    document.getElementById('btn-save-endpoints').addEventListener('click', () => {
+      appData.gasUrl = document.getElementById('gas-url').value.trim();
+      appData.spUrl = document.getElementById('sp-url').value.trim();
+      saveState();
+      updateSyncPill();
+      showToast('Integration endpoints saved.');
+    });
+
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      appData.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+      appData.matrix = {};
+      saveState();
+      renderPOBTable();
+      renderMatrix();
+      showToast('Restored default NESR / SAPESCO / GID roster.');
+    });
+
+    // Boot
+    populateRigSelectors();
+    updateSyncPill();
+    renderPOBTable();
+    renderMatrix();
+    generateWhatsAppText();
+  </script>
+</body>
+</html>
