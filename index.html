@@ -85,6 +85,7 @@
           📤 تصدير فورمات الشركة (12 شهر)
         </button>
         <button type="button" onclick="openModal('codesModal')" id="codesBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition" data-i18n="codesBtn">🔣 الرموز</button>
+        <button type="button" onclick="clearSiteData()" id="clearDataBtn" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition" data-i18n="clearBtn">🧹 مسح بيانات الموقع</button>
         <button type="button" onclick="openModal('syncModal')" id="spBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           🔗 SharePoint Import / Export
         </button>
@@ -985,6 +986,8 @@
       CONFIG: 'ft_trs_config_v4',
       UI: 'ft_trs_ui_v4'
     };
+    // Older keys this site used before; read once and removed by loadState.
+    const LEGACY_KEYS = ['ft_trs_entries_v3', 'ft_trs_employees_v3', 'ft_trs_jobs_v1', 'ft_trs_ops_jobs_v1'];
 
     const up = (v) => String(v ?? '').trim().toUpperCase();
     /** Company code after aliases (e.g. a company's old spelling → its current code). */
@@ -1029,6 +1032,9 @@
         kpiP: 'حضور (P)',
         kpiBonusFood: 'بونص + أكل ({bonusFood})',
         codesBtn: '🔣 الرموز',
+        clearBtn: '🧹 مسح بيانات الموقع',
+        clearConfirm: 'سيتم حذف كل ما حفظه هذا الموقع في هذا المتصفح: الموظفون والحفارات والأيام والجوبات والرموز والإعدادات. لن تتأثر بيانات تطبيقات أخرى. لا يمكن التراجع. هل تريد المتابعة؟',
+        clearDone: 'تم مسح بيانات الموقع. التطبيق يبدأ فارغاً.',
         codesTitle: '🔣 رموز التايم شيت للشركة',
         codesHelp: 'كل شركة تحدد رموزها الخاصة لأيام البونص والأكل. لا توجد رموز شركة مدمجة. الأسماء البديلة تقرأ الرموز القديمة (مثلاً القديم = الجديد).',
         codesSave: '💾 حفظ الرموز',
@@ -1161,6 +1167,9 @@
         kpiP: 'Present (P)',
         kpiBonusFood: 'Bonus + food ({bonusFood})',
         codesBtn: '🔣 Codes',
+        clearBtn: '🧹 Clear site data',
+        clearConfirm: 'This deletes everything this site saved in this browser: employees, rigs, days, jobs, codes and settings. Other apps\' data is not touched. This cannot be undone. Continue?',
+        clearDone: 'Site data cleared. The app now starts empty.',
         codesTitle: '🔣 Company timesheet codes',
         codesHelp: 'Each company sets its own codes for bonus and food days. No company codes are built in. Aliases read older spellings (OLD = NEW).',
         codesSave: '💾 Save codes',
@@ -1477,7 +1486,7 @@
 
     async function loadState() {
       try {
-        ['ft_trs_entries_v3', 'ft_trs_employees_v3', 'ft_trs_jobs_v1', 'ft_trs_ops_jobs_v1'].forEach(k => {
+        LEGACY_KEYS.forEach(k => {
           try { localStorage.removeItem(k); } catch {}
         });
 
@@ -1495,6 +1504,18 @@
         const savedJobs = await idbGet('opsJobs');
         const savedRigs = await idbGet('rigsList');
 
+        if (config.startEmpty) {
+          // After "Clear this site's data": open empty, no sample rigs/employees/days.
+          employees = (Array.isArray(savedEmps) ? savedEmps : []).map(e => ({
+            ...e,
+            workSite: normalizeWorkSite(e.workSite || e.category),
+            contractType: normalizeContractType(e.contractType, e.status)
+          }));
+          entries = Array.isArray(savedEntries) ? savedEntries : [];
+          opsJobs = Array.isArray(savedJobs) ? savedJobs : [];
+          rigsList = (Array.isArray(savedRigs) ? savedRigs : []).map(r => ({ ...r, name: formatRigWithClient(r.name, r.client) }));
+          return;
+        }
         employees = Array.isArray(savedEmps) && savedEmps.length
           ? savedEmps.map(e => ({
               ...e,
@@ -3294,6 +3315,35 @@
       renderAll();
     }
 
+    /**
+     * Wipes only this site's own saved data: its localStorage keys (STORAGE_KEYS + LEGACY_KEYS)
+     * and its own IndexedDB store (IDB_NAME). Other apps on the same origin (e.g. the ops app's
+     * "ops:*" keys, its "ops-files" database and caches) are never touched — no localStorage.clear().
+     */
+    async function clearSiteData() {
+      if (!confirm(t('clearConfirm'))) return;
+      const keep = { lang: uiState.lang, theme: uiState.theme };
+      try { [...Object.values(STORAGE_KEYS), ...LEGACY_KEYS].forEach(k => localStorage.removeItem(k)); } catch {}
+      try {
+        const db = await openAppDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (err) {
+        console.warn('IndexedDB clear warning:', err);
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify({ startEmpty: true }));
+        localStorage.setItem(STORAGE_KEYS.UI, JSON.stringify(keep));
+        sessionStorage.setItem('ft_trs_cleared', '1');
+      } catch {}
+      location.reload();
+    }
+
     function closeModal(id) {
       document.getElementById(id)?.classList.add('hidden');
     }
@@ -3788,6 +3838,7 @@
       initDates();
       updateComputedCode();
       renderAll();
+      try { if (sessionStorage.getItem('ft_trs_cleared')) { sessionStorage.removeItem('ft_trs_cleared'); showToast(t('clearDone')); } } catch {}
     })();
 
     if ('serviceWorker' in navigator) {
