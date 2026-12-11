@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FieldTime TRS Enterprise | SAPESCO • NESR • GID</title>
+  <title>FieldTime TRS Enterprise</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -22,10 +22,10 @@
     .code-UL { background: #fef9c3; color: #854d0e; }
     .code-OFF { background: #e2e8f0; color: #334155; }
     .code-AB, .code-A { background: #fee2e2; color: #991b1b; }
-    .code-30 { background: #f3e8ff; color: #6b21a8; }
-    .code-FA { background: #ffedd5; color: #9a3412; }
-    .code-JBFS, .code-JPFS { background: #cffafe; color: #155e75; border: 1px solid #06b6d4; }
-    .code-YJBFA { background: #e0e7ff; color: #3730a3; }
+    .code-bonus { background: #f3e8ff; color: #6b21a8; }
+    .code-food { background: #ffedd5; color: #9a3412; }
+    .code-bonusFood { background: #cffafe; color: #155e75; border: 1px solid #06b6d4; }
+    .code-yardBonusFood { background: #e0e7ff; color: #3730a3; }
     .code-TR { background: #fce7f3; color: #9d174d; }
     .code-EMPTY { background: #f8fafc; color: #94a3b8; border: 1px dashed #cbd5e1; }
     .dark .code-EMPTY { background: #1e293b; color: #64748b; border: 1px dashed #475569; }
@@ -68,7 +68,7 @@
         <div class="w-10 h-10 rounded-xl bg-sky-500 flex items-center justify-center font-extrabold text-lg">FT</div>
         <div>
           <h1 id="appTitle" class="text-lg font-extrabold tracking-wide">FieldTime TRS Enterprise</h1>
-          <p id="appSubtitle" class="text-xs text-slate-300">مرجع التايم شيت السنوي (كود + WBS لكل يوم) + POB اليومي + العمليات • SAPESCO | NESR | GID</p>
+          <p id="appSubtitle" class="text-xs text-slate-300">مرجع التايم شيت السنوي (كود + WBS لكل يوم) + POB اليومي + العمليات</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -84,6 +84,7 @@
         <button type="button" onclick="exportCompanyFormatExcel()" id="exportCompanyBtn" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           📤 تصدير فورمات الشركة (12 شهر)
         </button>
+        <button type="button" onclick="openModal('codesModal')" id="codesBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition" data-i18n="codesBtn">🔣 الرموز</button>
         <button type="button" onclick="openModal('syncModal')" id="spBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
           🔗 SharePoint Import / Export
         </button>
@@ -104,11 +105,11 @@
         <div id="kpiP" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-cyan-200 dark:border-cyan-900">
-        <div class="text-xs text-cyan-700 dark:text-cyan-400 font-bold" data-i18n="kpiJBFS">بونص + أكل (JBFS)</div>
-        <div id="kpiJBFS" class="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-1">0</div>
+        <div class="text-xs text-cyan-700 dark:text-cyan-400 font-bold" data-i18n="kpiBonusFood">بونص + أكل ({bonusFood})</div>
+        <div id="kpiBonusFood" class="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-purple-200 dark:border-purple-900">
-        <div class="text-xs text-purple-700 dark:text-purple-400 font-bold" data-i18n="kpi30">بونص فيلد (30)</div>
+        <div class="text-xs text-purple-700 dark:text-purple-400 font-bold" data-i18n="kpi30">بونص فيلد ({bonus})</div>
         <div id="kpi30" class="text-xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">0</div>
       </div>
       <div class="bg-white dark:bg-slate-900 p-3 rounded-xl shadow-sm border border-blue-200 dark:border-blue-900">
@@ -142,7 +143,7 @@
           🛠️ 3. صفحة العمليات (WBS Jobs & Crew)
         </button>
         <button type="button" id="tabPobBtn" onclick="switchPageTab('pob')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-          🛢️ 4. POB اليومي (الرجات / دمام)
+          🛢️ 4. POB اليومي (الرجات / القاعدة)
         </button>
         <button type="button" id="tabAnalyticsBtn" onclick="switchPageTab('analytics')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           📈 5. Analytics (Size • Client • Crew)
@@ -257,7 +258,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="rigClientLabel">الرج والعميل (Rig & Client)</label>
-              <input type="text" id="entryRig" list="rigsDatalist" placeholder="HP-700 ARAMCO UR" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
+              <input type="text" id="entryRig" list="rigsDatalist" placeholder="Rig 1 - Client A" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
               <datalist id="rigsDatalist"></datalist>
             </div>
           </div>
@@ -276,11 +277,11 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="dayCodeLabel">كود اليوم في التايم شيت</label>
             <select id="entryBaseStatus" onchange="updateComputedCode()" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white">
-              <option value="30">30 - Field Bonus without FA</option>
-              <option value="JBFS">JBFS - Field Bonus with FA</option>
+              <option data-code="bonus" data-label="Field bonus"></option>
+              <option data-code="bonusFood" data-label="Field bonus + food"></option>
               <option value="P">P - Present / حضور</option>
-              <option value="FA">FA - Only Food Allowance</option>
-              <option value="YJBFA">YJBFA - Yard Bonus with FA</option>
+              <option data-code="food" data-label="Food allowance only"></option>
+              <option data-code="yardBonusFood" data-label="Yard bonus + food"></option>
               <option value="AL">AL - Paid Vacation / إجازة</option>
               <option value="SL">SL - Sick Leave / مرضية</option>
               <option value="UL">UL - Unpaid Leave</option>
@@ -294,14 +295,14 @@
             <div class="flex items-center gap-3">
               <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                 <input type="checkbox" id="chkFood" onchange="updateComputedCode()" class="w-4 h-4 rounded text-sky-600" />
-                <span data-i18n="foodFA">أكل (FA)</span>
+                <span data-i18n="foodFA">أكل ({food})</span>
               </label>
               <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                 <input type="checkbox" id="chkBonus30" onchange="updateComputedCode()" class="w-4 h-4 rounded text-purple-600" />
-                <span data-i18n="bonus30">بونص (30)</span>
+                <span data-i18n="bonus30">بونص ({bonus})</span>
               </label>
             </div>
-            <span id="computedCodePreview" class="code-badge code-30">30</span>
+            <span id="computedCodePreview" class="code-badge code-P">P</span>
           </div>
 
           <button type="button" onclick="saveTimesheetEntry()" id="saveEntryBtn" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl shadow transition">
@@ -320,14 +321,14 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="deptCompany">Department / الشركة</label>
-              <input type="text" id="empCompany" value="TRS - SAPESCO" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white" />
+              <input type="text" id="empCompany" value="" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Name *</label>
-              <input type="text" id="empName" placeholder="Abdullah Essia AL-Abadi" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
+              <input type="text" id="empName" placeholder="Employee name" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="phoneLabel">رقم الهاتف</label>
@@ -417,7 +418,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="deptFilterLabel">القسم / الشركة</label>
-              <input type="text" id="filterCompany" oninput="renderAll()" placeholder="SAPESCO..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
+              <input type="text" id="filterCompany" oninput="renderAll()" placeholder="TRS - Client A..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-2 text-xs dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="searchFilterLabel">بحث الاسم / ID / WBS</label>
@@ -484,10 +485,10 @@
             <span class="text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap" data-i18n="quickBrush">كود الضغط السريع:</span>
             <select id="quickBrushCode" class="border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold dark:bg-slate-800 dark:text-white">
               <option value="CYCLE">CYCLE</option>
-              <option value="30">30 (Field Bonus)</option>
-              <option value="JBFS">JBFS (Bonus + FA)</option>
+              <option data-code="bonus" data-label="Field bonus" data-short></option>
+              <option data-code="bonusFood" data-label="Bonus + food" data-short></option>
               <option value="P">P (Present)</option>
-              <option value="FA">FA (Food Only)</option>
+              <option data-code="food" data-label="Food only" data-short></option>
               <option value="AL">AL (Vacation)</option>
               <option value="SL">SL (Sick)</option>
               <option value="AB">AB (Absent)</option>
@@ -524,10 +525,10 @@
             <p id="daysReportSubtitle" class="text-xs text-slate-500 dark:text-slate-400">الفترة المحددة</p>
           </div>
           <div class="text-xs font-bold flex flex-wrap gap-1">
-            <span class="code-badge code-30">30</span>
-            <span class="code-badge code-JBFS">JBFS</span>
+            <span class="code-badge code-bonus" data-code="bonus"></span>
+            <span class="code-badge code-bonusFood" data-code="bonusFood"></span>
             <span class="code-badge code-P">P</span>
-            <span class="code-badge code-FA">FA</span>
+            <span class="code-badge code-food" data-code="food"></span>
             <span class="code-badge code-AL">AL</span>
             <span class="code-badge code-SL">SL</span>
             <span class="code-badge code-AB">AB</span>
@@ -584,9 +585,9 @@
                 <th class="p-2.5 border border-slate-700">Position</th>
                 <th class="p-2.5 border border-slate-700">Site / Type</th>
                 <th class="p-2.5 border border-slate-700 text-center">P</th>
-                <th class="p-2.5 border border-slate-700 text-center">JBFS</th>
-                <th class="p-2.5 border border-slate-700 text-center">30</th>
-                <th class="p-2.5 border border-slate-700 text-center">FA</th>
+                <th class="p-2.5 border border-slate-700 text-center" data-code="bonusFood"></th>
+                <th class="p-2.5 border border-slate-700 text-center" data-code="bonus"></th>
+                <th class="p-2.5 border border-slate-700 text-center" data-code="food"></th>
                 <th class="p-2.5 border border-slate-700 text-center">AL</th>
                 <th class="p-2.5 border border-slate-700 text-center">SL</th>
                 <th class="p-2.5 border border-slate-700 text-center">AB</th>
@@ -621,7 +622,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="rigClientLabel">الرج والعميل (Rig & Client)</label>
-            <input type="text" id="newJobRig" list="rigsDatalist" placeholder="HP-700 ARAMCO UR" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white" />
+            <input type="text" id="newJobRig" list="rigsDatalist" placeholder="Rig 1 - Client A" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="pipeSizeLabel">مقاس المواسير (Size)</label>
@@ -638,8 +639,8 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="jobCodePush">كود التايم شيت عند الترحيل</label>
             <select id="newJobCode" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold dark:bg-slate-800 dark:text-white">
-              <option value="30">30 - Field Bonus</option>
-              <option value="JBFS">JBFS - Bonus + FA</option>
+              <option data-code="bonus" data-label="Field bonus"></option>
+              <option data-code="bonusFood" data-label="Bonus + food"></option>
               <option value="P">P - Present</option>
             </select>
           </div>
@@ -655,7 +656,7 @@
           <div class="space-y-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="jobNoteLabel">رسالة الميعاد / التعليمات الأولية للأفراد</label>
-              <textarea id="newJobNote" rows="3" placeholder="Rig HP-700 ARAMCO UR - 7 in. / 13 3/8 in. casing..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800 dark:text-white"></textarea>
+              <textarea id="newJobNote" rows="3" placeholder="Rig 1 - Client A - 7 in. / 13 3/8 in. casing..." class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs dark:bg-slate-800 dark:text-white"></textarea>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="jobAttachLabel">إرفاق ملفات للجوب (Attachments: PDF / صور / برامج)</label>
@@ -726,7 +727,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b dark:border-slate-800 pb-3">
           <div>
             <h2 class="text-base font-extrabold text-slate-900 dark:text-white" data-i18n="rigsTitle">🛢️ قائمة الرجات والعملاء (Rigs & Clients) وربط أرقام الـ WBS</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="rigsSub">أضف رجاً مرتبطاً بالعميل مثل (AD-30 KHAFJI ، HP-700 ARAMCO UR) واربطه برقم WBS</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="rigsSub">أضف رجاً مرتبطاً بالعميل مثل (Rig 1 - Client A ، Rig 2 - Client B) واربطه برقم WBS</p>
           </div>
           <span id="rigsCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">0</span>
         </div>
@@ -738,7 +739,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="clientLabel">العميل / المنطقة (Client)</label>
-            <input type="text" id="newRigClient" placeholder="KHAFJI / ARAMCO UR" class="w-full border border-emerald-400 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-emerald-300" />
+            <input type="text" id="newRigClient" placeholder="Client A" class="w-full border border-emerald-400 rounded-lg px-3 py-2 text-xs font-bold dark:bg-slate-800 dark:text-emerald-300" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1" data-i18n="newRigWbsLabel">رقم WBS المرتبط (اختياري)</label>
@@ -757,7 +758,7 @@
       <section id="printablePobReport" class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4 no-print">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b dark:border-slate-800 pb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white" data-i18n="pobTitle">📍 كشف POB اليومي (حالة الموظف: داخل رج حسب WBS والبونص أم دمام)</h2>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white" data-i18n="pobTitle">📍 كشف POB اليومي (حالة الموظف: داخل رج حسب WBS والبونص أم القاعدة)</h2>
             <p id="pobReportSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">-</p>
           </div>
 
@@ -780,12 +781,12 @@
             <div id="pobTotalCount" class="text-lg font-extrabold">0</div>
           </div>
           <div class="bg-purple-50 dark:bg-purple-950/30 p-3 rounded-xl border border-purple-200 dark:border-purple-900">
-            <div class="text-[11px] text-purple-700 dark:text-purple-300 font-bold" data-i18n="pobOnRigLbl">في رج (بونص 30 / JBFS)</div>
+            <div class="text-[11px] text-purple-700 dark:text-purple-300 font-bold" data-i18n="pobOnRigLbl">في رج ({bonus} / {bonusFood})</div>
             <div id="pobOnRigCount" class="text-lg font-extrabold text-purple-700 dark:text-purple-300">0</div>
           </div>
           <div class="bg-sky-50 dark:bg-sky-950/30 p-3 rounded-xl border border-sky-200 dark:border-sky-900">
-            <div class="text-[11px] text-sky-700 dark:text-sky-300 font-bold" data-i18n="pobDammamLbl">في دمام (غير موجود في رج)</div>
-            <div id="pobDammamCount" class="text-lg font-extrabold text-sky-700 dark:text-sky-300">0</div>
+            <div class="text-[11px] text-sky-700 dark:text-sky-300 font-bold" data-i18n="pobBaseLbl">في القاعدة (غير موجود في رج)</div>
+            <div id="pobBaseCount" class="text-lg font-extrabold text-sky-700 dark:text-sky-300">0</div>
           </div>
           <div class="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-xl border border-amber-200 dark:border-amber-900">
             <div class="text-[11px] text-amber-700 dark:text-amber-300 font-bold" data-i18n="pobWbsLbl">أرقام WBS النشطة اليوم</div>
@@ -916,6 +917,27 @@
     </div>
   </div>
 
+  <!-- Company day codes (per company; nothing built in) -->
+  <div id="codesModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-3 shadow-2xl border dark:border-slate-700">
+      <div class="flex justify-between items-center border-b dark:border-slate-800 pb-2">
+        <h3 class="text-base font-extrabold" data-i18n="codesTitle">🔣 رموز التايم شيت للشركة</h3>
+        <button type="button" onclick="closeModal('codesModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="codesHelp"></p>
+      <div class="grid grid-cols-2 gap-3 text-xs font-bold">
+        <label>Field bonus <input id="codeBonus" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 dark:bg-slate-800 uppercase" dir="ltr" /></label>
+        <label>Bonus + food <input id="codeBonusFood" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 dark:bg-slate-800 uppercase" dir="ltr" /></label>
+        <label>Food only <input id="codeFood" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 dark:bg-slate-800 uppercase" dir="ltr" /></label>
+        <label>Yard bonus + food <input id="codeYardBonusFood" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 dark:bg-slate-800 uppercase" dir="ltr" /></label>
+      </div>
+      <label class="block text-xs font-bold">Aliases (OLD = NEW, one per line)
+        <textarea id="codeAliases" rows="3" class="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 dark:bg-slate-800 font-mono uppercase" dir="ltr"></textarea>
+      </label>
+      <button type="button" onclick="saveCodes()" class="w-full bg-sky-600 hover:bg-sky-500 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow" data-i18n="codesSave">💾 حفظ الرموز</button>
+    </div>
+  </div>
+
   <!-- SharePoint Import / Export Modal (with Local File Fallback) -->
   <div id="syncModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl border dark:border-slate-700">
@@ -929,7 +951,7 @@
       </div>
       <div class="bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5">
         <label class="block text-xs font-bold text-emerald-700 dark:text-emerald-300">
-          Or pick local Excel/CSV file directly (TRS-SAPESCO-2026 TimeSheet.xlsx):
+          Or pick local Excel/CSV file directly (company timesheet .xlsx / .csv):
         </label>
         <input type="file" id="modalLocalFileInput" accept=".xlsx,.xls,.csv" onchange="importLocalFileFromModal(this)" class="w-full text-xs" />
       </div>
@@ -948,7 +970,14 @@
   <script>
     const MONTH_NAMES = ['january','february','march','april','may','june','july','august','september','october','november','december'];
     const PIPE_SIZES = ['2 3/8', '2 7/8', '3.5', '4.5', '5.5', '7', '7 5/8', '10 3/4', '13 3/8', '18 5/8', '24', '30'];
-    const ALL_ACTIVITY_CODES = ['30', 'JBFS', 'P', 'FA', 'AL', 'SL', 'AB', 'OFF', 'TR', 'UL'];
+    // Day codes are per company (🔣 Codes): nothing company-specific is built in. Neutral defaults below.
+    const CODE_DEFAULTS = { bonus: 'B', bonusFood: 'BF', food: 'F', yardBonusFood: 'YBF', aliases: {} };
+    const CODE_ROLES = ['bonus', 'bonusFood', 'food', 'yardBonusFood'];
+    let CODES = { ...CODE_DEFAULTS };
+    let ALL_ACTIVITY_CODES = [];
+    let STATUS_CYCLE = [];
+    let WORK_CODES = new Set();
+    let RIG_BONUS_CODES = new Set();
 
     const IDB_NAME = 'FieldTimeTRS_Enterprise_DB';
     const IDB_STORE = 'app_state';
@@ -957,13 +986,40 @@
       UI: 'ft_trs_ui_v4'
     };
 
-    const STATUS_CYCLE = ['', '30', 'JBFS', 'P', 'FA', 'AL', 'SL', 'AB', 'OFF'];
-    const WORK_CODES = new Set(['P', 'JBFS', 'JPFS', '30', 'FA', 'YJBFA', 'TR']);
-    const RIG_BONUS_CODES = new Set(['30', 'JBFS', 'JPFS', 'YJBFA']);
+    const up = (v) => String(v ?? '').trim().toUpperCase();
+    /** Company code after aliases (e.g. a company's old spelling → its current code). */
+    function canonCode(code) { const c = up(code); return up(CODES.aliases[c] || c); }
+    /** Role of a code: bonus / bonusFood / food / yardBonusFood, or '' for the generic statuses. */
+    function codeRole(code) { const c = canonCode(code); return CODE_ROLES.find(r => up(CODES[r]) === c) || ''; }
+    function applyCodes(saved) {
+      const src = saved && typeof saved === 'object' ? saved : {};
+      CODES = { ...CODE_DEFAULTS };
+      CODE_ROLES.forEach(r => { if (up(src[r])) CODES[r] = up(src[r]); });
+      CODES.aliases = {};
+      Object.entries(src.aliases || {}).forEach(([k, v]) => { if (up(k) && up(v)) CODES.aliases[up(k)] = up(v); });
+      const K = CODES;
+      ALL_ACTIVITY_CODES = [K.bonus, K.bonusFood, 'P', K.food, 'AL', 'SL', 'AB', 'OFF', 'TR', 'UL'];
+      STATUS_CYCLE = ['', K.bonus, K.bonusFood, 'P', K.food, 'AL', 'SL', 'AB', 'OFF'];
+      WORK_CODES = new Set(['P', K.bonusFood, K.bonus, K.food, K.yardBonusFood, 'TR']);
+      RIG_BONUS_CODES = new Set([K.bonus, K.bonusFood, K.yardBonusFood]);
+      Object.entries(K.aliases).forEach(([a, to]) => { if (WORK_CODES.has(to)) WORK_CODES.add(a); if (RIG_BONUS_CODES.has(to)) RIG_BONUS_CODES.add(a); });
+    }
+    /** Fill every element marked data-code with this company's symbol. */
+    function renderCodeLabels() {
+      document.querySelectorAll('[data-code]').forEach(el => {
+        const code = CODES[el.getAttribute('data-code')] || '';
+        if (el.tagName === 'OPTION') {
+          el.value = code;
+          const label = el.getAttribute('data-label') || '';
+          el.textContent = el.hasAttribute('data-short') ? `${code} (${label})` : `${code} - ${label}`;
+        } else el.textContent = code;
+      });
+    }
+    applyCodes(null);
 
     const I18N = {
       ar: {
-        appSubtitle: 'مرجع التايم شيت السنوي (كود + WBS لكل يوم) + POB اليومي + العمليات • SAPESCO | NESR | GID',
+        appSubtitle: 'مرجع التايم شيت السنوي (كود + WBS لكل يوم) + POB اليومي + العمليات',
         themeLight: '☀️ وضع مضيء',
         themeDark: '🌙 وضع داكن',
         langSwitch: '🌐 English',
@@ -971,8 +1027,12 @@
         exportCompanyBtn: '📤 تصدير فورمات الشركة (12 شهر)',
         kpiTotalEmp: 'إجمالي الموظفين',
         kpiP: 'حضور (P)',
-        kpiJBFS: 'بونص + أكل (JBFS)',
-        kpi30: 'بونص فيلد (30)',
+        kpiBonusFood: 'بونص + أكل ({bonusFood})',
+        codesBtn: '🔣 الرموز',
+        codesTitle: '🔣 رموز التايم شيت للشركة',
+        codesHelp: 'كل شركة تحدد رموزها الخاصة لأيام البونص والأكل. لا توجد رموز شركة مدمجة. الأسماء البديلة تقرأ الرموز القديمة (مثلاً القديم = الجديد).',
+        codesSave: '💾 حفظ الرموز',
+        kpi30: 'بونص فيلد ({bonus})',
         kpiAL: 'إجازة سنوية (AL)',
         kpiSL: 'مرضية (SL)',
         kpiAB: 'غياب (AB)',
@@ -980,7 +1040,7 @@
         tabDays: '📅 1. التايم شيت والأيام (كود + WBS)',
         tabSummary: '📊 2. صفحة الملخص المنفصلة (Summary)',
         tabOps: '🛠️ 3. صفحة العمليات (WBS Jobs & Crew)',
-        tabPob: '🛢️ 4. POB اليومي (الرجات / دمام)',
+        tabPob: '🛢️ 4. POB اليومي (الرجات / القاعدة)',
         tabAnalytics: '📈 5. التحليلات (Size • Client • Crew)',
         badgeDays: 'الوضع الحالي: التايم شيت والأيام',
         badgeSummary: 'الوضع الحالي: صفحة الملخص المنفصلة',
@@ -998,8 +1058,8 @@
         pipeSizeLabel: 'المقاس (Size)',
         revenueOptLabel: 'الإيراد (اختياري - يترك فارغاً إذا لم يضاف)',
         dayCodeLabel: 'كود اليوم في التايم شيت',
-        foodFA: 'أكل (FA)',
-        bonus30: 'بونص (30)',
+        foodFA: 'أكل ({food})',
+        bonus30: 'بونص ({bonus})',
         saveEntryBtn: '✅ حفظ الكود ورقم التيكت (WBS)',
         empCardTitle: '👷 بيانات الموظف والتصنيف والهاتف',
         deptCompany: 'Department / الشركة',
@@ -1055,19 +1115,19 @@
         statusCol: 'الحالة',
         crewEntriesCol: 'الأفراد / السجلات',
         rigsTitle: '🛢️ قائمة الرجات والعملاء (Rigs & Clients) وربط أرقام الـ WBS',
-        rigsSub: 'أضف رجاً مرتبطاً بالعميل مثل (AD-30 KHAFJI ، HP-700 ARAMCO UR) واربطه برقم WBS',
+        rigsSub: 'أضف رجاً مرتبطاً بالعميل مثل (Rig 1 - Client A ، Rig 2 - Client B) واربطه برقم WBS',
         newRigNameLabel: 'اسم الرج *',
         clientLabel: 'العميل / المنطقة (Client)',
         newRigWbsLabel: 'رقم WBS المرتبط (اختياري)',
         addRigBtn: '➕ إضافة رج',
-        pobTitle: '📍 كشف POB اليومي (حالة الموظف: داخل رج حسب WBS والبونص أم دمام)',
+        pobTitle: '📍 كشف POB اليومي (حالة الموظف: داخل رج حسب WBS والبونص أم القاعدة)',
         pobDateLabel: 'تاريخ POB:',
         todayBtn: 'اليوم',
         printPobBtn: '🖨️ طباعة POB',
         exportPobBtn: '📊 تصدير POB Excel',
         pobTotalLbl: 'إجمالي الموظفين في الكشف',
-        pobOnRigLbl: 'في رج (بونص 30 / JBFS)',
-        pobDammamLbl: 'في دمام (غير موجود في رج)',
+        pobOnRigLbl: 'في رج ({bonus} / {bonusFood})',
+        pobBaseLbl: 'في القاعدة (غير موجود في رج)',
         pobWbsLbl: 'أرقام WBS النشطة اليوم',
         pobCol: 'POB / الموقع الحالي',
         analyticsTitle: '📈 صفحة التحليلات الموحدة (Jobs by Size • Jobs by Client & Revenue • Crew Activity)',
@@ -1086,12 +1146,12 @@
         scopeAll: 'جميع الشيتات الموجودة في الملف',
         closeBtn: 'إغلاق',
         startImportBtn: 'بدء القراءة والمطابقة',
-        dammamLabel: 'دمام (Dammam)',
+        baseLabel: 'القاعدة (Base)',
         openBadge: 'مفتوح (OPEN)',
         closedBadge: 'مغلق (CLOSED)'
       },
       en: {
-        appSubtitle: 'Annual Timesheet Reference (Code + WBS per Day) + Daily POB + Operations • SAPESCO | NESR | GID',
+        appSubtitle: 'Annual Timesheet Reference (Code + WBS per Day) + Daily POB + Operations',
         themeLight: '☀️ Light Mode',
         themeDark: '🌙 Dark Mode',
         langSwitch: '🌐 العربية',
@@ -1099,8 +1159,12 @@
         exportCompanyBtn: '📤 Export Company Format (12M)',
         kpiTotalEmp: 'Total Employees',
         kpiP: 'Present (P)',
-        kpiJBFS: 'Bonus + FA (JBFS)',
-        kpi30: 'Field Bonus (30)',
+        kpiBonusFood: 'Bonus + food ({bonusFood})',
+        codesBtn: '🔣 Codes',
+        codesTitle: '🔣 Company timesheet codes',
+        codesHelp: 'Each company sets its own codes for bonus and food days. No company codes are built in. Aliases read older spellings (OLD = NEW).',
+        codesSave: '💾 Save codes',
+        kpi30: 'Field bonus ({bonus})',
         kpiAL: 'Vacation (AL)',
         kpiSL: 'Sick Leave (SL)',
         kpiAB: 'Absent (AB)',
@@ -1108,7 +1172,7 @@
         tabDays: '📅 1. Timesheet & Days (Code + WBS)',
         tabSummary: '📊 2. Summary Page',
         tabOps: '🛠️ 3. Operations (WBS Jobs & Crew)',
-        tabPob: '🛢️ 4. Daily POB (Rigs / Dammam)',
+        tabPob: '🛢️ 4. Daily POB (Rigs / Base)',
         tabAnalytics: '📈 5. Analytics (Size • Client • Crew)',
         badgeDays: 'Current View: Timesheet & Days',
         badgeSummary: 'Current View: Summary Page',
@@ -1126,8 +1190,8 @@
         pipeSizeLabel: 'Size',
         revenueOptLabel: 'Revenue (Optional — blank if not added)',
         dayCodeLabel: 'Timesheet Day Code',
-        foodFA: 'Food (FA)',
-        bonus30: 'Bonus (30)',
+        foodFA: 'Food ({food})',
+        bonus30: 'Bonus ({bonus})',
         saveEntryBtn: '✅ Save Code, WBS & Size',
         empCardTitle: '👷 Employee Details, Classification & Phone',
         deptCompany: 'Department / Company',
@@ -1183,19 +1247,19 @@
         statusCol: 'Status',
         crewEntriesCol: 'Crew / Entries',
         rigsTitle: '🛢️ Rigs & Clients Directory + WBS Mapping',
-        rigsSub: 'Add client-linked rigs such as (AD-30 KHAFJI, HP-700 ARAMCO UR) and link WBS numbers',
+        rigsSub: 'Add client-linked rigs such as (Rig 1 - Client A, Rig 2 - Client B) and link WBS numbers',
         newRigNameLabel: 'Rig Name *',
         clientLabel: 'Client / Area',
         newRigWbsLabel: 'Linked WBS (Optional)',
         addRigBtn: '➕ Add Rig',
-        pobTitle: '📍 Daily POB Report (On Rig by WBS & Bonus vs. Dammam)',
+        pobTitle: '📍 Daily POB Report (On Rig by WBS & Bonus vs. Base)',
         pobDateLabel: 'POB Date:',
         todayBtn: 'Today',
         printPobBtn: '🖨️ Print POB',
         exportPobBtn: '📊 Export POB Excel',
         pobTotalLbl: 'Total Employees',
-        pobOnRigLbl: 'On Rig (Bonus 30 / JBFS)',
-        pobDammamLbl: 'In Dammam (Not on Rig)',
+        pobOnRigLbl: 'On Rig ({bonus} / {bonusFood})',
+        pobBaseLbl: 'At base (Not on Rig)',
         pobWbsLbl: 'Active WBS Today',
         pobCol: 'POB / Current Location',
         analyticsTitle: '📈 Unified Analytics (Jobs by Size • Jobs by Client & Revenue • Crew Activity)',
@@ -1214,30 +1278,29 @@
         scopeAll: 'All sheets in workbook',
         closeBtn: 'Close',
         startImportBtn: 'Start Import & Match',
-        dammamLabel: 'Dammam',
+        baseLabel: 'Base',
         openBadge: 'OPEN',
         closedBadge: 'CLOSED'
       }
     };
 
     const defaultRigs = [
-      { id: 'r1', name: 'AD-30', client: 'KHAFJI', wbs: '2346' },
-      { id: 'r2', name: 'HP-700', client: 'ARAMCO UR', wbs: '2356' },
-      { id: 'r3', name: 'HP-702', client: 'ARAMCO JAFURAH', wbs: '2360' },
-      { id: 'r4', name: 'HP-703', client: 'ARAMCO JAFURAH', wbs: '2375' }
+      { id: 'r1', name: 'Rig 1', client: 'Client A', wbs: '1001' },
+      { id: 'r2', name: 'Rig 2', client: 'Client B', wbs: '1002' },
+      { id: 'r3', name: 'Rig 3', client: 'Client C', wbs: '1003' }
     ];
 
     const defaultEmployees = [
-      { id: '9964', name: 'Abdullah Essia AL-Abadi', phone: '966500000001', position: 'TONG Operator.', workSite: 'FIELD', contractType: 'DIRECT EMPLOYEE', rotation: '11/1', department: 'TRS - SAPESCO', area: 'KSA', status: 'Employee' },
-      { id: '9932', name: 'Abdul Hakeem Abu Bakr Salim', phone: '966500000002', position: 'STABBER', workSite: 'FIELD', contractType: 'DIRECT EMPLOYEE', rotation: '11/1', department: 'TRS - SAPESCO', area: 'KSA', status: 'Employee' },
-      { id: '9931', name: 'Adly Hassan Abdelaziz Mohamed', phone: '966500000003', position: 'TONG Operator.', workSite: 'WORKSHOP', contractType: 'CONSULTANT', rotation: '2/1', department: 'TRS - SAPESCO', area: 'KSA', status: 'Consultant' }
+      { id: '1001', name: 'Employee 1', phone: '966500000001', position: 'TONG Operator', workSite: 'FIELD', contractType: 'DIRECT EMPLOYEE', rotation: '11/1', department: 'TRS - Client A', area: 'KSA', status: 'Employee' },
+      { id: '1002', name: 'Employee 2', phone: '966500000002', position: 'STABBER', workSite: 'FIELD', contractType: 'DIRECT EMPLOYEE', rotation: '11/1', department: 'TRS - Client B', area: 'KSA', status: 'Employee' },
+      { id: '1003', name: 'Employee 3', phone: '966500000003', position: 'TONG Operator', workSite: 'WORKSHOP', contractType: 'CONSULTANT', rotation: '2/1', department: 'TRS - Client C', area: 'KSA', status: 'Consultant' }
     ];
 
     const defaultEntries = [
-      { id: 'e1', empId: '9964', date: '2026-01-01', code: '30', wbs: '2346', size: '7', rig: 'AD-30 KHAFJI', revenue: '' },
-      { id: 'e2', empId: '9964', date: '2026-01-03', code: '30', wbs: '2356', size: '13 3/8', rig: 'HP-700 ARAMCO UR', revenue: '' },
-      { id: 'e3', empId: '9964', date: '2026-01-06', code: 'JBFS', wbs: '2360', size: '7 5/8', rig: 'HP-702 ARAMCO JAFURAH', revenue: '' },
-      { id: 'e4', empId: '9932', date: '2026-01-03', code: 'JBFS', wbs: '2356', size: '13 3/8', rig: 'HP-700 ARAMCO UR', revenue: '' }
+      { id: 'e1', empId: '1001', date: '2026-01-01', code: 'B', wbs: '1001', size: '7', rig: 'Rig 1 - Client A', revenue: '' },
+      { id: 'e2', empId: '1001', date: '2026-01-03', code: 'B', wbs: '1002', size: '13 3/8', rig: 'Rig 2 - Client B', revenue: '' },
+      { id: 'e3', empId: '1001', date: '2026-01-06', code: 'BF', wbs: '1003', size: '7 5/8', rig: 'Rig 3 - Client C', revenue: '' },
+      { id: 'e4', empId: '1002', date: '2026-01-03', code: 'BF', wbs: '1002', size: '13 3/8', rig: 'Rig 2 - Client B', revenue: '' }
     ];
 
     let employees = [];
@@ -1250,12 +1313,13 @@
       lang: 'ar',
       activeTab: 'days',
       year: 2026,
-      selectedActivities: ['30', 'JBFS', 'P', 'AL']
+      selectedActivities: ['P', 'AL']
     };
 
     function t(key) {
       const lang = uiState.lang === 'en' ? 'en' : 'ar';
-      return (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key;
+      const txt = (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key;
+      return String(txt).replace(/\{(bonus|bonusFood|food|yardBonusFood)\}/g, (m, r) => CODES[r] || m);
     }
 
     function formatRigWithClient(rigObjOrName, clientOverride = '') {
@@ -1333,6 +1397,7 @@
         const k = el.getAttribute('data-i18n');
         if (k) el.textContent = t(k);
       });
+      renderCodeLabels();
 
       document.querySelectorAll('[data-placeholder]').forEach(el => {
         const k = el.getAttribute('data-placeholder');
@@ -1420,8 +1485,9 @@
         const u = JSON.parse(localStorage.getItem(STORAGE_KEYS.UI) || 'null');
         if (c && typeof c === 'object') config = { ...config, ...c };
         if (u && typeof u === 'object') uiState = { ...uiState, ...u };
+        applyCodes(config.codes);
         if (!Array.isArray(uiState.selectedActivities)) {
-          uiState.selectedActivities = ['30', 'JBFS', 'P', 'AL'];
+          uiState.selectedActivities = [CODES.bonus, CODES.bonusFood, 'P', 'AL'];
         }
 
         const savedEmps = await idbGet('employees');
@@ -1783,8 +1849,8 @@
         code: code || '-',
         wbs: wbs || '-',
         isOnRig: false,
-        pobLocation: t('dammamLabel'),
-        pobPlain: 'Dammam'
+        pobLocation: t('baseLabel'),
+        pobPlain: 'Base'
       };
     }
 
@@ -1806,7 +1872,7 @@
       });
 
       let onRigCount = 0;
-      let dammamCount = 0;
+      let baseCount = 0;
       const activeWbsSet = new Set();
 
       if (!filteredEmp.length) {
@@ -1815,7 +1881,7 @@
         tbody.innerHTML = filteredEmp.map(emp => {
           const pob = getEmployeeDayPob(emp, dateIso, entryMap);
           if (pob.isOnRig) onRigCount++;
-          else dammamCount++;
+          else baseCount++;
           if (pob.wbs !== '-') activeWbsSet.add(pob.wbs);
 
           const badgeHtml = pob.isOnRig
@@ -1842,7 +1908,7 @@
 
       document.getElementById('pobTotalCount').textContent = filteredEmp.length;
       document.getElementById('pobOnRigCount').textContent = onRigCount;
-      document.getElementById('pobDammamCount').textContent = dammamCount;
+      document.getElementById('pobBaseCount').textContent = baseCount;
       document.getElementById('pobActiveWbsCount').textContent = activeWbsSet.size;
     }
 
@@ -1879,9 +1945,9 @@
       const base = document.getElementById('entryBaseStatus').value;
       const hasFood = document.getElementById('chkFood').checked;
       const has30 = document.getElementById('chkBonus30').checked;
-      if (hasFood && has30) return 'JBFS';
-      if (has30 && base === 'P') return '30';
-      if (hasFood && base === 'P') return 'FA';
+      if (hasFood && has30) return CODES.bonusFood;
+      if (has30 && base === 'P') return CODES.bonus;
+      if (hasFood && base === 'P') return CODES.food;
       return base;
     }
 
@@ -1889,16 +1955,17 @@
       const code = computeCodeFromControls();
       const badge = document.getElementById('computedCodePreview');
       badge.textContent = code;
-      badge.className = `code-badge code-${code}`;
+      badge.className = `code-badge ${getBadgeClass(code)}`;
     }
 
     function getBadgeClass(code) {
       if (!code) return 'code-EMPTY';
       const c = String(code).toUpperCase().trim();
       if (c === 'A') return 'code-AB';
-      if (c === 'JPFS') return 'code-JBFS';
-      const known = ['P','AL','SL','UL','OFF','AB','30','FA','JBFS','YJBFA','TR'];
-      return known.includes(c) ? `code-${c}` : 'code-P';
+      const role = codeRole(c);
+      if (role) return `code-${role}`;
+      const known = ['P','AL','SL','UL','OFF','AB','TR'];
+      return known.includes(canonCode(c)) ? `code-${canonCode(c)}` : 'code-P';
     }
 
     function populateEmployeeSelect(selectedId = null) {
@@ -1992,7 +2059,7 @@
       const workSite = normalizeWorkSite(document.getElementById('empWorkSite').value);
       const contractType = normalizeContractType(document.getElementById('empContractType').value);
       const rotation = document.getElementById('empRotation').value.trim() || '11/1';
-      const department = document.getElementById('empCompany').value.trim() || 'TRS - SAPESCO';
+      const department = document.getElementById('empCompany').value.trim() || '';
       const area = document.getElementById('empArea').value.trim() || 'KSA';
 
       if (!id || !name) {
@@ -2187,16 +2254,17 @@
 
     function renderKPIs(filteredEmp, filteredEntries) {
       document.getElementById('kpiTotalEmp').textContent = filteredEmp.length;
-      const counts = { P: 0, JBFS: 0, '30': 0, AL: 0, SL: 0, AB: 0 };
+      const counts = { P: 0, bonusFood: 0, bonus: 0, AL: 0, SL: 0, AB: 0 };
       filteredEntries.forEach(en => {
-        const c = String(en.code || '').toUpperCase().trim();
-        if (c === 'JPFS') counts.JBFS++;
+        const c = canonCode(en.code);
+        const role = codeRole(c);
+        if (role === 'bonusFood' || role === 'bonus') counts[role]++;
         else if (c === 'A') counts.AB++;
         else if (Object.prototype.hasOwnProperty.call(counts, c)) counts[c]++;
       });
       document.getElementById('kpiP').textContent = counts.P;
-      document.getElementById('kpiJBFS').textContent = counts.JBFS;
-      document.getElementById('kpi30').textContent = counts['30'];
+      document.getElementById('kpiBonusFood').textContent = counts.bonusFood;
+      document.getElementById('kpi30').textContent = counts.bonus;
       document.getElementById('kpiAL').textContent = counts.AL;
       document.getElementById('kpiSL').textContent = counts.SL;
       document.getElementById('kpiAB').textContent = counts.AB;
@@ -2322,7 +2390,7 @@
       const inputWbs = prompt(uiState.lang === 'en' ? `WBS for ${dateIso} (${empId}):` : `أدخل رقم الـ WBS لتاريخ ${dateIso} (${empId}):`, oldWbs);
       if (inputWbs === null) return;
       const trimmed = inputWbs.trim();
-      const codeToKeep = (existing && existing.code) ? existing.code : (trimmed ? '30' : '');
+      const codeToKeep = (existing && existing.code) ? existing.code : (trimmed ? CODES.bonus : '');
       const mappedRig = resolveRigName(trimmed, existing?.rig || '');
       upsertEntry(empId, dateIso, codeToKeep, trimmed, mappedRig, existing?.size || '', existing?.revenue ?? '');
       await saveState();
@@ -2358,7 +2426,7 @@
         const emp = empMap.get(String(en.empId)) || { name: 'Unknown', position: '-' };
         const displayRig = RIG_BONUS_CODES.has(String(en.code || '').toUpperCase().trim())
           ? resolveRigName(en.wbs, en.rig)
-          : t('dammamLabel');
+          : t('baseLabel');
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 border-b dark:border-slate-800">
             <td class="p-2 border dark:border-slate-800 font-bold">${escapeHtml(en.empId)}</td>
@@ -2398,13 +2466,14 @@
 
       tbody.innerHTML = filteredEmp.map(emp => {
         const empEntries = byEmp.get(String(emp.id)) || [];
-        const c = { P: 0, JBFS: 0, '30': 0, FA: 0, AL: 0, SL: 0, AB: 0, OFF: 0 };
+        const c = { P: 0, bonusFood: 0, bonus: 0, food: 0, AL: 0, SL: 0, AB: 0, OFF: 0 };
         let workDays = 0;
         const wbsSet = new Set();
 
         empEntries.forEach(en => {
-          const code = String(en.code || '').toUpperCase().trim();
-          if (code === 'JPFS') c.JBFS++;
+          const code = canonCode(en.code);
+          const role = codeRole(code);
+          if (role && role !== 'yardBonusFood') c[role]++;
           else if (code === 'A') c.AB++;
           else if (Object.prototype.hasOwnProperty.call(c, code)) c[code]++;
           if (WORK_CODES.has(code)) workDays++;
@@ -2415,7 +2484,7 @@
         const siteLabel = normalizeWorkSite(emp.workSite || emp.category);
         const typeLabel = normalizeContractType(emp.contractType, emp.status);
         const waMsg = encodeURIComponent(
-          `${emp.name} (${emp.id})\n${from} -> ${to}\n${siteLabel} | ${typeLabel}\nWork Days: ${workDays} (30: ${c['30']}, JBFS: ${c.JBFS}, P: ${c.P}, FA: ${c.FA})\nAL: ${c.AL} | SL: ${c.SL} | AB: ${c.AB}\nWBS: ${wbsText}`
+          `${emp.name} (${emp.id})\n${from} -> ${to}\n${siteLabel} | ${typeLabel}\nWork Days: ${workDays} (${CODES.bonus}: ${c.bonus}, ${CODES.bonusFood}: ${c.bonusFood}, P: ${c.P}, ${CODES.food}: ${c.food})\nAL: ${c.AL} | SL: ${c.SL} | AB: ${c.AB}\nWBS: ${wbsText}`
         );
         const cleanPhone = String(emp.phone || '').replace(/[^\d]/g, '');
         const waLink = cleanPhone
@@ -2432,9 +2501,9 @@
               <span class="font-bold">${escapeHtml(siteLabel)}</span><br/><span class="text-slate-500">${escapeHtml(typeLabel)}</span>
             </td>
             <td class="p-2 border dark:border-slate-800 text-center font-bold text-emerald-600">${c.P}</td>
-            <td class="p-2 border dark:border-slate-800 text-center font-bold text-cyan-600">${c.JBFS}</td>
-            <td class="p-2 border dark:border-slate-800 text-center font-bold text-purple-600">${c['30']}</td>
-            <td class="p-2 border dark:border-slate-800 text-center font-bold text-orange-600">${c.FA}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-cyan-600">${c.bonusFood}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-purple-600">${c.bonus}</td>
+            <td class="p-2 border dark:border-slate-800 text-center font-bold text-orange-600">${c.food}</td>
             <td class="p-2 border dark:border-slate-800 text-center font-bold text-blue-600">${c.AL}</td>
             <td class="p-2 border dark:border-slate-800 text-center font-bold text-amber-600">${c.SL}</td>
             <td class="p-2 border dark:border-slate-800 text-center font-bold text-red-600">${c.AB}</td>
@@ -2490,7 +2559,7 @@
       const size = document.getElementById('newJobSize').value || '';
       const revenue = parseOptionalRevenue(document.getElementById('newJobRevenue').value);
       const schedule = document.getElementById('newJobSchedule').value;
-      const jobCode = document.getElementById('newJobCode').value || '30';
+      const jobCode = document.getElementById('newJobCode').value || CODES.bonus;
       const note = document.getElementById('newJobNote').value.trim();
       const pushToTs = document.getElementById('chkPushJobToTimesheet').checked;
       const fileInput = document.getElementById('newJobAttachments');
@@ -2830,7 +2899,7 @@
         const revRaw = parseOptionalRevenue(pick(['revenue', 'amount', 'price', 'value', 'الإيراد']));
         const schedRaw = pick(['schedule', 'date', 'date / schedule', 'start', 'datetime']);
         const statusRaw = pick(['status', 'state']).toUpperCase();
-        const codeRaw = normalizeCode(pick(['code', 'activity'])) || '30';
+        const codeRaw = normalizeCode(pick(['code', 'activity'])) || CODES.bonus;
         const noteRaw = pick(['note', 'notes', 'remarks', 'message']);
         const crewRaw = pick(['crew', 'crewids', 'ids', 'employees', 'empid']);
 
@@ -2999,8 +3068,7 @@
       filteredEntries.forEach(en => {
         const row = empActivityMap.get(String(en.empId));
         if (!row) return;
-        let code = String(en.code || '').toUpperCase().trim();
-        if (code === 'JPFS') code = 'JBFS';
+        let code = canonCode(en.code);
         if (code === 'A') code = 'AB';
         if (Object.prototype.hasOwnProperty.call(row.counts, code)) {
           row.counts[code] += 1;
@@ -3132,8 +3200,8 @@
       const summaryItems = [
         [t('kpiTotalEmp'), filteredEmp.length],
         [t('kpiP'), counts.P],
-        [t('kpiJBFS'), counts.JBFS],
-        [t('kpi30'), counts['30']],
+        [t('kpiBonusFood'), counts.bonusFood],
+        [t('kpi30'), counts.bonus],
         [t('kpiAL'), counts.AL],
         [t('kpiSL'), counts.SL],
         [t('kpiAB'), counts.AB],
@@ -3188,13 +3256,42 @@
       window.print();
     }
 
-    /* ==================== IMPORT SAPESCO ANNUAL TIMESHEET + EMPLOYEES/PHONES + JOBS ==================== */
+    /* ==================== IMPORT COMPANY ANNUAL TIMESHEET + EMPLOYEES/PHONES + JOBS ==================== */
     function openModal(id) {
       document.getElementById(id)?.classList.remove('hidden');
+      if (id === 'codesModal') {
+        document.getElementById('codeBonus').value = CODES.bonus;
+        document.getElementById('codeBonusFood').value = CODES.bonusFood;
+        document.getElementById('codeFood').value = CODES.food;
+        document.getElementById('codeYardBonusFood').value = CODES.yardBonusFood;
+        document.getElementById('codeAliases').value = Object.entries(CODES.aliases).map(([k, v]) => `${k} = ${v}`).join('\n');
+      }
       if (id === 'syncModal') {
         document.getElementById('sharepointUrl').value = config.sharepointUrl || '';
         document.getElementById('syncResultMsg').classList.add('hidden');
       }
+    }
+
+    async function saveCodes() {
+      const val = (id) => up(document.getElementById(id).value);
+      const aliases = {};
+      document.getElementById('codeAliases').value.split('\n').forEach(line => {
+        const [k, v] = line.split('=').map(x => up(x));
+        if (k && v) aliases[k] = v;
+      });
+      const next = { bonus: val('codeBonus'), bonusFood: val('codeBonusFood'), food: val('codeFood'), yardBonusFood: val('codeYardBonusFood'), aliases };
+      const syms = CODE_ROLES.map(r => next[r] || CODE_DEFAULTS[r]);
+      if (new Set(syms).size !== syms.length || syms.some(x => ['P', 'AL', 'SL', 'AB', 'OFF', 'TR', 'UL', 'A'].includes(x))) {
+        showToast(uiState.lang === 'en' ? 'Each code must be unique and differ from P / AL / SL / AB / OFF / TR / UL.' : 'يجب أن يكون كل رمز فريداً ومختلفاً عن P / AL / SL / AB / OFF / TR / UL.');
+        return;
+      }
+      config.codes = next;
+      applyCodes(config.codes);
+      await saveState();
+      closeModal('codesModal');
+      applyTranslations();
+      updateComputedCode();
+      renderAll();
     }
 
     function closeModal(id) {
@@ -3215,8 +3312,7 @@
       const s = String(val).trim().toUpperCase();
       if (!s || s === 'NAN' || s === 'NONE' || s === '-') return '';
       if (s === 'A') return 'AB';
-      if (s === 'JPFS') return 'JBFS';
-      return s;
+      return canonCode(s);
     }
 
     async function ingestWorkbookBuffer(buffer, scope = 'latest_year', statusTargetEl = null) {
@@ -3308,7 +3404,7 @@
                 contractType: cTypeNorm,
                 category: wSite,
                 rotation: rotation || '11/1',
-                department: 'TRS - SAPESCO',
+                department: '',
                 area: 'KSA',
                 status: cTypeNorm === 'CONSULTANT' ? 'Consultant' : 'Employee'
               });
@@ -3381,7 +3477,7 @@
               contractType: cTypeNorm,
               category: wSite,
               rotation: String(rowA[4] || '').trim() || '11/1',
-              department: String(rowA[5] || '').trim() || 'TRS - SAPESCO',
+              department: String(rowA[5] || '').trim() || '',
               area: String(rowA[6] || '').trim() || 'KSA',
               status: String(rowA[7] || '').trim() || 'Employee'
             });
@@ -3403,7 +3499,7 @@
             if (code || cleanWbs) {
               const dateIso = `${sheetYear}-${String(md.month).padStart(2, '0')}-${String(md.day).padStart(2, '0')}`;
               const mappedRig = cleanWbs ? resolveRigName(cleanWbs, '') : '';
-              upsertEntryInMemory(entryIndexMap, rawIdA, dateIso, code || (cleanWbs ? '30' : ''), cleanWbs, mappedRig, '', '');
+              upsertEntryInMemory(entryIndexMap, rawIdA, dateIso, code || (cleanWbs ? CODES.bonus : ''), cleanWbs, mappedRig, '', '');
               sheetEntriesCount++;
             }
           });
@@ -3499,9 +3595,9 @@
         monthColMap.push({ month: m + 1, startCol });
         monthHeaderRow[startCol] = MONTH_NAMES[m];
         for (let d = 1; d <= 31; d++) dayHeaderRow[startCol + d - 1] = d;
-        dayHeaderRow[startCol + 32] = 30;
-        dayHeaderRow[startCol + 33] = 'JBFS';
-        dayHeaderRow[startCol + 34] = 'FA';
+        dayHeaderRow[startCol + 32] = /^\d+$/.test(CODES.bonus) ? Number(CODES.bonus) : CODES.bonus;
+        dayHeaderRow[startCol + 33] = CODES.bonusFood;
+        dayHeaderRow[startCol + 34] = CODES.food;
         dayHeaderRow[startCol + 35] = 'SL';
         dayHeaderRow[startCol + 36] = 'V';
       }
@@ -3522,7 +3618,7 @@
         codeRow[2] = emp.position || '';
         codeRow[3] = normalizeWorkSite(emp.workSite || emp.category);
         codeRow[4] = emp.rotation || '11/1';
-        codeRow[5] = emp.department || 'TRS - SAPESCO';
+        codeRow[5] = emp.department || '';
         codeRow[6] = emp.area || 'KSA';
         codeRow[7] = normalizeContractType(emp.contractType, emp.status);
         wbsRow[0] = emp.id;
@@ -3530,7 +3626,7 @@
 
         monthColMap.forEach(({ month, startCol }) => {
           const maxD = monthDays[month - 1];
-          let c30 = 0, cJbfs = 0, cFa = 0, cSl = 0, cAl = 0;
+          let cBonus = 0, cBonusFood = 0, cFood = 0, cSl = 0, cAl = 0;
           for (let d = 1; d <= maxD; d++) {
             const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
             const rec = entryMap.get(`${emp.id}__${iso}`);
@@ -3538,18 +3634,19 @@
             const c = String(rec.code || '').trim();
             if (c) {
               codeRow[startCol + d - 1] = /^\d+$/.test(c) ? Number(c) : c;
-              const up = c.toUpperCase();
-              if (up === '30') c30++;
-              else if (up === 'JBFS' || up === 'JPFS') cJbfs++;
-              else if (up === 'FA') cFa++;
-              else if (up === 'SL') cSl++;
-              else if (up === 'AL') cAl++;
+              const upc = c.toUpperCase();
+              const role = codeRole(upc);
+              if (role === 'bonus') cBonus++;
+              else if (role === 'bonusFood') cBonusFood++;
+              else if (role === 'food') cFood++;
+              else if (upc === 'SL') cSl++;
+              else if (upc === 'AL') cAl++;
             }
             if (rec.wbs) wbsRow[startCol + d - 1] = /^\d+$/.test(rec.wbs) ? Number(rec.wbs) : rec.wbs;
           }
-          codeRow[startCol + 32] = c30;
-          codeRow[startCol + 33] = cJbfs;
-          codeRow[startCol + 34] = cFa;
+          codeRow[startCol + 32] = cBonus;
+          codeRow[startCol + 33] = cBonusFood;
+          codeRow[startCol + 34] = cFood;
           codeRow[startCol + 35] = cSl;
           codeRow[startCol + 36] = cAl;
         });
@@ -3560,8 +3657,8 @@
 
       const ws = XLSX.utils.aoa_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, `TRS-SAPESCO-${year} TimeSheet`);
-      XLSX.writeFile(wb, `TRS-SAPESCO-${year}-TimeSheet-Export.xlsx`);
+      XLSX.utils.book_append_sheet(wb, ws, `TRS-${year} TimeSheet`);
+      XLSX.writeFile(wb, `TRS-${year}-TimeSheet-Export.xlsx`);
     }
 
     function exportSummaryToExcel() {
