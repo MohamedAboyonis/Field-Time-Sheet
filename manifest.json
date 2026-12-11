@@ -1,7 +1,7 @@
 {
   "name": "FieldTime TRS Enterprise",
   "short_name": "FieldTime",
-  "description": "نظام إدارة التايم شيت والروتيشن للعمليات الميدانية - NESR / SAPESCO / GID",
+  "description": "نظام إدارة التايم شيت والروتيشن للعمليات الميدانية",
   "start_url": "/Field-Time-Sheet/",
   "scope": "/Field-Time-Sheet/",
   "display": "standalone",
